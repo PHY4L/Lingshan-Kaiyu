@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "armTiers": [
+    {
+      "id": "wood",
+      "level": 1,
+      "name": "木制机械臂",
+      "upgradeCostCash": 1200.0,
+      "materialId": "mat_sand",
+      "materialCost": 15,
+      "damageMultiplier": 1.0,
+      "maxDurability": 18,
+      "colorHex": "#B45309",
+      "sprite": "Art/Arms/arm_wood"
+    },
+    {
+      "id": "stone",
+      "level": 2,
+      "name": "石质机械臂",
+      "upgradeCostCash": 6500.0,
+      "materialId": "mat_chips",
+      "materialCost": 25,
+      "damageMultiplier": 2.4,
+      "maxDurability": 55,
+      "colorHex": "#9CA3AF",
+      "sprite": "Art/Arms/arm_stone"
+    },
+    {
+      "id": "iron",
+      "level": 3,
+      "name": "铁质机械臂",
+      "upgradeCostCash": 38000.0,
+      "materialId": "mat_ore_powder",
+      "materialCost": 35,
+      "damageMultiplier": 6.0,
+      "maxDurability": 150,
+      "colorHex": "#64748B",
+      "sprite": "Art/Arms/arm_iron"
+    },
+    {
+      "id": "steel",
+      "level": 4,
+      "name": "钢制机械臂",
+      "upgradeCostCash": 280000.0,
+      "materialId": "mat_jade_marrow",
+      "materialCost": 40,
+      "damageMultiplier": 18.0,
+      "maxDurability": 420,
+      "colorHex": "#38BDF8",
+      "sprite": "Art/Arms/arm_steel"
+    },
+    {
+      "id": "titanium",
+      "level": 5,
+      "name": "钛金机械臂",
+      "upgradeCostCash": 2600000.0,
+      "materialId": "mat_magma",
+      "materialCost": 45,
+      "damageMultiplier": 65.0,
+      "maxDurability": 1500,
+      "colorHex": "#F59E0B",
+      "sprite": "Art/Arms/arm_titanium"
+    }
+  ],
+  "slotInstallCostMultiplier": [1.0, 1.35, 1.85, 2.5, 3.4, 4.6, 6.2, 8.5, 11.5, 16.0]
+}

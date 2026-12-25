@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "creditGrades": [
+    { "grade": "D", "minScore": 0, "maxLoan": 1000.0, "interestRate": 0.18, "durationSec": 120 },
+    { "grade": "C", "minScore": 25, "maxLoan": 15000.0, "interestRate": 0.14, "durationSec": 150 },
+    { "grade": "B", "minScore": 70, "maxLoan": 250000.0, "interestRate": 0.11, "durationSec": 180 },
+    { "grade": "A", "minScore": 150, "maxLoan": 5000000.0, "interestRate": 0.08, "durationSec": 210 },
+    { "grade": "S", "minScore": 300, "maxLoan": 60000000.0, "interestRate": 0.05, "durationSec": 240 }
+  ],
+  "defaultPenalty": {
+    "creditScoreLoss": 30,
+    "armFreezeDurationSec": 35,
+    "cashSeizeRatio": 0.5
+  },
+  "orderTemplates": [
+    { "id": "ord_t1", "title": "古玩街小贩收购", "stoneTier": 1, "minRarityRank": 2, "minKg": 1.0, "requiredCount": 3, "rewardMult": 2.4, "creditReward": 12 },
+    { "id": "ord_t2", "title": "县城玉器店补货", "stoneTier": 2, "minRarityRank": 3, "minKg": 1.0, "requiredCount": 3, "rewardMult": 2.4, "creditReward": 18 },
+    { "id": "ord_t3", "title": "雕玉师定制原材", "stoneTier": 3, "minRarityRank": 3, "minKg": 1.1, "requiredCount": 3, "rewardMult": 2.5, "creditReward": 25 },
+    { "id": "ord_t4", "title": "省城珠宝商悬赏", "stoneTier": 4, "minRarityRank": 4, "minKg": 1.0, "requiredCount": 2, "rewardMult": 2.6, "creditReward": 35 },
+    { "id": "ord_t5", "title": "公盘大佬急单", "stoneTier": 5, "minRarityRank": 4, "minKg": 1.05, "requiredCount": 2, "rewardMult": 2.7, "creditReward": 45 },
+    { "id": "ord_t6", "title": "地下博物馆珍藏", "stoneTier": 6, "minRarityRank": 4, "minKg": 1.05, "requiredCount": 2, "rewardMult": 2.8, "creditReward": 60 },
+    { "id": "ord_t7", "title": "航天研究所陨石标", "stoneTier": 7, "minRarityRank": 3, "minKg": 1.0, "requiredCount": 2, "rewardMult": 3.0, "creditReward": 80 },
+    { "id": "ord_t8", "title": "国际拍卖行压轴星核", "stoneTier": 8, "minRarityRank": 4, "minKg": 1.0, "requiredCount": 1, "rewardMult": 3.2, "creditReward": 120 }
+  ],
+  "empireMilestones": [
+    { "id": "emp_1", "name": "租下街角赌石铺", "cashCost": 5000.0, "materialId": "mat_chips", "materialCost": 30, "bonusDesc": "永久：所有玉石售价 +10%" },
+    { "id": "emp_2", "name": "入股滇缅原石矿场", "cashCost": 150000.0, "materialId": "mat_jade_marrow", "materialCost": 45, "bonusDesc": "永久：原石进货价额外 -8%" },
+    { "id": "emp_3", "name": "成立陨石打捞公司", "cashCost": 12000000.0, "materialId": "mat_meteor", "materialCost": 35, "bonusDesc": "永久：所有机械臂伤害 ×1.5" },
+    { "id": "emp_4", "name": "买断近地翡翠小行星", "cashCost": 250000000.0, "materialId": "mat_starcore", "materialCost": 40, "bonusDesc": "达成终局成就【星际赌石之王】！" }
+  ]
+}

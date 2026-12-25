@@ -1,0 +1,24 @@
+# 排除大体积原始美术备份（避免仓库臃肿）
+raw_art_backup/
+
+# 排除临时校验与缓存文件
+tools/_tmp*
+*.tmp
+*.log
+__pycache__/
+*.pyc
+
+# 排除 Unity 生成缓存目录
+UnityProject/Library/
+UnityProject/Temp/
+UnityProject/Obj/
+UnityProject/Build/
+UnityProject/Builds/
+UnityProject/Logs/
+UnityProject/UserSettings/
+UnityProject/MemoryCaptures/
+UnityProject/.vs/
+UnityProject/*.csproj
+UnityProject/*.sln
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "materials": [
+    { "id": "mat_sand", "tier": 1, "name": "碎砂", "colorHex": "#D6C7A9", "sprite": "Art/Materials/mat_sand", "desc": "砸碎溪边卵石留下的粗砂，用于初级工具改良" },
+    { "id": "mat_chips", "tier": 2, "name": "河玉屑", "colorHex": "#6EE7B7", "sprite": "Art/Materials/mat_chips", "desc": "河床青石中崩出的淡绿玉屑，用于鉴宝与进货科技" },
+    { "id": "mat_ore_powder", "tier": 3, "name": "粗矿粉", "colorHex": "#94A3B8", "sprite": "Art/Materials/mat_ore_powder", "desc": "花岗矿碎裂后的金属矿粉，是打造铁钢机械臂的关键" },
+    { "id": "mat_jade_marrow", "tier": 4, "name": "老坑玉髓", "colorHex": "#10B981", "sprite": "Art/Materials/mat_jade_marrow", "desc": "老坑原石伴生的浓缩玉髓，可校准高品质概率" },
+    { "id": "mat_crystal", "tier": 5, "name": "精萃原晶", "colorHex": "#F59E0B", "sprite": "Art/Materials/mat_crystal", "desc": "公盘巨料内嵌的晶簇，驱动高级自动化与维修机器人" },
+    { "id": "mat_magma", "tier": 6, "name": "熔核晶石", "colorHex": "#EF4444", "sprite": "Art/Materials/mat_magma", "desc": "地心高温凝结的火晶，用于升级钛金机械臂" },
+    { "id": "mat_meteor", "tier": 7, "name": "陨铁碎屑", "colorHex": "#A855F7", "sprite": "Art/Materials/mat_meteor", "desc": "外星铁镍陨石残片，价值连城的宇航级合金材料" },
+    { "id": "mat_starcore", "tier": 8, "name": "星核碎片", "colorHex": "#EC4899", "sprite": "Art/Materials/mat_starcore", "desc": "深空晶簇陨石最核心的奇异碎片，用于终局太空基建" }
+  ]
+}

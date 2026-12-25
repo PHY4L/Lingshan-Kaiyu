@@ -1,0 +1,166 @@
+{
+  "version": "2.0.0",
+  "stones": [
+    {
+      "id": "stone_t1",
+      "tier": 1,
+      "name": "溪边卵石",
+      "price": 5.0,
+      "maxHp": 8.0,
+      "isAlien": false,
+      "materialId": "mat_sand",
+      "materialYieldMin": 1,
+      "materialYieldMax": 2,
+      "debrisColorHex": "#A89F91",
+      "spritePrefix": "Art/Stones/stone_t1",
+      "drops": [
+        { "id": "t1_empty", "name": "空无一物", "weight": 32, "minKg": 0.0, "maxKg": 0.0, "unitValue": 0.0, "rarityRank": 0, "sprite": "Art/Jades/drop_empty", "colorHex": "#6B7280" },
+        { "id": "t1_pebble", "name": "杂色碎玛瑙", "weight": 16, "minKg": 0.4, "maxKg": 0.7, "unitValue": 6.5, "rarityRank": 1, "sprite": "Art/Jades/drop_agate", "colorHex": "#D97706" },
+        { "id": "t1_agate", "name": "小块红玛瑙", "weight": 25, "minKg": 0.9, "maxKg": 1.2, "unitValue": 10.0, "rarityRank": 2, "sprite": "Art/Jades/drop_agate", "colorHex": "#F97316" },
+        { "id": "t1_celadon", "name": "河滩青玉块", "weight": 16, "minKg": 0.9, "maxKg": 1.3, "unitValue": 12.5, "rarityRank": 3, "sprite": "Art/Jades/drop_celadon", "colorHex": "#34D399" },
+        { "id": "t1_moss", "name": "水草绿玛瑙", "weight": 8, "minKg": 1.0, "maxKg": 1.5, "unitValue": 15.5, "rarityRank": 4, "sprite": "Art/Jades/drop_ice", "colorHex": "#38BDF8" },
+        { "id": "t1_seed", "name": "溪涧籽料玉", "weight": 3, "minKg": 0.9, "maxKg": 1.3, "unitValue": 26.0, "rarityRank": 5, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" }
+      ]
+    },
+    {
+      "id": "stone_t2",
+      "tier": 2,
+      "name": "河床青石",
+      "price": 50.0,
+      "maxHp": 32.0,
+      "isAlien": false,
+      "materialId": "mat_chips",
+      "materialYieldMin": 1,
+      "materialYieldMax": 3,
+      "debrisColorHex": "#64748B",
+      "spritePrefix": "Art/Stones/stone_t2",
+      "drops": [
+        { "id": "t2_quartz", "name": "粗纹石英玉", "weight": 34, "minKg": 0.8, "maxKg": 1.2, "unitValue": 37.0, "rarityRank": 1, "sprite": "Art/Jades/drop_agate", "colorHex": "#CBD5E1" },
+        { "id": "t2_agate", "name": "缠丝玛瑙芯", "weight": 28, "minKg": 0.9, "maxKg": 1.3, "unitValue": 48.0, "rarityRank": 2, "sprite": "Art/Jades/drop_agate", "colorHex": "#F97316" },
+        { "id": "t2_celadon", "name": "水润青玉", "weight": 21, "minKg": 0.9, "maxKg": 1.4, "unitValue": 58.0, "rarityRank": 3, "sprite": "Art/Jades/drop_celadon", "colorHex": "#34D399" },
+        { "id": "t2_ice", "name": "薄冰翠玉", "weight": 12, "minKg": 0.9, "maxKg": 1.3, "unitValue": 70.0, "rarityRank": 4, "sprite": "Art/Jades/drop_ice", "colorHex": "#38BDF8" },
+        { "id": "t2_emerald", "name": "阳绿翡翠心", "weight": 5, "minKg": 0.9, "maxKg": 1.2, "unitValue": 82.0, "rarityRank": 5, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" }
+      ]
+    },
+    {
+      "id": "stone_t3",
+      "tier": 3,
+      "name": "山麓花岗矿",
+      "price": 500.0,
+      "maxHp": 140.0,
+      "isAlien": false,
+      "materialId": "mat_ore_powder",
+      "materialYieldMin": 2,
+      "materialYieldMax": 4,
+      "debrisColorHex": "#78716C",
+      "spritePrefix": "Art/Stones/stone_t3",
+      "drops": [
+        { "id": "t3_bean", "name": "豆种灰玉", "weight": 35, "minKg": 0.8, "maxKg": 1.2, "unitValue": 365.0, "rarityRank": 1, "sprite": "Art/Jades/drop_celadon", "colorHex": "#94A3B8" },
+        { "id": "t3_celadon", "name": "晴水青玉", "weight": 27, "minKg": 0.9, "maxKg": 1.3, "unitValue": 480.0, "rarityRank": 2, "sprite": "Art/Jades/drop_celadon", "colorHex": "#34D399" },
+        { "id": "t3_ice", "name": "高冰蓝水玉", "weight": 21, "minKg": 0.9, "maxKg": 1.4, "unitValue": 575.0, "rarityRank": 3, "sprite": "Art/Jades/drop_ice", "colorHex": "#38BDF8" },
+        { "id": "t3_imperial", "name": "正阳绿翡翠", "weight": 12, "minKg": 0.9, "maxKg": 1.3, "unitValue": 695.0, "rarityRank": 4, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" },
+        { "id": "t3_blood", "name": "鸡血红翡", "weight": 5, "minKg": 0.9, "maxKg": 1.2, "unitValue": 820.0, "rarityRank": 5, "sprite": "Art/Jades/drop_magma", "colorHex": "#EF4444" }
+      ]
+    },
+    {
+      "id": "stone_t4",
+      "tier": 4,
+      "name": "老坑翡翠料",
+      "price": 5000.0,
+      "maxHp": 650.0,
+      "isAlien": false,
+      "materialId": "mat_jade_marrow",
+      "materialYieldMin": 2,
+      "materialYieldMax": 5,
+      "debrisColorHex": "#4D7C5D",
+      "spritePrefix": "Art/Stones/stone_t4",
+      "drops": [
+        { "id": "t4_dry", "name": "干青种翡翠", "weight": 34, "minKg": 0.8, "maxKg": 1.2, "unitValue": 3650.0, "rarityRank": 1, "sprite": "Art/Jades/drop_celadon", "colorHex": "#6EE7B7" },
+        { "id": "t4_glutinous", "name": "糯冰翠料", "weight": 28, "minKg": 0.9, "maxKg": 1.3, "unitValue": 4850.0, "rarityRank": 2, "sprite": "Art/Jades/drop_ice", "colorHex": "#38BDF8" },
+        { "id": "t4_glass", "name": "玻璃种冰翠", "weight": 21, "minKg": 0.9, "maxKg": 1.4, "unitValue": 5800.0, "rarityRank": 3, "sprite": "Art/Jades/drop_ice", "colorHex": "#22D3EE" },
+        { "id": "t4_imperial", "name": "满色帝王绿", "weight": 12, "minKg": 0.9, "maxKg": 1.3, "unitValue": 7000.0, "rarityRank": 4, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" },
+        { "id": "t4_royal", "name": "紫罗兰春带彩", "weight": 5, "minKg": 0.9, "maxKg": 1.2, "unitValue": 8250.0, "rarityRank": 5, "sprite": "Art/Jades/drop_alien", "colorHex": "#C084FC" }
+      ]
+    },
+    {
+      "id": "stone_t5",
+      "tier": 5,
+      "name": "边境公盘巨石",
+      "price": 50000.0,
+      "maxHp": 3000.0,
+      "isAlien": false,
+      "materialId": "mat_crystal",
+      "materialYieldMin": 3,
+      "materialYieldMax": 6,
+      "debrisColorHex": "#334155",
+      "spritePrefix": "Art/Stones/stone_t5",
+      "drops": [
+        { "id": "t5_rough", "name": "公盘暗绿料", "weight": 35, "minKg": 0.75, "maxKg": 1.2, "unitValue": 35000.0, "rarityRank": 1, "sprite": "Art/Jades/drop_celadon", "colorHex": "#94A3B8" },
+        { "id": "t5_ice", "name": "高冰飘花玉", "weight": 27, "minKg": 0.85, "maxKg": 1.3, "unitValue": 48000.0, "rarityRank": 2, "sprite": "Art/Jades/drop_ice", "colorHex": "#38BDF8" },
+        { "id": "t5_imperial", "name": "老坑帝王绿标王", "weight": 20, "minKg": 0.9, "maxKg": 1.4, "unitValue": 60000.0, "rarityRank": 3, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" },
+        { "id": "t5_ruby", "name": "鸽血红翡王", "weight": 13, "minKg": 0.9, "maxKg": 1.35, "unitValue": 74000.0, "rarityRank": 4, "sprite": "Art/Jades/drop_magma", "colorHex": "#EF4444" },
+        { "id": "t5_dragon", "name": "龙石种极品玉", "weight": 5, "minKg": 0.9, "maxKg": 1.25, "unitValue": 90000.0, "rarityRank": 5, "sprite": "Art/Jades/drop_starcore", "colorHex": "#F59E0B" }
+      ]
+    },
+    {
+      "id": "stone_t6",
+      "tier": 6,
+      "name": "地心熔岩玉核",
+      "price": 500000.0,
+      "maxHp": 14000.0,
+      "isAlien": false,
+      "materialId": "mat_magma",
+      "materialYieldMin": 3,
+      "materialYieldMax": 7,
+      "debrisColorHex": "#B91C1C",
+      "spritePrefix": "Art/Stones/stone_t6",
+      "drops": [
+        { "id": "t6_obsidian", "name": "黑曜熔渣玉", "weight": 36, "minKg": 0.7, "maxKg": 1.2, "unitValue": 330000.0, "rarityRank": 1, "sprite": "Art/Jades/drop_agate", "colorHex": "#9CA3AF" },
+        { "id": "t6_ember", "name": "地脉火晶玉", "weight": 26, "minKg": 0.85, "maxKg": 1.3, "unitValue": 480000.0, "rarityRank": 2, "sprite": "Art/Jades/drop_magma", "colorHex": "#F97316" },
+        { "id": "t6_blood", "name": "地心熔岩血玉", "weight": 20, "minKg": 0.9, "maxKg": 1.4, "unitValue": 620000.0, "rarityRank": 3, "sprite": "Art/Jades/drop_magma", "colorHex": "#EF4444" },
+        { "id": "t6_emerald", "name": "熔金祖母绿", "weight": 13, "minKg": 0.9, "maxKg": 1.35, "unitValue": 800000.0, "rarityRank": 4, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" },
+        { "id": "t6_core", "name": "炽阳神晶核", "weight": 5, "minKg": 0.9, "maxKg": 1.25, "unitValue": 1000000.0, "rarityRank": 5, "sprite": "Art/Jades/drop_starcore", "colorHex": "#FBBF24" }
+      ]
+    },
+    {
+      "id": "stone_t7",
+      "tier": 7,
+      "name": "坠落铁镍陨石",
+      "price": 5000000.0,
+      "maxHp": 65000.0,
+      "isAlien": true,
+      "materialId": "mat_meteor",
+      "materialYieldMin": 4,
+      "materialYieldMax": 8,
+      "debrisColorHex": "#7C3AED",
+      "spritePrefix": "Art/Stones/stone_t7",
+      "drops": [
+        { "id": "t7_slag", "name": "烧焦陨铁渣", "weight": 40, "minKg": 0.6, "maxKg": 1.1, "unitValue": 2100000.0, "rarityRank": 1, "sprite": "Art/Jades/drop_empty", "colorHex": "#94A3B8" },
+        { "id": "t7_olivine", "name": "太空橄榄石", "weight": 26, "minKg": 0.8, "maxKg": 1.3, "unitValue": 4600000.0, "rarityRank": 2, "sprite": "Art/Jades/drop_imperial", "colorHex": "#34D399" },
+        { "id": "t7_cyan", "name": "外星冰蓝异晶", "weight": 18, "minKg": 0.9, "maxKg": 1.4, "unitValue": 7200000.0, "rarityRank": 3, "sprite": "Art/Jades/drop_alien", "colorHex": "#38BDF8" },
+        { "id": "t7_violet", "name": "暗星紫晶核", "weight": 11, "minKg": 0.9, "maxKg": 1.4, "unitValue": 10500000.0, "rarityRank": 4, "sprite": "Art/Jades/drop_alien", "colorHex": "#C084FC" },
+        { "id": "t7_relic", "name": "异星奇点玉", "weight": 5, "minKg": 0.9, "maxKg": 1.25, "unitValue": 14500000.0, "rarityRank": 5, "sprite": "Art/Jades/drop_starcore", "colorHex": "#F472B6" }
+      ]
+    },
+    {
+      "id": "stone_t8",
+      "tier": 8,
+      "name": "深空晶簇陨石",
+      "price": 50000000.0,
+      "maxHp": 300000.0,
+      "isAlien": true,
+      "materialId": "mat_starcore",
+      "materialYieldMin": 5,
+      "materialYieldMax": 10,
+      "debrisColorHex": "#EC4899",
+      "spritePrefix": "Art/Stones/stone_t8",
+      "drops": [
+        { "id": "t8_dust", "name": "虚空碎岩壳", "weight": 44, "minKg": 0.5, "maxKg": 1.0, "unitValue": 15000000.0, "rarityRank": 1, "sprite": "Art/Jades/drop_empty", "colorHex": "#9CA3AF" },
+        { "id": "t8_nebula", "name": "星云折射玉", "weight": 24, "minKg": 0.8, "maxKg": 1.3, "unitValue": 48000000.0, "rarityRank": 2, "sprite": "Art/Jades/drop_alien", "colorHex": "#38BDF8" },
+        { "id": "t8_pulsar", "name": "脉冲星翠晶", "weight": 16, "minKg": 0.9, "maxKg": 1.4, "unitValue": 82000000.0, "rarityRank": 3, "sprite": "Art/Jades/drop_imperial", "colorHex": "#10B981" },
+        { "id": "t8_nova", "name": "超新星棱玉", "weight": 11, "minKg": 0.9, "maxKg": 1.4, "unitValue": 130000000.0, "rarityRank": 4, "sprite": "Art/Jades/drop_starcore", "colorHex": "#F59E0B" },
+        { "id": "t8_heart", "name": "宇宙星核奇玉", "weight": 5, "minKg": 0.9, "maxKg": 1.25, "unitValue": 200000000.0, "rarityRank": 5, "sprite": "Art/Jades/drop_starcore", "colorHex": "#EC4899" }
+      ]
+    }
+  ]
+}

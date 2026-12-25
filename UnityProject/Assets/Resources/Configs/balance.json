@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "gameTitle": "灵玉开山",
+  "startingCash": 0.0,
+  "maxTableSlots": 10,
+  "junkyard": {
+    "baseWage": 0.50,
+    "cooldownSec": 0.35
+  },
+  "breaking": {
+    "baseClickIntervalSec": 1.0,
+    "minClickIntervalSec": 0.5,
+    "clickIntervalStepSec": 0.05,
+    "clickEfficiencyMaxLevel": 10,
+    "baseClickPower": 1.0,
+    "damageVisualThresholds": [1.0, 0.8, 0.6, 0.4, 0.2]
+  },
+  "arms": {
+    "systemUnlockCost": 2000.0,
+    "baseIntervalSec": 2.0,
+    "minIntervalSec": 1.0,
+    "intervalStepSec": 0.1,
+    "baseDamageRatioToPlayer": 0.5,
+    "maxDamageRatioToPlayer": 1.0,
+    "damageSyncStep": 0.1,
+    "manualRepairClicksRequired": 1,
+    "repairBotCheckIntervalSec": 2.5
+  },
+  "economy": {
+    "maxStoneDiscountPct": 0.24,
+    "sellPriceBonusPerLevel": 0.08,
+    "qualityBiasPerLevel": 0.18,
+    "rarityShiftPerLevel": 0.16
+  }
+}
