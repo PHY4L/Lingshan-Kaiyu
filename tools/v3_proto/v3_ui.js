@@ -38,7 +38,35 @@
     mat_chronoamber: 11,
     mat_chaoscore: 12,
     mat_soulessence: 13,
+    mat_mv_crimson: 14,
+    mat_mv_chrono: 15,
+    mat_mv_invert: 16,
+    mat_mv_finance: 17,
+    mat_mv_mirror: 18,
+    mat_mv_omega: 19,
   };
+
+  const GAME_FAVICON_URI =
+    "data:image/svg+xml," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f172a"/><polygon points="16,4 27,13 22,28 10,28 5,13" fill="#10b981" stroke="#fbbf24" stroke-width="2"/><polygon points="16,8 22,14 16,24 10,14" fill="#6ee7b7"/></svg>'
+    );
+
+  const BOSS_FAVICON_URI =
+    "data:image/svg+xml," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f883d"/><rect x="6" y="7" width="20" height="18" rx="2" fill="none" stroke="#ffffff" stroke-width="2.2"/><line x1="6" y1="13" x2="26" y2="13" stroke="#ffffff" stroke-width="2"/><line x1="6" y1="19" x2="26" y2="19" stroke="#ffffff" stroke-width="1.6"/><line x1="14" y1="7" x2="14" y2="25" stroke="#ffffff" stroke-width="2"/></svg>'
+    );
+
+  const BOSS_STATIC_ROWS = [
+    { code: "OPS-412", name: "核心订单清算链路异步化重构", owner: "周明远", cat: "core", prog: 92, status: "联调中", statusCls: "blue", next: "12/28 灰度放量", updated: "10 分钟前" },
+    { code: "OPS-418", name: "供应链库存台账分库读写分离", owner: "陈嘉琪", cat: "core", prog: 100, status: "已上线", statusCls: "green", next: "稳定性观察 7d", updated: "38 分钟前" },
+    { code: "OPS-425", name: "风控授信模型 Q4 季度回归压测", owner: "林思远", cat: "perf", prog: 78, status: "进行中", statusCls: "blue", next: "12/29 压测评审", updated: "1 小时前" },
+    { code: "OPS-429", name: "财务对账明细导出冷热数据归档", owner: "许文博", cat: "perf", prog: 64, status: "待复核", statusCls: "amber", next: "12/30 财务验收", updated: "2 小时前" },
+    { code: "OPS-433", name: "大宗质检凭证电子签章合规接入", owner: "赵婧雯", cat: "core", prog: 86, status: "联调中", statusCls: "blue", next: "01/04 生产发布", updated: "今天 14:20" },
+    { code: "OPS-437", name: "离线数仓报表查询 P99 延迟治理", owner: "陆景川", cat: "perf", prog: 95, status: "验证中", statusCls: "green", next: "12/27 指标收口", updated: "今天 11:05" },
+    { code: "OPS-442", name: "华东区供应商结算周期协议同步", owner: "沈清欢", cat: "archived", prog: 100, status: "已归档", statusCls: "gray", next: "季度闭环完成", updated: "昨天 17:40" },
+  ];
 
   const PRODUCT_SPRITE_KEYS = {
     1: "Art/v3/prod_tier1_buckle",
@@ -134,6 +162,11 @@
   function gemById(id) {
     const list = getData().SIX_GEMS || [];
     return list.find((g) => g.id === id) || null;
+  }
+
+  function universeById(id) {
+    const list = getData().MULTIVERSE_UNIVERSES || [];
+    return list.find((u) => u.id === id) || null;
   }
 
   function cosmicClassForTier(tier) {
@@ -355,6 +388,12 @@
       bankUnlocked: raw.bankUnlocked != null ? raw.bankUnlocked : (bankOwned || !!(st.bank && (st.bank.unlocked || (st.bank.creditScore || 0) >= 50))),
       bankOwned,
       bankYieldPerSec,
+      spaceStationPerSec: raw.spaceStationPerSec != null ? (Number(raw.spaceStationPerSec) || 0) : (Number(st.spaceStationPerSec) || 0),
+      activeUniverseId: raw.activeUniverseId || (st.multiverse && st.multiverse.activeUniverseId) || null,
+      conqueredUniverseCount: raw.conqueredUniverseCount != null ? raw.conqueredUniverseCount : 0,
+      finaleComplete: !!(raw.finaleComplete || (st.multiverse && st.multiverse.finaleComplete)),
+      negativeBankActive: !!raw.negativeBankActive,
+      effectiveBankLimit: Number(raw.effectiveBankLimit) || 0,
       ordersUnlocked: raw.ordersUnlocked != null ? raw.ordersUnlocked : polishTier >= 1,
       activePlayTimeSec: raw.activePlayTimeSec != null ? raw.activePlayTimeSec : (st.activePlayTimeSec != null ? st.activePlayTimeSec : (st.playTimeSec || 0)),
     };
@@ -370,6 +409,13 @@
 
   function getEraActLabel(state, stats) {
     const E = getEngine();
+    if ((state.era || 1) >= 3) {
+      if (state.multiverse && state.multiverse.finaleComplete) {
+        return "👑 三周目圆满 · 多元宇宙赌石之王";
+      }
+      const u = universeById((state.multiverse && state.multiverse.activeUniverseId) || "univ_1");
+      return u ? `三周目 · ${u.badge} ${u.name}` : "三周目 · 征服多元宇宙";
+    }
     if ((state.era || 1) >= 2) {
       const all6 = countOwnedGems(state) >= 6;
       if (all6 && state.milestones && state.milestones.ms_7) {
@@ -432,6 +478,11 @@
       const needOrd = req.count != null ? req.count : (req.value || 1);
       if ((state.ordersCompletedCount || 0) < needOrd) {
         return `需完成 ${needOrd} 单悬赏`;
+      }
+    } else if (req.type === "universe") {
+      if (!(state.multiverse && state.multiverse.conquered && state.multiverse.conquered[req.id])) {
+        const u = universeById(req.id);
+        return `需先征服【${u ? u.name : req.id}】`;
       }
     }
     return "";
@@ -578,7 +629,12 @@
   const SoundFX = {
     ctx: null,
     muted: false,
+    suppressed: false,
     lastPlay: {},
+
+    setSuppressed(flag) {
+      this.suppressed = !!flag;
+    },
 
     init() {
       try {
@@ -650,7 +706,7 @@
     },
 
     play(rawName) {
-      if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+      if (this.muted || this.suppressed || !this.ctx || this.ctx.state !== "running") return;
       const aliasMap = {
         red_eye: "redEye",
         gem_found: "rare",
@@ -747,6 +803,7 @@
     floats: [],
     orbs: [],
     starDust: [],
+    lastFloatByZone: {},
     sparkAccum: 0,
     winSparkAccum: 0,
     emberAccum: 0,
@@ -828,7 +885,8 @@
     },
 
     spawnJadeOrb(startX, startY, endX, endY, color, count) {
-      const n = Math.max(1, Math.min(4, count || 1));
+      if (this.orbs.length >= 12) return;
+      const n = Math.max(1, Math.min(3, count || 1, 12 - this.orbs.length));
       const baseCol = color || "#34d399";
       for (let k = 0; k < n; k++) {
         const spreadX = (k - (n - 1) * 0.5) * 34 + (Math.random() - 0.5) * 26;
@@ -891,15 +949,31 @@
     },
 
     spawnFloat(x, y, text, color, big) {
+      const now = performance.now();
+      const zone = Math.floor((x || 0) / 180);
+      const minGap = big ? 130 : 220;
+      if (now - (this.lastFloatByZone[zone] || 0) < minGap && this.floats.length >= 4) {
+        return;
+      }
+      this.lastFloatByZone[zone] = now;
+      if (this.floats.length >= 8) {
+        this.floats.shift();
+      }
+      let spawnY = y;
+      for (let i = 0; i < this.floats.length; i++) {
+        if (Math.abs(this.floats[i].x - x) < 110 && Math.abs(this.floats[i].y - spawnY) < 20) {
+          spawnY -= 20;
+        }
+      }
       this.floats.push({
-        x: x + (Math.random() - 0.5) * 16,
-        y,
-        vy: big ? -58 : -46,
+        x: x + (Math.random() - 0.5) * 14,
+        y: spawnY,
+        vy: big ? -54 : -42,
         text: String(text),
         color: color || "#34d399",
         big: !!big,
-        life: big ? 1.45 : 1.05,
-        maxLife: big ? 1.45 : 1.05,
+        life: big ? 1.35 : 0.95,
+        maxLife: big ? 1.35 : 0.95,
       });
     },
 
@@ -1013,9 +1087,12 @@
         }
       }
 
-      // Cap particles to keep 60fps silky
-      if (this.particles.length > 280) {
-        this.particles.splice(0, this.particles.length - 280);
+      // Cap particles & orbs to keep 60fps silky even in U2/U5/U6
+      if (this.particles.length > 140) {
+        this.particles.splice(0, this.particles.length - 140);
+      }
+      if (this.orbs.length > 14) {
+        this.orbs.splice(0, this.orbs.length - 14);
       }
 
       for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -1640,13 +1717,22 @@
         E.init();
       }
       this.initDevMode();
+      try {
+        this.rawDrawerCollapsed = localStorage.getItem("lyks_v3_raw_collapsed") === "1";
+        this.scDrawerCollapsed = localStorage.getItem("lyks_v3_sc_collapsed") === "1";
+      } catch (_) {
+        this.rawDrawerCollapsed = false;
+        this.scDrawerCollapsed = false;
+      }
       SoundFX.init();
       this.mountApp();
+      this.initBossScreen();
       this.bindGlobalEvents();
       this.bindEngineEvents();
       this.renderFull(true);
 
       this.lastFrameTs = performance.now();
+      this.lastBossErpTs = 0;
       const loop = (now) => {
         const dt = Math.min(0.1, Math.max(0, (now - this.lastFrameTs) / 1000));
         this.lastFrameTs = now;
@@ -1657,13 +1743,20 @@
 
         const st = E.state;
         if (st) {
-          this.updateFastBars(st);
-          FX.updateAndDraw(dt, st, this.refs.cutViewports || [], this.refs.winViewports || []);
+          if (this.bossActive) {
+            if (this.bossSheet === "erp" && now - this.lastBossErpTs >= 320) {
+              this.lastBossErpTs = now;
+              this.renderBossScreen();
+            }
+          } else {
+            this.updateFastBars(st);
+            FX.updateAndDraw(dt, st, this.refs.cutViewports || [], this.refs.winViewports || []);
 
-          if (this.dirtyFull || now - this.lastSlowRenderTs >= 120) {
-            this.dirtyFull = false;
-            this.lastSlowRenderTs = now;
-            this.renderFull(false);
+            if ((this.dirtyFull && now - this.lastSlowRenderTs >= 90) || now - this.lastSlowRenderTs >= 240) {
+              this.dirtyFull = false;
+              this.lastSlowRenderTs = now;
+              this.renderFull(false);
+            }
           }
         }
         requestAnimationFrame(loop);
@@ -1701,7 +1794,7 @@
           <header id="top-hud">
             <div class="hud-left">
               <div class="brand-pill">
-                <span id="brand-title-trigger" class="brand-title">灵玉开山 v3.3</span>
+                <span id="brand-title-trigger" class="brand-title">灵玉开山 v3.5</span>
                 <span id="hud-era-badge" class="era-badge">第一幕 · 街边解石摊</span>
               </div>
               <div id="hud-cash-pill" class="cash-pill">
@@ -1712,6 +1805,9 @@
               <div id="hud-earth-hq" class="hud-badge earth-hq hidden">
                 🌍 地球总部 <span id="hud-earth-hq-val" class="mono">+¥0/s</span>
               </div>
+              <div id="hud-space-hq" class="hud-badge space-hq hidden" title="三周目宇宙空间站总署：后台持续产金">
+                🌌 宇宙总署 <span id="hud-space-hq-val" class="mono">+¥0/s</span>
+              </div>
               <div id="hud-bank-yield" class="hud-badge bank-yield hidden" title="已控股中央银行：对外放贷持续产生被动利息分红，点击前往银行财团总部">
                 🏦 银行放贷 <span id="hud-bank-yield-val" class="mono">+¥0/s</span>
               </div>
@@ -1720,8 +1816,13 @@
               <div id="hud-loan-badge" class="hud-badge loan-badge hidden" title="点击前往银行还款"></div>
               <div id="hud-redeye-badge" class="hud-badge redeye-idle" title="${RED_EYE_TOOLTIP}">🔥 红眼 0/3</div>
               <button id="btn-mute" class="hud-icon-btn" title="音效开关">🔊 音效</button>
+              <button id="btn-boss-key" class="hud-boss-btn" title="一键伪装为协同周报表格（自动静音并冻结银行还款倒计时；支持 Esc / F2 秒切）"><span class="kbd">Esc</span> 老板键</button>
+              <div id="hud-king-welcome" class="hud-king-welcome hidden" title="点击打开通关曲线并修改您的传奇赌石之王尊名">👑 恭迎 <span id="hud-king-name" class="king-name-hl">王者</span> 王者归来</div>
             </div>
           </header>
+
+          <!-- ERA 3 ACTIVE PARALLEL UNIVERSE BANNER (STRICTLY HIDDEN IN ERA 1 & 2) -->
+          <div id="mv-universe-bar" aria-live="polite"></div>
 
           <!-- 3 HORIZONTAL PIPELINE STATIONS -->
           <main id="pipeline-wrap">
@@ -1848,6 +1949,13 @@
                           </div>
                           <button id="sf-keepord-btn" type="button" class="sf-opt">开</button>
                         </div>
+                        <div id="sf-autoorder-row" class="sf-row" style="display:none;" title="银行A级科技解锁：展柜成品优先自动交付悬赏订单，其余再交由自动售卖">
+                          <div class="sf-label-wrap">
+                            <span class="sf-lbl">自动先交悬赏</span>
+                            <span class="sf-help">优先自动交单赚溢价、信用与材料</span>
+                          </div>
+                          <button id="sf-autoorder-btn" type="button" class="sf-opt">开</button>
+                        </div>
                       </div>
                     </div>
 
@@ -1897,12 +2005,13 @@
                   </div>
                 </div>
                 <div id="st2-slots" class="station-slots"></div>
-                <div id="raw-tray-drawer" class="station-drawer">
+                <div id="raw-tray-drawer" class="station-drawer ${this.rawDrawerCollapsed ? "collapsed" : ""}">
                   <div class="drawer-header">
-                    <span class="drawer-title">毛料暂存托盘 <span id="raw-tray-count" class="mono">0/12</span></span>
+                    <span id="raw-tray-title" class="drawer-title collapsible" title="点击收起或展开毛料托盘（自动流转时收起可避免列表闪烁）">毛料暂存托盘 <span id="raw-tray-count" class="mono">0/12</span></span>
                     <div style="display:flex;align-items:center;gap:4px;">
                       <button id="btn-raw-autosell" type="button" class="chip-toggle hidden" title="点击切换自动卖低阶毛料阈值（由自动出货科技提供）">自动卖:关</button>
                       <button id="btn-sell-all-raw" type="button" class="px-btn sm gold">一键全卖毛料</button>
+                      <button id="btn-toggle-raw-drawer" type="button" class="drawer-collapse-btn" title="收起或展开毛料列表">${this.rawDrawerCollapsed ? "展开▾" : "收起▴"}</button>
                     </div>
                   </div>
                   <div id="raw-tray-list" class="drawer-list"></div>
@@ -1942,12 +2051,16 @@
 
                 <!-- Unlocked Active Polish Slots + Quick Showcase -->
                 <div id="st3-slots" class="station-slots" style="display:none;"></div>
-                <div id="st3-showcase-drawer" class="station-drawer" style="display:none;">
+                <div id="st3-showcase-drawer" class="station-drawer ${this.scDrawerCollapsed ? "collapsed" : ""}" style="display:none;">
                   <div class="drawer-header">
-                    <span class="drawer-title">成品展柜 <span id="showcase-quick-count" class="mono">0/12</span></span>
-                    <button id="btn-sell-all-showcase" type="button" class="px-btn sm jade">一键卖未锁</button>
+                    <span id="showcase-quick-title" class="drawer-title collapsible" title="点击收起或展开成品展柜（开启自动交单/售卖时收起可避免列表闪烁）">成品展柜 <span id="showcase-quick-count" class="mono">0/12</span></span>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      <button id="btn-sell-all-showcase" type="button" class="px-btn sm jade">一键卖未锁</button>
+                      <button id="btn-toggle-sc-drawer" type="button" class="drawer-collapse-btn" title="收起或展开成品列表">${this.scDrawerCollapsed ? "展开▾" : "收起▴"}</button>
+                    </div>
                   </div>
                   <div id="st3-autosell-bar" class="showcase-auto-bar" style="display:none;">
+                    <button id="btn-sc-autoorder" type="button" class="chip-toggle on" style="display:none;" title="优先将展柜成品自动交付给收藏家悬赏，非悬赏品再自动售卖">自动交悬赏: 开</button>
                     <button id="btn-sc-autosell" type="button" class="chip-toggle" title="开启后自动售出未锁定的成品">自动售成品: 关</button>
                     <button id="btn-sc-keepord" type="button" class="chip-toggle on" title="开启后自动跳过满足当前悬赏订单条件的成品">保留悬赏所需: 开</button>
                   </div>
@@ -1971,7 +2084,7 @@
             </div>
 
             <div id="feed-box" class="feed-box">
-              <div class="feed-line">欢迎来到《灵玉开山》v3.3 —— 选原石 ➔ 开窗博弈 ➔ 线切暴富！</div>
+              <div class="feed-line">欢迎来到《灵玉开山》v3.5 —— 选原石 ➔ 开窗博弈 ➔ 线切暴富！（按 Esc 秒切老板键）</div>
               <div class="feed-line older">提示：破产或背债时可随时点击左侧垃圾场打工翻盘。</div>
             </div>
 
@@ -1993,6 +2106,7 @@
                   <button type="button" class="dev-btn" data-dev-jump="b3">跳瓶颈③</button>
                   <button type="button" class="dev-btn" data-dev-jump="end1">跳一周目末(装饰品)</button>
                   <button type="button" class="dev-btn" style="border-color:var(--violet);color:#e9d5ff;" data-dev-jump="era2">🚀 跳二周目(T9)</button>
+                  <button type="button" class="dev-btn" style="border-color:#f472b6;color:#fbcfe8;" data-dev-jump="era3">🌌 跳三周目(多元)</button>
                 </div>
                 <div class="dev-sec-title">特效与存档测试</div>
                 <div class="dev-btn-row">
@@ -2025,10 +2139,19 @@
               <div class="modal-head-acts">
                 <button id="btn-export-analytics" type="button" class="px-btn sm jade">📋 复制分析</button>
                 <button id="btn-submit-github" type="button" class="px-btn sm cyan" data-act="submitGithubIssue" title="一键打开 GitHub Issues 自动填入本次游玩路径报告">📤 提交到 GitHub</button>
-                <button id="btn-close-chart" type="button" class="px-btn sm">关闭 [Esc]</button>
+                <button id="btn-close-chart" type="button" class="px-btn sm">关闭</button>
               </div>
             </div>
             <div class="modal-body">
+              <div id="finale-king-card" class="finale-king-card">
+                <div class="finale-king-line">
+                  <span>👑 传奇赌石之王</span>
+                  <input id="finale-king-input" class="finale-king-input" type="text" maxlength="16" placeholder="输入你的名字" />
+                  <span>，您已称霸多元宇宙。</span>
+                  <button id="btn-save-king-name" type="button" class="px-btn sm gold">✨ 铭刻尊名</button>
+                </div>
+                <div id="finale-king-sub" class="finale-king-sub">铭刻尊名后，将在顶栏常驻展示「恭迎 您的尊名 王者归来」！</div>
+              </div>
               <canvas id="modal-chart-canvas" class="modal-chart-canvas"></canvas>
               <div id="modal-chart-stats" class="summary-grid"></div>
             </div>
@@ -2065,11 +2188,17 @@
         cashVal: $("hud-cash-val"),
         earthHq: $("hud-earth-hq"),
         earthHqVal: $("hud-earth-hq-val"),
+        spaceHq: $("hud-space-hq"),
+        spaceHqVal: $("hud-space-hq-val"),
         bankYield: $("hud-bank-yield"),
         bankYieldVal: $("hud-bank-yield-val"),
         loanBadge: $("hud-loan-badge"),
         redeyeBadge: $("hud-redeye-badge"),
         btnMute: $("btn-mute"),
+        btnBossKey: $("btn-boss-key"),
+        hudKingWelcome: $("hud-king-welcome"),
+        hudKingName: $("hud-king-name"),
+        mvUniverseBar: $("mv-universe-bar"),
 
         conveyor12: $("conveyor-1-2"),
         conveyor23: $("conveyor-2-3"),
@@ -2091,6 +2220,8 @@
         sfEnableBtn: $("sf-enable-btn"),
         sfAutoSellBtn: $("sf-autosell-btn"),
         sfKeepOrdBtn: $("sf-keepord-btn"),
+        sfAutoOrderRow: $("sf-autoorder-row"),
+        sfAutoOrderBtn: $("sf-autoorder-btn"),
         sfXraySection: $("sf-xray-section"),
         sfXrayBtn: $("sf-xray-btn"),
         sfXrayTable: $("sf-xray-table"),
@@ -2104,9 +2235,11 @@
         st2AutoChip: $("st2-auto-chip"),
         st2Slots: $("st2-slots"),
         rawTrayDrawer: $("raw-tray-drawer"),
+        rawTrayTitle: $("raw-tray-title"),
         rawTrayCount: $("raw-tray-count"),
         btnRawAutoSell: $("btn-raw-autosell"),
         btnSellAllRaw: $("btn-sell-all-raw"),
+        btnToggleRawDrawer: $("btn-toggle-raw-drawer"),
         rawTrayList: $("raw-tray-list"),
 
         st3Count: $("st3-count"),
@@ -2116,11 +2249,14 @@
         st3LockedView: $("st3-locked-view"),
         st3Slots: $("st3-slots"),
         st3ShowcaseDrawer: $("st3-showcase-drawer"),
+        showcaseQuickTitle: $("showcase-quick-title"),
         st3AutoSellBar: $("st3-autosell-bar"),
+        btnScAutoOrder: $("btn-sc-autoorder"),
         btnScAutoSell: $("btn-sc-autosell"),
         btnScKeepOrd: $("btn-sc-keepord"),
         showcaseQuickCount: $("showcase-quick-count"),
         btnSellAllShowcase: $("btn-sell-all-showcase"),
+        btnToggleScDrawer: $("btn-toggle-sc-drawer"),
         showcaseQuickList: $("showcase-quick-list"),
 
         btnJunkyard: $("btn-junkyard"),
@@ -2138,6 +2274,10 @@
         badgeEmpire: $("badge-empire"),
 
         chartModal: $("chart-modal"),
+        finaleKingCard: $("finale-king-card"),
+        finaleKingInput: $("finale-king-input"),
+        btnSaveKingName: $("btn-save-king-name"),
+        finaleKingSub: $("finale-king-sub"),
         modalChartCanvas: $("modal-chart-canvas"),
         modalChartStats: $("modal-chart-stats"),
         btnExportAnalytics: $("btn-export-analytics"),
@@ -2558,8 +2698,9 @@
       window.addEventListener("pointerdown", pingInteraction, { passive: true });
       window.addEventListener("keydown", pingInteraction, { passive: true });
 
-      // Release cutter holds safely if window loses focus
-      window.addEventListener("blur", () => {
+      // Global release helper so holding a cutter can NEVER get stuck after a stone finishes or pointer leaves!
+      this.releaseAllCutterHolds = () => {
+        if (!this.heldCutterSlots.size) return;
         for (const idx of Array.from(this.heldCutterSlots)) {
           this.heldCutterSlots.delete(idx);
           if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(idx, false);
@@ -2569,6 +2710,12 @@
             n.btnHold.classList.remove("holding");
           }
         }
+        this.requestRender();
+      };
+      window.addEventListener("pointerup", this.releaseAllCutterHolds, { passive: true });
+      window.addEventListener("pointercancel", this.releaseAllCutterHolds, { passive: true });
+      window.addEventListener("blur", () => {
+        this.releaseAllCutterHolds();
         this.isDraggingLoanSlider = false;
       });
 
@@ -2596,6 +2743,94 @@
         SoundFX.toggleMute();
         this.updateMuteBtn();
       });
+
+      // Boss Key button
+      if (R.btnBossKey) {
+        R.btnBossKey.addEventListener("click", () => {
+          this.toggleBossMode();
+        });
+      }
+
+      // Finale King Welcome Plaque click -> open finale chart modal to view/edit name
+      if (R.hudKingWelcome) {
+        R.hudKingWelcome.addEventListener("click", () => {
+          this.openChartModal(true, true);
+        });
+      }
+
+      // Finale King Name Save button + Enter key
+      const commitKingName = () => {
+        if (!R.finaleKingInput) return;
+        const val = R.finaleKingInput.value.trim();
+        if (typeof E.setMultiverseKingName === "function") {
+          E.setMultiverseKingName(val);
+        } else if (E.state && E.state.multiverse) {
+          E.state.multiverse.kingName = val.slice(0, 16);
+        }
+        const shown = val || "无名传说";
+        if (R.finaleKingSub) {
+          R.finaleKingSub.textContent = `✨ 尊名已铭刻！顶栏已亮起「恭迎 ${shown} 王者归来」`;
+        }
+        SoundFX.play("rare");
+        FX.spawnRainbowNova(FX.w * 0.5, FX.h * 0.2);
+        this.showToast(`👑 传奇赌石之王「${shown}」，恭迎王者归来！`, false);
+        this.lastSidebarKey = "";
+        this.requestRender();
+      };
+      if (R.btnSaveKingName) {
+        R.btnSaveKingName.addEventListener("click", commitKingName);
+      }
+      if (R.finaleKingInput) {
+        R.finaleKingInput.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            commitKingName();
+          }
+        });
+      }
+
+      // Era 3 Active Universe Bar delegated clicks
+      if (R.mvUniverseBar) {
+        R.mvUniverseBar.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-mv-act]");
+          if (!btn) return;
+          const act = btn.getAttribute("data-mv-act");
+          if (act === "conquer") {
+            const uid = btn.getAttribute("data-uid");
+            if (typeof E.conquerUniverse === "function" && E.conquerUniverse(uid)) {
+              FX.spawnRainbowNova(FX.w * 0.5, FX.h * 0.42);
+              SoundFX.play("rare");
+              this.lastSidebarKey = "";
+              this.requestRender();
+            }
+          } else if (act === "invertPreset") {
+            if (typeof E.applyInvertedAutoPreset === "function") {
+              E.applyInvertedAutoPreset();
+              SoundFX.play("jade");
+              this.showToast("🔄 已切换倒置策略：R1~R3 送切精雕，R4~R5 半明止损！", false);
+              this.requestRender();
+            }
+          } else if (act === "negLoan") {
+            const st = E.state;
+            const ln = st && st.bank && st.bank.activeLoan;
+            if (ln && ln.isNegativeInterest) {
+              if (typeof E.repayLoan === "function" && E.repayLoan()) {
+                SoundFX.play("rare");
+                this.showToast("💸 负息红利已到账！本金全免！", false);
+              } else {
+                this.showToast("⏳ 负息合约生效中（剩余 ≤15s 可提前领红利，到期自动结算）", true);
+              }
+            } else if (typeof E.takeMaxNegativeLoan === "function" && E.takeMaxNegativeLoan()) {
+              SoundFX.play("cash");
+              this.showToast("💸 负息量子印钞已放款！45秒后免还本金再送 +50% 红利！", false);
+            }
+            this.requestRender();
+          } else if (act === "openConsole") {
+            this.switchTab("empire");
+            SoundFX.play("click");
+          }
+        });
+      }
 
       // HUD badge quick jumps
       R.loanBadge.addEventListener("click", () => {
@@ -2658,6 +2893,8 @@
         } else if (t.id === "sf-keepord-btn") {
           const curKeep = ar.autoSellKeepForOrders !== false;
           this.setRuleSafe("autoSellKeepForOrders", !curKeep);
+        } else if (t.id === "sf-autoorder-btn") {
+          this.setRuleSafe("autoDeliverOrders", !ar.autoDeliverOrders);
         } else if (t.dataset.sfWin) {
           this.setRuleSafe("windowTargetCount", Number(t.dataset.sfWin));
         } else if (t.dataset.sfRatio) {
@@ -2691,6 +2928,31 @@
         SoundFX.play("click");
         this.requestRender();
       });
+
+      // Collapsible Raw Tray & Quick Showcase drawer toggles
+      const toggleRawDrawer = () => {
+        this.rawDrawerCollapsed = !this.rawDrawerCollapsed;
+        try { localStorage.setItem("lyks_v3_raw_collapsed", this.rawDrawerCollapsed ? "1" : "0"); } catch (_) {}
+        if (R.rawTrayDrawer) R.rawTrayDrawer.classList.toggle("collapsed", this.rawDrawerCollapsed);
+        if (R.btnToggleRawDrawer) R.btnToggleRawDrawer.textContent = this.rawDrawerCollapsed ? "展开▾" : "收起▴";
+        if (!this.rawDrawerCollapsed) this.lastRawTrayKey = "";
+        SoundFX.play("click");
+        this.requestRender();
+      };
+      if (R.btnToggleRawDrawer) R.btnToggleRawDrawer.addEventListener("click", toggleRawDrawer);
+      if (R.rawTrayTitle) R.rawTrayTitle.addEventListener("click", toggleRawDrawer);
+
+      const toggleScDrawer = () => {
+        this.scDrawerCollapsed = !this.scDrawerCollapsed;
+        try { localStorage.setItem("lyks_v3_sc_collapsed", this.scDrawerCollapsed ? "1" : "0"); } catch (_) {}
+        if (R.st3ShowcaseDrawer) R.st3ShowcaseDrawer.classList.toggle("collapsed", this.scDrawerCollapsed);
+        if (R.btnToggleScDrawer) R.btnToggleScDrawer.textContent = this.scDrawerCollapsed ? "展开▾" : "收起▴";
+        if (!this.scDrawerCollapsed) this.lastShowcaseQuickKey = "";
+        SoundFX.play("click");
+        this.requestRender();
+      };
+      if (R.btnToggleScDrawer) R.btnToggleScDrawer.addEventListener("click", toggleScDrawer);
+      if (R.showcaseQuickTitle) R.showcaseQuickTitle.addEventListener("click", toggleScDrawer);
 
       // Station 2: Raw Tray delegation + Early Auto-Sell quick toggle
       R.btnRawAutoSell.addEventListener("click", () => {
@@ -2768,6 +3030,17 @@
         SoundFX.play("click");
         this.requestRender();
       });
+
+      if (R.btnScAutoOrder) {
+        R.btnScAutoOrder.addEventListener("click", () => {
+          const st = E.state;
+          if (!st) return;
+          const cur = !!(st.autoRules && st.autoRules.autoDeliverOrders);
+          this.setRuleSafe("autoDeliverOrders", !cur);
+          SoundFX.play("click");
+          this.requestRender();
+        });
+      }
 
       R.btnScAutoSell.addEventListener("click", () => {
         const st = E.state;
@@ -2917,7 +3190,7 @@
           if (typeof E.devGrantTestFunds === "function") E.devGrantTestFunds();
           SoundFX.play("cash");
         } else if (btn.dataset.devAct === "reset") {
-          if (window.confirm("确定清空存档并重新开始《灵玉开山》v3.3？")) {
+          if (window.confirm("确定清空存档并重新开始《灵玉开山》v3.5？")) {
             if (typeof E.resetSave === "function") E.resetSave();
             this.windowMode = "window";
             this.activeTechBranch = "windowing";
@@ -2959,17 +3232,15 @@
       R.sidebarBody.addEventListener("click", (ev) => this.handleSidebarClick(ev));
       R.sidebarBody.addEventListener("input", (ev) => this.handleSidebarInput(ev));
 
-      // Keyboard shortcuts
+      // Keyboard shortcuts (Esc / F2 instantly toggle Boss Key everywhere!)
       window.addEventListener("keydown", (ev) => {
-        if (ev.key === "Escape") {
-          if (this.chartModalOpen) this.openChartModal(false);
-          if (this.gemModalOpen) this.closeGemModal();
-          if (this.devOpen) {
-            this.devOpen = false;
-            R.devPopover.classList.remove("open");
-            R.btnDevToggle.classList.remove("open");
-          }
-        } else if (ev.key === "1" || ev.key === "2" || ev.key === "3") {
+        if (ev.key === "Escape" || ev.key === "F2") {
+          ev.preventDefault();
+          this.toggleBossMode();
+          return;
+        }
+        if (this.bossActive) return;
+        if (ev.key === "1" || ev.key === "2" || ev.key === "3") {
           if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
           const idx = Number(ev.key) - 1;
           const sl = E.state && E.state.windowSlots && E.state.windowSlots[idx];
@@ -2980,6 +3251,554 @@
           }
         }
       });
+    },
+
+    // ----------------------------------------------------------------------
+    // BOSS KEY CONTROLLER (STATIC WEEKLY REPORT + STEALTH ERP MANUAL SHEET)
+    // ----------------------------------------------------------------------
+
+    setFavicon(uri) {
+      let link = document.getElementById("dynamic-favicon");
+      if (!link) {
+        link = document.createElement("link");
+        link.id = "dynamic-favicon";
+        link.rel = "icon";
+        document.head.appendChild(link);
+      }
+      link.href = uri;
+    },
+
+    syncUiPauseTimers() {
+      const st = getEngine().state;
+      if (st) {
+        st.uiPausedTimers = !!(this.chartModalOpen || this.gemModalOpen || this.bossActive);
+      }
+    },
+
+    initBossScreen() {
+      this.origTitle = document.title || "《灵玉开山》v3.5 — 3站赌石流水线像素试玩版";
+      this.bossActive = false;
+      this.bossSheet = "report"; // "report" (100% static safe disguise) | "erp" (stealth manual workbench)
+      this.bossFilter = "all";
+      this.bossSearch = "";
+      try {
+        this.bossBgMode = localStorage.getItem("lyks_v3_boss_bg") === "pause" ? "pause" : "bg";
+      } catch (_) {
+        this.bossBgMode = "bg";
+      }
+      this.setFavicon(GAME_FAVICON_URI);
+
+      let el = document.getElementById("boss-screen");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "boss-screen";
+        el.setAttribute("aria-hidden", "true");
+        document.body.appendChild(el);
+      }
+      this.bossEl = el;
+
+      el.addEventListener("click", (ev) => this.handleBossClick(ev));
+      el.addEventListener("input", (ev) => {
+        if (ev.target && ev.target.id === "boss-search-input") {
+          this.bossSearch = ev.target.value || "";
+          if (this.bossSheet === "report") this.renderBossTableOnly();
+        }
+      });
+      el.addEventListener("change", (ev) => {
+        const E = getEngine();
+        if (ev.target && ev.target.id === "boss-stone-sel") {
+          const sid = ev.target.value;
+          if (typeof E.setSelectedStone === "function") E.setSelectedStone(sid);
+          this.renderBossScreen();
+        }
+      });
+    },
+
+    toggleBossMode() {
+      this.setBossMode(!this.bossActive);
+    },
+
+    setBossMode(active) {
+      const E = getEngine();
+      const R = this.refs;
+      const next = !!active;
+      if (next === this.bossActive) return;
+      this.bossActive = next;
+
+      if (next) {
+        // Release any held cutter buttons cleanly
+        for (const idx of Array.from(this.heldCutterSlots)) {
+          this.heldCutterSlots.delete(idx);
+          if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(idx, false);
+          const n = R.cutSlotNodes[idx];
+          if (n) {
+            n.card.classList.remove("is-holding");
+            n.btnHold.classList.remove("holding");
+          }
+        }
+        this.isDraggingLoanSlider = false;
+        // Always open on 100% static safe weekly report first!
+        this.bossSheet = "report";
+        SoundFX.setSuppressed(true);
+        document.title = "Q4 研发交付进度周报 - 在线协同表格";
+        this.setFavicon(BOSS_FAVICON_URI);
+        this.syncUiPauseTimers();
+        if (typeof E.setBossPaused === "function") {
+          E.setBossPaused(this.bossBgMode === "pause");
+        }
+        if (this.bossEl) {
+          this.bossEl.classList.add("active");
+          this.bossEl.setAttribute("aria-hidden", "false");
+        }
+        this.renderBossScreen();
+      } else {
+        if (this.bossEl) {
+          this.bossEl.classList.remove("active");
+          this.bossEl.setAttribute("aria-hidden", "true");
+        }
+        document.title = this.origTitle;
+        this.setFavicon(GAME_FAVICON_URI);
+        SoundFX.setSuppressed(false);
+        if (typeof E.setBossPaused === "function") {
+          E.setBossPaused(false);
+        }
+        this.syncUiPauseTimers();
+        this.lastSidebarKey = "";
+        this.renderFull(true);
+      }
+    },
+
+    renderBossTableOnly() {
+      const tbody = document.getElementById("boss-report-tbody");
+      if (!tbody) return;
+      const q = (this.bossSearch || "").trim().toLowerCase();
+      const rows = BOSS_STATIC_ROWS.filter((r) => {
+        if (this.bossFilter !== "all" && r.cat !== this.bossFilter) return false;
+        if (q && !(r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#57606a;padding:24px;">未找到匹配的交付事项</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
+            <tr>
+              <td class="boss-code">${esc(r.code)}</td>
+              <td style="font-weight:500;">${esc(r.name)}</td>
+              <td>${esc(r.owner)}</td>
+              <td>
+                <div class="boss-prog-wrap">
+                  <div class="boss-prog-track"><div class="boss-prog-fill ${r.prog < 100 ? "blue" : ""}" style="width:${r.prog}%"></div></div>
+                  <span class="boss-code">${r.prog}%</span>
+                </div>
+              </td>
+              <td><span class="boss-pill ${r.statusCls}">${esc(r.status)}</span></td>
+              <td>${esc(r.next)}</td>
+              <td style="color:#57606a;">${esc(r.updated)}</td>
+            </tr>
+          `
+        )
+        .join("");
+    },
+
+    renderBossScreen() {
+      if (!this.bossEl || !this.bossActive) return;
+      const E = getEngine();
+      const D = getData();
+      const st = E.state || {};
+      const stats = getStats();
+      const isPaused = this.bossBgMode === "pause";
+      const hasGemAlert = (st.windowSlots || []).some((w) => w && w.gemIntercepted);
+
+      const headerHtml = `
+        <div class="boss-header">
+          <div class="boss-brand">
+            <span class="boss-logo-box">⊞</span>
+            <div class="boss-breadcrumb">工作台 / 交付管理 / <strong>${this.bossSheet === "erp" ? "产线质检与核销台账" : "Q4 研发交付进度周报"}</strong></div>
+          </div>
+          <div class="boss-header-right">
+            <input id="boss-search-input" class="boss-search" type="text" placeholder="筛选编号、项目名或负责人..." value="${esc(this.bossSearch)}" />
+            <button type="button" class="boss-btn ${isPaused ? "" : "subtle-active"}" data-boss-act="toggleBgMode" title="切换隐藏期间后台继续运行或完全暂停（银行还款倒计时在两种模式下均已自动冻结）">
+              ${isPaused ? "同步: 已暂停" : "同步: 后台运行"}
+            </button>
+            <button type="button" class="boss-btn" data-boss-act="exportCsv">导出 CSV</button>
+            <button type="button" class="boss-btn primary" data-boss-act="exit" title="按 Esc 键返回">刷新视图</button>
+          </div>
+        </div>
+      `;
+
+      const tabsBarHtml = `
+        <div class="boss-sheet-bar">
+          <div class="boss-tabs">
+            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "all" ? "active" : ""}" data-boss-filter="all">全部项目 (7)</button>
+            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "core" ? "active" : ""}" data-boss-filter="core">核心链路 (3)</button>
+            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "perf" ? "active" : ""}" data-boss-filter="perf">性能专项 (3)</button>
+            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "archived" ? "active" : ""}" data-boss-filter="archived">已归档 (1)</button>
+            <span class="boss-tab-sep"></span>
+            <button type="button" class="boss-tab ${this.bossSheet === "erp" ? "active" : ""}" data-boss-sheet="erp" title="在白底表格界面内低调执行采购、初检、加急切割与核销结算">产线质检台账${hasGemAlert ? " (1)" : ""}</button>
+          </div>
+          <div class="boss-sync-status">
+            <span><span class="boss-sync-dot ${isPaused ? "paused" : (hasGemAlert ? "alert" : "")}"></span>${
+              isPaused
+                ? "离线草稿模式 · 后台已定格"
+                : (hasGemAlert ? "云端已同步 · 待复核异常单 (1)" : "云端协同已同步 · 自动保存正常")
+            }</span>
+          </div>
+        </div>
+      `;
+
+      let bodyInner = "";
+      if (this.bossSheet === "report") {
+        bodyInner = `
+          <div class="boss-kpis">
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">本季度交付达成率</div>
+              <div class="boss-kpi-val">94.2%</div>
+              <div class="boss-kpi-sub">较上周 +1.8%</div>
+            </div>
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">进行中迭代项</div>
+              <div class="boss-kpi-val">28</div>
+              <div class="boss-kpi-sub muted">其中高优 6 项</div>
+            </div>
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">线上 P0 / P1 故障</div>
+              <div class="boss-kpi-val">0</div>
+              <div class="boss-kpi-sub">连续稳定运行 46 天</div>
+            </div>
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">平均需求交付周期</div>
+              <div class="boss-kpi-val">6.4 天</div>
+              <div class="boss-kpi-sub muted">目标 ≤ 7.0 天</div>
+            </div>
+          </div>
+          <div class="boss-sheet">
+            ${tabsBarHtml}
+            <div class="boss-table-wrap">
+              <table class="boss-table">
+                <thead>
+                  <tr>
+                    <th>编号</th>
+                    <th>事项名称</th>
+                    <th>负责人</th>
+                    <th>进度</th>
+                    <th>当前状态</th>
+                    <th>下一里程碑</th>
+                    <th>最近更新</th>
+                  </tr>
+                </thead>
+                <tbody id="boss-report-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        // Sheet 2: Stealth Enterprise ERP Workbench for quiet desk manual play!
+        const era = st.era || 1;
+        const unlockedStones = (D.STONES || []).filter((s) => (s.era || 1) <= era && (typeof E.isStoneUnlocked === "function" ? E.isStoneUnlocked(s.id) : !s.licenseTechId));
+        const selStone = stoneById(st.selectedStoneId) || unlockedStones[0];
+        const selPrice = selStone && typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(selStone.id) : (selStone ? selStone.price : 0);
+        const hasAutoBuy = ((st.techLevels && st.techLevels.tech_auto_buy) || 0) >= 1;
+        const passiveSec = (st.earthHqPerSec || 0) + (st.bankYieldPerSec || 0) + (st.spaceStationPerSec || 0);
+        const activeWin = stats.activeWindowSlots || 1;
+        const activeCut = stats.activeCutSlots || 1;
+        const activePol = stats.activePolishSlots || 0;
+        const winUsed = (st.windowSlots || []).slice(0, activeWin).filter(Boolean).length;
+        const cutUsed = (st.cutSlots || []).slice(0, activeCut).filter((c) => c && c.stoneId).length;
+        const polUsed = (st.polishSlots || []).slice(0, activePol).filter((p) => p && p.rawItem).length;
+        const rawList = st.rawTray || [];
+        const scList = st.showcase || [];
+        const rawVal = rawList.reduce((s, x) => s + (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(x) : (x.baseValue || 0)), 0);
+        const scUnlocked = scList.filter((x) => !x.locked);
+        const scVal = scUnlocked.reduce((s, x) => s + (typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(x) : (x.value || 0)), 0);
+        const readyOrders = stats.ordersUnlocked
+          ? (st.orders || []).map((o, idx) => ({ o, idx })).filter((x) => this.canDeliverOrder(x.o, x.idx, st))
+          : [];
+        const junkWage = getJunkWage(st);
+
+        const erpRows = [];
+        // Station 1 rows (Window / X-Ray)
+        for (let i = 0; i < activeWin; i++) {
+          const sl = st.windowSlots && st.windowSlots[i];
+          if (!sl) {
+            erpRows.push(`
+              <tr>
+                <td class="boss-code">QC-0${i + 1}</td>
+                <td>初检工位 #${i + 1}（空闲）</td>
+                <td><span class="boss-pill gray">待入料</span></td>
+                <td>—</td>
+                <td><button type="button" class="boss-btn sm" data-boss-act="buyStone" ${(st.cash || 0) >= selPrice ? "" : "disabled"}>入库 1 批 (${fmtCash(selPrice)})</button></td>
+              </tr>
+            `);
+          } else {
+            const stCfg = stoneById(sl.stoneId);
+            const prog = sl.working ? Math.round((sl.progress || 0) * 100) : Math.round(sl.infoPct || 0);
+            const statusPill = sl.gemIntercepted
+              ? `<span class="boss-pill amber">★ 特级待复核</span>`
+              : (sl.working ? `<span class="boss-pill blue">检测中 ${prog}%</span>` : `<span class="boss-pill green">已探明 ${Math.round(sl.infoPct || 0)}%</span>`);
+            const detailTxt = sl.gemIntercepted
+              ? `高能异常样本 · 建议流转下道复核`
+              : (sl.xrayDone
+                  ? `核定估值 ${fmtCash(sl.estMin)}~${fmtCash(sl.estMax)} · 退货折价 ${fmtCash(sl.semiOffer || 0)}`
+                  : `参考区间 ${fmtCash(sl.estMin)}~${fmtCash(sl.estMax)} · 退货折价 ${fmtCash(sl.semiOffer || 0)}`);
+            const canCheck = !sl.working && (sl.mode === "xray" ? !sl.xrayDone : (sl.infoPct || 0) < 100);
+            erpRows.push(`
+              <tr>
+                <td class="boss-code">QC-0${i + 1}</td>
+                <td>T${sl.tier} ${esc(stCfg ? stCfg.name : sl.stoneId)}</td>
+                <td>${statusPill}</td>
+                <td style="color:#57606a;">${detailTxt}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="boss-btn sm" data-boss-act="winCheck" data-idx="${i}" ${canCheck ? "" : "disabled"}>${sl.mode === "xray" ? "透视抽检" : "执行抽检"}</button>
+                  <button type="button" class="boss-btn sm" data-boss-act="winSell" data-idx="${i}" ${sl.working ? "disabled" : ""}>折价退回</button>
+                  <button type="button" class="boss-btn sm primary" data-boss-act="winCut" data-idx="${i}" ${sl.working || cutUsed >= activeCut ? "disabled" : ""}>流转下道</button>
+                </td>
+              </tr>
+            `);
+          }
+        }
+
+        // Station 2 rows (Wire Cutter)
+        for (let i = 0; i < activeCut; i++) {
+          const cs = st.cutSlots && st.cutSlots[i];
+          if (!cs) continue;
+          const durPct = Math.round(((cs.durability || 0) / Math.max(1, cs.maxDurability || 1)) * 100);
+          const hpPct = cs.stoneId ? Math.round((1 - (cs.hpCur || 0) / Math.max(1, cs.hpMax || 1)) * 100) : 0;
+          const stCfg = cs.stoneId ? stoneById(cs.stoneId) : null;
+          const pulsing = (cs.manualBoostPulseSec || 0) > 0;
+          erpRows.push(`
+            <tr>
+              <td class="boss-code">CUT-0${i + 1}</td>
+              <td>${cs.stoneId ? `切割工位 #${i + 1} · T${cs.tier} ${esc(stCfg ? stCfg.name : cs.stoneId)}` : `切割工位 #${i + 1}（空闲）`}</td>
+              <td>${cs.repairing ? `<span class="boss-pill amber">维保中</span>` : (cs.stoneId ? `<span class="boss-pill blue">进度 ${hpPct}%</span>` : `<span class="boss-pill gray">待机</span>`)}</td>
+              <td style="color:#57606a;">设备耐久 ${durPct}%${pulsing ? ` · 已加急 (${cs.manualBoostPulseSec.toFixed(1)}s)` : ""}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="boss-btn sm" data-boss-act="cutBoost" data-idx="${i}" ${cs.stoneId && cs.durability > 0 ? "" : "disabled"}>人工加急 +3s</button>
+                <button type="button" class="boss-btn sm" data-boss-act="cutRepair" data-idx="${i}" ${cs.repairing || durPct >= 100 ? "disabled" : ""}>免费维保</button>
+              </td>
+            </tr>
+          `);
+        }
+
+        // Station 3 & Settlement summary rows
+        erpRows.push(`
+          <tr>
+            <td class="boss-code">INV-RAW</td>
+            <td>待处理毛料暂存库（${rawList.length} / ${stats.maxTray}）</td>
+            <td><span class="boss-pill ${rawList.length ? "green" : "gray"}">${rawList.length} 件</span></td>
+            <td style="color:#57606a;">账面估价 ${fmtCash(rawVal)} · 精加工工位占用 ${polUsed}/${activePol}</td>
+            <td style="white-space:nowrap;">
+              ${activePol > 0 ? `<button type="button" class="boss-btn sm" data-boss-act="rawToPolish" ${rawList.length && polUsed < activePol ? "" : "disabled"}>转入精加工</button>` : ""}
+              <button type="button" class="boss-btn sm" data-boss-act="sellAllRaw" ${rawList.length ? "" : "disabled"}>全额核销毛料</button>
+            </td>
+          </tr>
+        `);
+
+        erpRows.push(`
+          <tr>
+            <td class="boss-code">INV-FIN</td>
+            <td>完工展柜与验收单据（${scList.length} / ${stats.maxShowcase}）</td>
+            <td><span class="boss-pill ${readyOrders.length ? "amber" : (scUnlocked.length ? "green" : "gray")}">${readyOrders.length ? `可交单 ${readyOrders.length} 笔` : `可核销 ${scUnlocked.length} 件`}</span></td>
+            <td style="color:#57606a;">未锁成品合计 ${fmtCash(scVal)}${st.bank && st.bank.activeLoan ? " · 银行账期倒计时已自动冻结" : ""}</td>
+            <td style="white-space:nowrap;">
+              ${readyOrders.length ? `<button type="button" class="boss-btn sm primary" data-boss-act="deliverReadyOrder">提交验收单 (${readyOrders.length})</button>` : ""}
+              <button type="button" class="boss-btn sm" data-boss-act="sellAllShowcase" ${scUnlocked.length ? "" : "disabled"}>核销未锁成品</button>
+            </td>
+          </tr>
+        `);
+
+        if (stats.negativeBankActive) {
+          const ln = st.bank && st.bank.activeLoan;
+          erpRows.push(`
+            <tr>
+              <td class="boss-code">FIN-QE</td>
+              <td>量化宽松资金池（负息合约）</td>
+              <td><span class="boss-pill green">${ln ? `计息中 ${Math.ceil(ln.remainingSec || 0)}s` : "可调拨"}</span></td>
+              <td style="color:#57606a;">可用授信 ${fmtCash(stats.effectiveBankLimit || 0)} · 到期免还本金并返还 +50% 补贴</td>
+              <td><button type="button" class="boss-btn sm primary" data-boss-act="negLoan">${ln ? "提前结算补贴" : "发起负息调拨"}</button></td>
+            </tr>
+          `);
+        }
+
+        bodyInner = `
+          <div class="boss-kpis">
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">账面流动资金</div>
+              <div class="boss-kpi-val">${fmtCash(st.cash || 0)}</div>
+              <div class="boss-kpi-sub">${passiveSec > 0 ? `自动回款 +${fmtCash(passiveSec)}/s` : `净资产 ${fmtCash(stats.netWorth || 0)}`}</div>
+            </div>
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">当前采购料号</div>
+              <div class="boss-kpi-val" style="font-size:17px;">T${selStone ? selStone.tier : 1} ${esc(selStone ? selStone.name : "")}</div>
+              <div class="boss-kpi-sub muted">单批进价 ${fmtCash(selPrice)}</div>
+            </div>
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">在检 / 在切 / 精工</div>
+              <div class="boss-kpi-val">${winUsed}/${activeWin} · ${cutUsed}/${activeCut} · ${polUsed}/${activePol}</div>
+              <div class="boss-kpi-sub ${hasGemAlert ? "" : "muted"}">${hasGemAlert ? "发现 1 份特级样品待放行" : "产线工位运转正常"}</div>
+            </div>
+            <div class="boss-kpi-card">
+              <div class="boss-kpi-label">待核销库存总计</div>
+              <div class="boss-kpi-val">${fmtCash(rawVal + scVal)}</div>
+              <div class="boss-kpi-sub muted">毛料 ${rawList.length} 件 · 成品 ${scList.length} 件</div>
+            </div>
+          </div>
+          <div class="boss-sheet">
+            ${tabsBarHtml}
+            <div class="boss-erp-toolbar">
+              <div class="boss-erp-group">
+                <span style="color:#57606a;font-size:12px;">采购规格：</span>
+                <select id="boss-stone-sel" class="boss-select">
+                  ${unlockedStones.map((s) => `<option value="${esc(s.id)}" ${selStone && s.id === selStone.id ? "selected" : ""}>T${s.tier} ${esc(s.name)} (${fmtCash(typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(s.id) : s.price)})</option>`).join("")}
+                </select>
+                <button type="button" class="boss-btn primary sm" data-boss-act="buyStone" ${winUsed < activeWin && (st.cash || 0) >= selPrice ? "" : "disabled"}>新建采购单</button>
+                ${hasAutoBuy ? `<button type="button" class="boss-btn sm ${st.autoBuyEnabled ? "subtle-active" : ""}" data-boss-act="toggleAutoBuy">自动补采: ${st.autoBuyEnabled ? "开" : "关"}</button>` : ""}
+              </div>
+              <div class="boss-erp-group">
+                <button type="button" class="boss-btn sm" data-boss-act="junkWork">外包杂项结款 (+${fmtCash(junkWage)})</button>
+                <button type="button" class="boss-btn sm" data-boss-act="backToReport">切回静态周报</button>
+              </div>
+            </div>
+            <div class="boss-table-wrap">
+              <table class="boss-table">
+                <thead>
+                  <tr>
+                    <th>工单号</th>
+                    <th>工位 / 库存项</th>
+                    <th>状态</th>
+                    <th>核定明细</th>
+                    <th>快捷操作</th>
+                  </tr>
+                </thead>
+                <tbody>${erpRows.join("")}</tbody>
+              </table>
+            </div>
+            <div class="boss-erp-note">
+              <span>提示：银行还款倒计时与音效已在伪装模式下自动保护，可安心在台账页处理手操工单。</span>
+              <span>按 Esc / F2 或右上角「刷新视图」切回原画面</span>
+            </div>
+          </div>
+        `;
+      }
+
+      this.bossEl.innerHTML = `${headerHtml}<div class="boss-body">${bodyInner}</div>`;
+      if (this.bossSheet === "report") {
+        this.renderBossTableOnly();
+      }
+    },
+
+    handleBossClick(ev) {
+      const E = getEngine();
+      const filterBtn = ev.target.closest("[data-boss-filter]");
+      if (filterBtn) {
+        this.bossSheet = "report";
+        this.bossFilter = filterBtn.getAttribute("data-boss-filter") || "all";
+        this.renderBossScreen();
+        return;
+      }
+      const sheetBtn = ev.target.closest("[data-boss-sheet]");
+      if (sheetBtn) {
+        this.bossSheet = sheetBtn.getAttribute("data-boss-sheet") || "report";
+        this.renderBossScreen();
+        return;
+      }
+      const actBtn = ev.target.closest("[data-boss-act]");
+      if (!actBtn) return;
+      const act = actBtn.getAttribute("data-boss-act");
+      const idx = Number(actBtn.getAttribute("data-idx"));
+
+      switch (act) {
+        case "exit":
+          this.setBossMode(false);
+          return;
+        case "backToReport":
+          this.bossSheet = "report";
+          this.renderBossScreen();
+          return;
+        case "toggleBgMode":
+          this.bossBgMode = this.bossBgMode === "pause" ? "bg" : "pause";
+          try {
+            localStorage.setItem("lyks_v3_boss_bg", this.bossBgMode);
+          } catch (_) {}
+          if (typeof E.setBossPaused === "function") {
+            E.setBossPaused(this.bossBgMode === "pause");
+          }
+          this.renderBossScreen();
+          return;
+        case "exportCsv":
+          actBtn.textContent = "已导出 CSV ✓";
+          setTimeout(() => {
+            if (this.bossActive) this.renderBossScreen();
+          }, 1200);
+          return;
+        case "buyStone":
+          if (typeof E.buyStoneToWindow === "function") E.buyStoneToWindow(E.state && E.state.selectedStoneId);
+          break;
+        case "toggleAutoBuy":
+          if (typeof E.setAutoBuyEnabled === "function") E.setAutoBuyEnabled(!(E.state && E.state.autoBuyEnabled));
+          break;
+        case "winCheck":
+          if (typeof E.startWindowOpen === "function") E.startWindowOpen(idx);
+          break;
+        case "winSell":
+          if (typeof E.sellSemiOpen === "function") E.sellSemiOpen(idx);
+          break;
+        case "winCut":
+          if (typeof E.sendWindowToCutter === "function") E.sendWindowToCutter(idx);
+          break;
+        case "cutBoost":
+          if (typeof E.boostCutterPulse === "function") E.boostCutterPulse(idx, 3.0);
+          break;
+        case "cutRepair":
+          if (typeof E.manualRepairCutter === "function") E.manualRepairCutter(idx);
+          break;
+        case "rawToPolish": {
+          const list = (E.state && E.state.rawTray) || [];
+          if (list.length && typeof E.sendRawToPolish === "function") {
+            let best = list[0];
+            for (let i = 1; i < list.length; i++) {
+              if ((list[i].baseValue || 0) > (best.baseValue || 0)) best = list[i];
+            }
+            E.sendRawToPolish(best.uid);
+          }
+          break;
+        }
+        case "sellAllRaw":
+          if (typeof E.sellAllRawTray === "function") E.sellAllRawTray();
+          break;
+        case "sellAllShowcase":
+          if (typeof E.sellAllUnlockedShowcase === "function") E.sellAllUnlockedShowcase();
+          break;
+        case "deliverReadyOrder": {
+          const st = E.state;
+          if (st && Array.isArray(st.orders) && typeof E.deliverOrder === "function") {
+            for (let i = 0; i < st.orders.length; i++) {
+              if (this.canDeliverOrder(st.orders[i], i, st)) {
+                E.deliverOrder(i);
+                break;
+              }
+            }
+          }
+          break;
+        }
+        case "junkWork":
+          if (typeof E.doJunkyardWork === "function") E.doJunkyardWork();
+          break;
+        case "negLoan": {
+          const ln = E.state && E.state.bank && E.state.bank.activeLoan;
+          if (ln && ln.isNegativeInterest) {
+            if (typeof E.repayLoan === "function") E.repayLoan();
+          } else if (typeof E.takeMaxNegativeLoan === "function") {
+            E.takeMaxNegativeLoan();
+          }
+          break;
+        }
+      }
+      this.renderBossScreen();
     },
 
     // ----------------------------------------------------------------------
@@ -3024,8 +3843,17 @@
       });
 
       E.on("stoneCut", (payload) => {
+        const idx = payload && payload.slotIdx != null ? payload.slotIdx : 0;
+        if (this.heldCutterSlots.has(idx)) {
+          this.heldCutterSlots.delete(idx);
+          if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(idx, false);
+          const cn = this.refs.cutSlotNodes[idx];
+          if (cn) {
+            cn.card.classList.remove("is-holding");
+            cn.btnHold.classList.remove("holding");
+          }
+        }
         if (!payload || payload.isGem) return;
-        const idx = payload.slotIdx != null ? payload.slotIdx : 0;
         const node = this.refs.cutSlotNodes[idx];
         const p = node ? FX.centerOf(node.viewport) : { x: FX.w * 0.5, y: FX.h * 0.4 };
         const items = Array.isArray(payload.items) ? payload.items : [];
@@ -3042,9 +3870,10 @@
           this.pulseConveyor(2);
         }
         const multiTag = items.length > 1 ? `×${items.length} ` : "";
-        const txt = val > 0 ? `${multiTag}${name} ${fmtCash(val)}` : name;
-        FX.spawnFloat(p.x, p.y - 14, txt, color, rank >= 3 || items.length > 1);
-        SoundFX.play(rank >= 4 ? "rare" : (rank >= 2 ? "jade" : "cut"));
+        const burstTag = (payload.crimsonBurstMult || 1) >= 2 ? `🎲×${payload.crimsonBurstMult} ` : "";
+        const txt = val > 0 ? `${burstTag}${multiTag}${name} ${fmtCash(val)}` : name;
+        FX.spawnFloat(p.x, p.y - 14, txt, (payload.crimsonBurstMult || 1) >= 6 ? "#fde047" : color, rank >= 3 || items.length > 1 || (payload.crimsonBurstMult || 1) >= 3);
+        SoundFX.play(rank >= 4 || (payload.crimsonBurstMult || 1) >= 6 ? "rare" : (rank >= 2 ? "jade" : "cut"));
         this.requestRender();
       });
 
@@ -3107,6 +3936,26 @@
         this.lastSidebarKey = "";
         this.requestRender();
       });
+
+      E.on("universeChanged", (payload) => {
+        const u = payload && payload.universe;
+        FX.spawnRainbowNova(FX.w * 0.5, FX.h * 0.4);
+        if (u) {
+          FX.spawnFloat(FX.w * 0.5, FX.h * 0.32, `🌀 ${u.badge} · ${u.name}`, u.accentColor || "#f5d0fe", true);
+        }
+        this.lastSidebarKey = "";
+        this.requestRender();
+      });
+
+      E.on("multiverseFinale", () => {
+        FX.spawnRainbowNova(FX.w * 0.5, FX.h * 0.45);
+        FX.spawnBurst(FX.w * 0.3, FX.h * 0.35, "#fde047", 40);
+        FX.spawnBurst(FX.w * 0.7, FX.h * 0.35, "#f472b6", 40);
+        SoundFX.play("rare");
+        this.lastSidebarKey = "";
+        this.openChartModal(true, true);
+        this.requestRender();
+      });
     },
 
     // ----------------------------------------------------------------------
@@ -3155,23 +4004,48 @@
     // MODALS (RED-LINE CHART & PRIMORDIAL GEM)
     // ----------------------------------------------------------------------
 
-    openChartModal(open) {
+    openChartModal(open, isFinale) {
       this.chartModalOpen = !!open;
       this.refs.chartModal.classList.toggle("open", this.chartModalOpen);
       const st = getEngine().state;
-      if (st) st.uiPausedTimers = this.chartModalOpen || this.gemModalOpen;
+      this.syncUiPauseTimers();
       if (this.chartModalOpen && st) {
+        const titleEl = this.refs.chartModal.querySelector(".modal-title");
+        const finaleDone = !!(isFinale || (st.multiverse && st.multiverse.finaleComplete));
+        if (titleEl) {
+          titleEl.textContent = finaleDone
+            ? "👑 【多元宇宙赌石之王】全程资产成长红线传奇回顾（¥0.5 → 买断多元宇宙）"
+            : "📈 资产成长红线曲线（对数坐标 · 节奏监控）";
+        }
+        if (this.refs.finaleKingCard) {
+          this.refs.finaleKingCard.classList.toggle("show", finaleDone);
+          if (finaleDone && this.refs.finaleKingInput) {
+            const curName = (st.multiverse && st.multiverse.kingName) || "";
+            this.refs.finaleKingInput.value = curName;
+            if (this.refs.finaleKingSub) {
+              this.refs.finaleKingSub.textContent = curName
+                ? `✨ 已铭刻尊名：顶栏正展示「恭迎 ${curName} 王者归来」（可随时修改）`
+                : "输入您的尊名并点击铭刻，将在顶栏常驻展示「恭迎 您的尊名 王者归来」！";
+            }
+            if (!curName) {
+              setTimeout(() => {
+                try { this.refs.finaleKingInput.focus(); } catch (_) {}
+              }, 80);
+            }
+          }
+        }
         const stats = getStats();
         drawRedLineChart(this.refs.modalChartCanvas, st, stats, true);
         const discovered = Object.keys(st.codex || {}).length;
         const totalDrops = (getData().STONES || [])
           .filter((s) => (s.era || 1) <= (st.era || 1))
           .reduce((acc, s) => acc + ((s.drops && s.drops.length) || 0), 0);
+        const mvDone = stats.conqueredUniverseCount || 0;
         this.refs.modalChartStats.innerHTML = `
           <div class="summary-cell"><span>当前净资产</span><b>${fmtCash(stats.netWorth)}</b></div>
           <div class="summary-cell"><span>累计收益</span><b>${fmtCash(st.totalEarned || 0)}</b></div>
           <div class="summary-cell" title="总计时 ${fmtTime(st.playTimeSec || 0)}（已过滤超过 20s 无操作挂机空闲）"><span>有效游玩时长</span><b>${fmtTime(stats.activePlayTimeSec || 0)}</b></div>
-          <div class="summary-cell"><span>图鉴收录</span><b>${discovered} / ${totalDrops}</b></div>
+          <div class="summary-cell"><span>${(st.era || 1) >= 3 ? "平行宇宙征服" : "图鉴收录"}</span><b>${(st.era || 1) >= 3 ? `${mvDone} / 6 宇宙` : `${discovered} / ${totalDrops}`}</b></div>
         `;
       }
       SoundFX.play("click");
@@ -3216,8 +4090,7 @@
     closeGemModal() {
       this.gemModalOpen = false;
       this.refs.gemModal.classList.remove("open");
-      const st = getEngine().state;
-      if (st) st.uiPausedTimers = this.chartModalOpen;
+      this.syncUiPauseTimers();
       SoundFX.play("click");
     },
 
@@ -3228,7 +4101,7 @@
     updateFastBars(state) {
       const R = this.refs;
 
-      // Station 1 working progress bars
+      // Station 1 working progress bars (X-Ray drives main bar cleanly without duplicate overlapping bar!)
       const wSlots = state.windowSlots || [];
       for (let i = 0; i < 3; i++) {
         const sl = wSlots[i];
@@ -3236,9 +4109,15 @@
         if (!sl || !node) continue;
         if (sl.working) {
           const pct = Math.max(0, Math.min(100, Math.round((sl.progress || 0) * 100)));
-          node.workBar.style.display = "block";
-          node.workFill.style.width = pct + "%";
-          node.workPct.textContent = pct + "%";
+          if (sl.mode === "xray") {
+            node.workBar.style.display = "none";
+            node.infoFill.style.width = pct + "%";
+            node.barRightLbl.textContent = `扫描中 ${pct}%`;
+          } else {
+            node.workBar.style.display = "block";
+            node.workFill.style.width = pct + "%";
+            node.workPct.textContent = pct + "%";
+          }
         } else {
           node.workBar.style.display = "none";
         }
@@ -3299,8 +4178,8 @@
         const rem = Math.max(0, (1 - prog) * (sl.durationSec || 0));
         node.remSec.textContent = rem.toFixed(1) + "s";
         if (node.jadeRawImg && node.craftPreviewImg) {
-          const craftAlpha = Math.max(0, Math.min(1, (prog - 0.14) / 0.72));
-          const rawAlpha = Math.max(0.06, 1 - craftAlpha * 0.94);
+          const craftAlpha = Math.max(0, Math.min(1, (prog - 0.06) / 0.52));
+          const rawAlpha = Math.max(0.05, 1 - craftAlpha * 0.95);
           node.jadeRawImg.style.opacity = rawAlpha.toFixed(2);
           node.craftPreviewImg.style.opacity = craftAlpha.toFixed(2);
         }
@@ -3308,8 +4187,13 @@
 
       // Live Red-Eye countdown in HUD
       if (state.redEye && state.redEye.active) {
-        const rem = Math.ceil(state.redEye.remainingSec || 0);
-        R.redeyeBadge.textContent = `🔥 红眼狂怒 ${rem}s · 手操&打工×2`;
+        const activeU = (state.era || 1) >= 3 && state.multiverse && state.multiverse.activeUniverseId;
+        if (activeU === "univ_1" || activeU === "univ_6") {
+          R.redeyeBadge.textContent = "🔥 狂赌常驻红眼 · 手操&切力×2";
+        } else {
+          const rem = Math.ceil(state.redEye.remainingSec || 0);
+          R.redeyeBadge.textContent = `🔥 红眼狂怒 ${rem}s · 手操&打工×2`;
+        }
       } else if (state.redEye && (state.redEye.cooldownSec || 0) > 0) {
         const cd = Math.ceil(state.redEye.cooldownSec || 0);
         R.redeyeBadge.textContent = `🧊 红眼冷却 ${cd}s`;
@@ -3345,10 +4229,18 @@
       if (!state) return;
       const stats = getStats();
 
-      // Sync Era class on body & #app (Dual-Era Space Station Backdrop Transformation) + Red-Eye overlay
-      const isEra2 = (state.era || 1) >= 2;
+      // Sync Era class on body & #app (Dual-Era + Era 3 Multiverse Universe Theme) + Red-Eye overlay
+      const era = state.era || 1;
+      const isEra2 = era >= 2;
+      const isEra3 = era >= 3;
       document.body.classList.toggle("era-2", isEra2);
+      document.body.classList.toggle("era-3", isEra3);
       this.refs.app.classList.toggle("era-2", isEra2);
+      this.refs.app.classList.toggle("era-3", isEra3);
+      const activeU = isEra3 ? universeById((state.multiverse && state.multiverse.activeUniverseId) || "univ_1") : null;
+      for (let ui = 1; ui <= 6; ui++) {
+        document.body.classList.toggle("mv-u" + ui, !!(activeU && activeU.themeClass === "mv-u" + ui));
+      }
       this.setRedEyeOverlay(!!(state.redEye && state.redEye.active));
 
       // Detect automatic or manual downstream transitions to pulse conveyor rails
@@ -3378,6 +4270,7 @@
       }
 
       this.renderTopHud(state, stats);
+      this.renderMultiverseBar(state, stats);
       this.renderStation1(state, stats);
       this.renderStation2(state, stats);
       this.renderStation3(state, stats);
@@ -3405,11 +4298,20 @@
       R.cashVal.textContent = fmtCash(cash);
       R.cashPill.classList.toggle("in-debt", cash < 0);
 
-      // STRICT SPOILER FOG: Earth HQ passive ¥/s ONLY shown in Era 2!
+      // STRICT SPOILER FOG: Earth HQ passive ¥/s ONLY shown in Era 2+!
       const isEra2 = (state.era || 1) >= 2;
+      const isEra3 = (state.era || 1) >= 3;
       R.earthHq.classList.toggle("hidden", !isEra2);
       if (isEra2) {
         R.earthHqVal.textContent = `+${fmtCash(state.earthHqPerSec || 0)}/s`;
+      }
+
+      // STRICT SPOILER FOG: Space Station passive ¥/s ONLY shown in Era 3!
+      if (R.spaceHq) {
+        R.spaceHq.classList.toggle("hidden", !isEra3);
+        if (isEra3 && R.spaceHqVal) {
+          R.spaceHqVal.textContent = `+${fmtCash(state.spaceStationPerSec || stats.spaceStationPerSec || 0)}/s`;
+        }
       }
 
       // Central Bank Acquisition passive lending yield badge (hidden unless stats.bankOwned)
@@ -3422,13 +4324,18 @@
         }
       }
 
-      // Active loan countdown badge (blinks < 30s)
+      // Active loan countdown badge (blinks < 30s; green/gold for U4/U6 Negative-Interest subsidy!)
       const loan = state.bank && state.bank.activeLoan;
       R.loanBadge.classList.toggle("hidden", !loan);
       if (loan) {
         const rem = Math.ceil(loan.remainingSec || 0);
-        R.loanBadge.classList.toggle("urgent", rem < 30);
-        R.loanBadge.textContent = `🏦 待还 ${fmtCash(loan.totalDue || 0)} · ${fmtTime(rem)}`;
+        if (loan.isNegativeInterest) {
+          R.loanBadge.classList.remove("urgent");
+          R.loanBadge.textContent = `💸 负息倒贴 +${fmtCash(loan.subsidyBonus || 0)} · ${fmtTime(rem)}`;
+        } else {
+          R.loanBadge.classList.toggle("urgent", rem < 30);
+          R.loanBadge.textContent = `🏦 待还 ${fmtCash(loan.totalDue || 0)} · ${fmtTime(rem)}`;
+        }
       }
 
       // Red-Eye badge with clear trigger tooltip in ALL states
@@ -3438,9 +4345,14 @@
       const streak = Math.max(0, Math.min(3, re.lossStreak || 0));
       R.redeyeBadge.title = RED_EYE_TOOLTIP;
       if (reActive) {
-        const rem = Math.ceil(re.remainingSec || 0);
+        const activeU = isEra3 && state.multiverse && state.multiverse.activeUniverseId;
         R.redeyeBadge.className = "hud-badge redeye-badge";
-        R.redeyeBadge.textContent = `🔥 红眼狂怒 ${rem}s · 手操&打工×2`;
+        if (activeU === "univ_1" || activeU === "univ_6") {
+          R.redeyeBadge.textContent = "🔥 狂赌常驻红眼 · 手操&切力×2";
+        } else {
+          const rem = Math.ceil(re.remainingSec || 0);
+          R.redeyeBadge.textContent = `🔥 红眼狂怒 ${rem}s · 手操&打工×2`;
+        }
       } else if (reCd > 0) {
         R.redeyeBadge.className = "hud-badge redeye-cool";
         R.redeyeBadge.textContent = `🧊 红眼冷却 ${reCd}s`;
@@ -3448,6 +4360,85 @@
         R.redeyeBadge.className = `hud-badge redeye-idle${streak >= 2 ? " warn-streak" : ""}`;
         R.redeyeBadge.textContent = `🔥 红眼 ${streak}/3 ⓘ`;
       }
+      // Top HUD Royal Return Plaque right next to Boss Key (strictly only shown after U6 Finale!)
+      if (R.hudKingWelcome) {
+        const finaleDone = !!(state.multiverse && state.multiverse.finaleComplete);
+        R.hudKingWelcome.classList.toggle("hidden", !finaleDone);
+        if (finaleDone && R.hudKingName) {
+          const kn = (state.multiverse && state.multiverse.kingName) || "无名传说";
+          if (R.hudKingName.textContent !== kn) {
+            R.hudKingName.textContent = kn;
+          }
+        }
+      }
+    },
+
+    renderMultiverseBar(state, stats) {
+      const bar = this.refs.mvUniverseBar;
+      if (!bar) return;
+      if ((state.era || 1) < 3) {
+        bar.classList.remove("show");
+        return;
+      }
+      const E = getEngine();
+      const uid = (state.multiverse && state.multiverse.activeUniverseId) || "univ_1";
+      const u = universeById(uid);
+      const prog = typeof E.getUniverseProgress === "function" ? E.getUniverseProgress(uid) : null;
+      if (!u || !prog) {
+        bar.classList.remove("show");
+        return;
+      }
+
+      bar.classList.add("show");
+      bar.style.setProperty("--mv-col", u.color || "#c084fc");
+      bar.style.setProperty("--mv-accent", u.accentColor || "#f5d0fe");
+
+      const matCfg = prog.matId ? matById(prog.matId) : null;
+      const chips = [];
+      if (prog.cutsReq > 0) {
+        chips.push(`<span class="mv-goal-chip ${prog.cutsOk ? "ok" : ""}">切石 ${prog.cutsCur}/${prog.cutsReq}</span>`);
+      }
+      if (prog.spReq > 0) {
+        chips.push(`<span class="mv-goal-chip ${prog.spOk ? "ok" : ""}">${esc(prog.specialLabel)} ${prog.spCur}/${prog.spReq}</span>`);
+      }
+      if (prog.nwReq > 0) {
+        const lbl = uid === "univ_6" ? "现金" : "净资产";
+        const curV = uid === "univ_6" ? (state.cash || 0) : prog.nwCur;
+        const okV = uid === "univ_6" ? prog.cashOkForOmega : prog.nwOk;
+        chips.push(`<span class="mv-goal-chip ${okV ? "ok" : ""}">${lbl} ${fmtCash(curV)}/${fmtCash(prog.nwReq)}</span>`);
+      }
+      if (prog.matReq > 0) {
+        chips.push(`<span class="mv-goal-chip ${prog.matOk ? "ok" : ""}">${esc(matCfg ? matCfg.name : prog.matId)} ${fmtNum(prog.matHave)}/${fmtNum(prog.matReq)}</span>`);
+      }
+
+      let quickActHtml = "";
+      if (uid === "univ_3" && !prog.conquered) {
+        quickActHtml += `<button type="button" class="px-btn sm jade" data-mv-act="invertPreset" title="一键将 X光分流调整为：R1~R3 送切精雕、R4~R5 半明止损">🔄 一键适配倒置策略</button>`;
+      }
+      if ((uid === "univ_4" || uid === "univ_6") && typeof E.isNegativeBankActive === "function" && E.isNegativeBankActive()) {
+        const ln = state.bank && state.bank.activeLoan;
+        quickActHtml += `<button type="button" class="px-btn sm gold" data-mv-act="negLoan">${ln && ln.isNegativeInterest ? `💰 领负息红利 (${Math.ceil(ln.remainingSec || 0)}s)` : "💸 负息印钞借贷"}</button>`;
+      }
+      if (prog.conquered) {
+        quickActHtml += `<span class="mv-monument-tag">👑 已征服 · ${esc(u.monumentName)}</span>`;
+      } else if (prog.canConquer) {
+        quickActHtml += `<button type="button" class="px-btn sm mv-conquer-ready" data-mv-act="conquer" data-uid="${esc(uid)}">${uid === "univ_6" ? "👑 铸造全知翡翠奇点·通关！" : "👑 收编征服·跃迁下界"}</button>`;
+      }
+      quickActHtml += `<button type="button" class="px-btn sm violet" data-mv-act="openConsole">🌌 宇宙总览 (${stats.conqueredUniverseCount || 0}/6)</button>`;
+
+      const barKey = `${uid}|${prog.cutsCur}|${prog.spCur}|${Math.floor(prog.matHave)}|${fmtCash(prog.nwCur)}|${prog.canConquer ? 1 : 0}|${prog.conquered ? 1 : 0}|${state.bank && state.bank.activeLoan ? Math.ceil(state.bank.activeLoan.remainingSec || 0) : 0}|${stats.conqueredUniverseCount || 0}`;
+      if (this.lastMvBarKey === barKey) return;
+      this.lastMvBarKey = barKey;
+
+      bar.innerHTML = `
+        <div class="mv-bar-left" title="${esc(u.ruleSummary)} ${esc(u.tip || "")}">
+          <span class="mv-u-badge">${esc(u.badge)}</span>
+          <span class="mv-u-name">${esc(u.name)}</span>
+          <span class="mv-u-rule">${esc(u.subtitle)}</span>
+        </div>
+        <div class="mv-bar-mid">${chips.join("")}</div>
+        <div class="mv-bar-right">${quickActHtml}</div>
+      `;
     },
 
     // ----------------------------------------------------------------------
@@ -3469,12 +4460,16 @@
       }
       const isXrayMode = canXray && this.windowMode === "xray";
 
+      const selStoneForChip = stoneById(state.selectedStoneId);
+      const cosmicRubSelected = !isXrayMode && selStoneForChip && (selStoneForChip.tier || 1) >= 9;
       R.station1.classList.toggle("xray-mode", isXrayMode);
       R.st1Title.textContent = isXrayMode ? "X光透视台" : "开窗台";
       R.st1Count.textContent = `${used}/${maxSlots}`;
       R.st1StepChip.innerHTML = isXrayMode
         ? `透视模式 <b>直穿石壳</b>`
-        : `单窗 <b>+${stats.windowInfoStep}%</b>`;
+        : (cosmicRubSelected
+            ? `单窗 <b>+${stats.windowInfoStep}%</b> · <span style="color:#fbbf24;">高维硬壳极慢</span>`
+            : `单窗 <b>+${stats.windowInfoStep}%</b>`);
 
       // Mode switch strictly hidden until gem_space owned
       R.st1ModeSwitch.style.display = canXray ? "inline-flex" : "none";
@@ -3547,7 +4542,7 @@
           b.classList.toggle("active", Number(b.dataset.sfSellraw) === sellRawRank);
         });
 
-        R.sfShowcaseAutoSellWrap.style.display = hasAutoSell ? "flex" : "none";
+        R.sfShowcaseAutoSellWrap.style.display = hasAutoSell || ((state.techLevels && state.techLevels.tech_auto_order) || 0) >= 1 ? "flex" : "none";
         if (hasAutoSell) {
           const autoSellSc = !!ar.autoSellShowcase;
           const keepOrd = ar.autoSellKeepForOrders !== false;
@@ -3557,6 +4552,16 @@
           R.sfKeepOrdBtn.textContent = keepOrd ? "已开启" : "已关闭";
           R.sfKeepOrdBtn.classList.toggle("active", keepOrd);
           R.sfKeepOrdBtn.classList.toggle("jade-opt", keepOrd);
+        }
+        const hasAutoOrder = ((state.techLevels && state.techLevels.tech_auto_order) || 0) >= 1;
+        if (R.sfAutoOrderRow && R.sfAutoOrderBtn) {
+          R.sfAutoOrderRow.style.display = hasAutoOrder ? "flex" : "none";
+          if (hasAutoOrder) {
+            const aoOn = !!ar.autoDeliverOrders;
+            R.sfAutoOrderBtn.textContent = aoOn ? "已开启" : "已关闭";
+            R.sfAutoOrderBtn.classList.toggle("active", aoOn);
+            R.sfAutoOrderBtn.classList.toggle("jade-opt", aoOn);
+          }
         }
 
         // X-Ray Per-Rarity Routing Table (strictly hidden until gem_space owned)
@@ -3631,7 +4636,8 @@
         node.occFace.style.display = "flex";
 
         const stone = stoneById(sl.stoneId);
-        const slotXray = canXray && (sl.mode === "xray" || isXrayMode);
+        const slotXray = canXray && sl.mode === "xray";
+        const isHighCosmicRub = !slotXray && (sl.tier || (stone && stone.tier) || 1) >= 9;
         const spriteSrc = stoneSprite(stone, 0);
         if (node.stoneImg.getAttribute("data-src") !== spriteSrc) {
           node.stoneImg.setAttribute("data-src", spriteSrc);
@@ -3701,11 +4707,18 @@
         node.nameEl.textContent = `T${sl.tier || (stone && stone.tier) || 1} ${stone ? stone.name : sl.stoneId}`;
         node.costEl.textContent = `进价 ${fmtCash(sl.buyPrice || 0)}`;
 
-        // Info bar
+        // Info bar (in X-ray mode while working, updateFastBars drives exact 0..100% smoothly!)
         node.infoFill.className = `px-bar-fill ${slotXray ? "xray" : "info"}`;
-        node.infoFill.style.width = (slotXray ? (sl.xrayDone ? 100 : (sl.working ? 50 : 0)) : infoPct) + "%";
-        node.barLeftLbl.textContent = slotXray ? "X光透视" : "探明度";
-        node.barRightLbl.textContent = slotXray ? (sl.xrayDone ? "已透视" : "待扫描") : `${infoPct}%`;
+        if (slotXray && sl.working) {
+          const scanPct = Math.max(0, Math.min(100, Math.round((sl.progress || 0) * 100)));
+          node.infoFill.style.width = scanPct + "%";
+          node.barLeftLbl.textContent = "X光透视";
+          node.barRightLbl.textContent = `扫描中 ${scanPct}%`;
+        } else {
+          node.infoFill.style.width = (slotXray ? (sl.xrayDone ? 100 : 0) : infoPct) + "%";
+          node.barLeftLbl.textContent = slotXray ? "X光透视" : "探明度";
+          node.barRightLbl.textContent = slotXray ? (sl.xrayDone ? "已透视" : "待扫描") : `${infoPct}%`;
+        }
 
         // Clues chips (only re-render when clues change)
         const clueSig = JSON.stringify(sl.clues || []);
@@ -3722,12 +4735,14 @@
           }
         }
 
-        // Estimate & weight damage warning
+        // Estimate & weight damage / cosmic crust rubbing warning
         node.estRange.textContent = `估 ${fmtCash(sl.estMin || 0)}~${fmtCash(sl.estMax || 0)}`;
         const showDmgWarn = (sl.windowsOpened || 0) >= 5 && (sl.weightPenalty || 1) < 0.999;
-        node.dmgWarn.classList.toggle("show", showDmgWarn);
+        node.dmgWarn.classList.toggle("show", showDmgWarn || isHighCosmicRub);
         if (showDmgWarn) {
           node.dmgWarn.textContent = `⚠️伤肉 ×${(sl.weightPenalty || 1).toFixed(2)}`;
+        } else if (isHighCosmicRub) {
+          node.dmgWarn.textContent = "⚠️高维硬壳·擦窗极慢(建议切X光)";
         }
 
         // Action 1: Rub Window / X-Ray
@@ -3850,7 +4865,11 @@
         node.nameEl.textContent = `T${sl.tier || (stone && stone.tier) || 1} ${stone ? stone.name : sl.stoneId}`;
 
         const jammed = (sl.durability || 0) <= 0 || !!sl.repairing;
-        const holding = !!sl.holdingBoost || this.heldCutterSlots.has(i);
+        const E2 = getEngine();
+        if (sl.holdingBoost && !this.heldCutterSlots.has(i)) {
+          if (typeof E2.setCutterHoldBoost === "function") E2.setCutterHoldBoost(i, false);
+        }
+        const holding = this.heldCutterSlots.has(i) || (sl.manualBoostPulseSec || 0) > 0;
         const isRunning = !jammed && (sl.hpCur || 0) > 0 && (cutter.autoCut || holding);
         node.card.classList.toggle("jammed", jammed);
         node.card.classList.toggle("cutting", isRunning);
@@ -3897,6 +4916,9 @@
         R.btnRawAutoSell.textContent = lblMap[rawCut] || "自动卖:关";
         R.btnRawAutoSell.classList.toggle("on", rawCut >= 2);
       }
+
+      // Skip DOM rebuild when Raw Tray is collapsed (zero flicker + higher FPS)
+      if (this.rawDrawerCollapsed) return;
 
       const trayKey = `${polishUnlocked}|${polishFull}|${Math.round(totalRawVal)}|` + tray.map((x) => `${x.uid}:${x.baseValue}`).join(",");
       if (this.lastRawTrayKey !== trayKey) {
@@ -4067,16 +5089,32 @@
       R.btnSellAllShowcase.textContent = unlockedCnt ? `卖未锁 ${fmtCash(unlockedVal)}` : "一键卖未锁";
 
       const hasAutoSell = ((state.techLevels && state.techLevels.tech_auto_sell) || 0) >= 1;
-      R.st3AutoSellBar.style.display = hasAutoSell ? "flex" : "none";
-      if (hasAutoSell) {
+      const hasAutoOrder = ((state.techLevels && state.techLevels.tech_auto_order) || 0) >= 1;
+      R.st3AutoSellBar.style.display = (hasAutoSell || hasAutoOrder) ? "flex" : "none";
+      if (hasAutoSell || hasAutoOrder) {
         const ar = state.autoRules || {};
-        const autoSellSc = !!ar.autoSellShowcase;
-        const keepOrd = ar.autoSellKeepForOrders !== false;
-        R.btnScAutoSell.classList.toggle("on", autoSellSc);
-        R.btnScAutoSell.textContent = `自动售成品: ${autoSellSc ? "开" : "关"}`;
-        R.btnScKeepOrd.classList.toggle("on", keepOrd);
-        R.btnScKeepOrd.textContent = `保留悬赏所需: ${keepOrd ? "开" : "关"}`;
+        if (R.btnScAutoOrder) {
+          R.btnScAutoOrder.style.display = hasAutoOrder ? "inline-flex" : "none";
+          if (hasAutoOrder) {
+            const aoOn = !!ar.autoDeliverOrders;
+            R.btnScAutoOrder.classList.toggle("on", aoOn);
+            R.btnScAutoOrder.textContent = `自动交悬赏: ${aoOn ? "开" : "关"}`;
+          }
+        }
+        R.btnScAutoSell.style.display = hasAutoSell ? "inline-flex" : "none";
+        R.btnScKeepOrd.style.display = hasAutoSell ? "inline-flex" : "none";
+        if (hasAutoSell) {
+          const autoSellSc = !!ar.autoSellShowcase;
+          const keepOrd = ar.autoSellKeepForOrders !== false;
+          R.btnScAutoSell.classList.toggle("on", autoSellSc);
+          R.btnScAutoSell.textContent = `自动售成品: ${autoSellSc ? "开" : "关"}`;
+          R.btnScKeepOrd.classList.toggle("on", keepOrd);
+          R.btnScKeepOrd.textContent = `保留悬赏所需: ${keepOrd ? "开" : "关"}`;
+        }
       }
+
+      // Skip DOM rebuild when Quick Showcase drawer is collapsed (zero flicker + higher FPS)
+      if (this.scDrawerCollapsed) return;
 
       const expSig = Array.from(this.expandedShowcaseGroupsQuick).sort().join(";");
       const scKey = `${Math.round(totalAllVal)}|${Math.round(unlockedVal)}|${expSig}|` + sc.map((x) => `${x.uid}:${x.locked ? 1 : 0}:${x.value}`).join(",");
@@ -4122,6 +5160,7 @@
 
     renderTabBadges(state, stats) {
       const D = getData();
+      const E = getEngine();
       const R = this.refs;
 
       // Count affordable visible techs
@@ -4153,10 +5192,12 @@
         if ((m.era || 1) > (state.era || 1)) continue;
         if (evalCanBuyMilestone(m, state).ok) msReady++;
       }
-      const canAscend = canSpace && (state.era || 1) === 1;
-      R.badgeEmpire.classList.toggle("show", loanUrgent || msReady > 0 || canAscend);
+      const canAscend2 = canSpace && (state.era || 1) === 1;
+      const canAscend3 = (state.era || 1) === 2 && countOwnedGems(state) >= 6 && !!(state.milestones && state.milestones.ms_7);
+      const canConquerNow = (state.era || 1) >= 3 && typeof E.canConquerUniverse === "function" && E.canConquerUniverse();
+      R.badgeEmpire.classList.toggle("show", loanUrgent || msReady > 0 || canAscend2 || canAscend3 || canConquerNow);
       R.badgeEmpire.classList.toggle("danger", loanUrgent);
-      R.badgeEmpire.textContent = loanUrgent ? "!" : (canAscend ? "★" : String(msReady));
+      R.badgeEmpire.textContent = loanUrgent ? "!" : (canAscend2 || canAscend3 || canConquerNow ? "★" : String(msReady));
     },
 
     getOrderMatches(ord, state) {
@@ -4237,11 +5278,15 @@
           const scSig = (state.showcase || []).map((x) => `${x.uid}:${x.locked ? 1 : 0}:${x.value}`).join(",");
           const premLv = (state.techLevels && state.techLevels.tech_sell_premium) || 0;
           const ms1 = state.milestones && state.milestones.ms_1 ? 1 : 0;
-          return `M|${stats.ordersUnlocked}|${premLv}|${ms1}|${(state.techLevels && state.techLevels.tech_auto_sell) || 0}|${ar.autoSellShowcase ? 1 : 0}|${ar.autoSellKeepForOrders !== false ? 1 : 0}|${state.ordersCompletedCount || 0}|${ordSig}|${expSig}|${scSig}`;
+          return `M|${stats.ordersUnlocked}|${premLv}|${ms1}|${(state.techLevels && state.techLevels.tech_auto_sell) || 0}|${(state.techLevels && state.techLevels.tech_auto_order) || 0}|${ar.autoDeliverOrders ? 1 : 0}|${ar.autoSellShowcase ? 1 : 0}|${ar.autoSellKeepForOrders !== false ? 1 : 0}|${state.ordersCompletedCount || 0}|${ordSig}|${expSig}|${scSig}`;
         }
         case "empire": {
           const ln = state.bank && state.bank.activeLoan;
-          return `E|${era}|${cBucket}|${mats}|${gems}|${(state.bank && state.bank.creditScore) || 0}|${ln ? `${ln.totalDue}:${Math.floor(ln.remainingSec)}` : "no"}|${JSON.stringify(state.milestones || {})}|${Math.round(state.earthHqPerSec || 0)}|${Math.round(state.bankYieldPerSec || stats.bankYieldPerSec || 0)}`;
+          const mv = state.multiverse || {};
+          const mvSig = era >= 3
+            ? `${mv.activeUniverseId}|${JSON.stringify(mv.conquered || {})}|${JSON.stringify(mv.cutsByUniverse || {})}|${mv.invertedR1Count || 0}|${mv.negLoansSettled || 0}|${mv.mirrorPieces || 0}|${mv.finaleComplete ? 1 : 0}|${mv.kingName || ""}|${Math.round(state.spaceStationPerSec || 0)}`
+            : "";
+          return `E|${era}|${cBucket}|${mats}|${gems}|${(state.bank && state.bank.creditScore) || 0}|${ln ? `${ln.totalDue}:${ln.isNegativeInterest ? 1 : 0}:${Math.floor(ln.remainingSec)}` : "no"}|${JSON.stringify(state.milestones || {})}|${Math.round(state.earthHqPerSec || 0)}|${Math.round(state.bankYieldPerSec || stats.bankYieldPerSec || 0)}|${mvSig}`;
         }
         case "codex":
           return `C|${era}|${Math.floor((state.playTimeSec || 0) / 2)}|${Object.keys(state.codex || {}).length}|${Math.floor(stats.netWorth || 0)}`;
@@ -4374,8 +5419,8 @@
                      </button>
                    </div>`
                 : `<div class="sb-row">
-                     <span style="font-size:10px;color:#fca5a5;">🔒 需先研究【${esc(licTech ? licTech.name : (s.licenseTechId || "采石许可"))}】</span>
-                     <button type="button" class="px-btn sm" data-sb-act="gotoTechBranch" data-id="${esc(licTech ? licTech.branch : "market")}">去解锁</button>
+                     <span style="font-size:10px;color:#fca5a5;">${s.universeId ? "🔒 需先征服前置平行宇宙解锁" : `🔒 需先研究【${esc(licTech ? licTech.name : (s.licenseTechId || "采石许可"))}】`}</span>
+                     <button type="button" class="px-btn sm" data-sb-act="${s.universeId ? "gotoEmpireTab" : "gotoTechBranch"}" data-id="${esc(licTech ? licTech.branch : "market")}">${s.universeId ? "看宇宙" : "去解锁"}</button>
                    </div>`}
             </div>
           `;
@@ -4487,7 +5532,10 @@
     renderTabMarket(state, stats) {
       const E = getEngine();
 
-      // Section 1: Rich Upward-Compatible Collector Orders (NO Market Fluctuation!)
+      // Section 1: Rich Upward-Compatible Collector Orders + Order Reputation Bonus
+      const repBonusPct = Math.round(((typeof E.getOrderReputationBonus === "function" ? E.getOrderReputationBonus() : Math.min(1.5, (state.ordersCompletedCount || 0) * 0.005)) || 0) * 1000) / 10;
+      const hasAutoOrder = ((state.techLevels && state.techLevels.tech_auto_order) || 0) >= 1;
+      const autoOrderOn = !!(state.autoRules && state.autoRules.autoDeliverOrders);
       let ordersHtml = `<div class="sec-heading"><span>📜 收藏家悬赏订单</span><span class="mono" style="color:var(--muted);">已完成 ${state.ordersCompletedCount || 0} 单</span></div>`;
       if (!stats.ordersUnlocked) {
         ordersHtml += `
@@ -4499,16 +5547,27 @@
       } else {
         const ordList = (state.orders || []).filter(Boolean);
         ordersHtml += `
+          <div class="sb-card" style="background:rgba(16, 65, 58, 0.28);border-color:var(--jade-dark);padding:6px 8px;">
+            <div class="sb-row" style="font-size:11px;">
+              <span style="color:#a7f3d0;font-weight:800;">🏅 悬赏商誉加成（永久）</span>
+              <span class="mono" style="color:var(--gold-hi);font-weight:900;">成品 +${repBonusPct.toFixed(1)}%</span>
+            </div>
+            <div style="font-size:10px;color:#cbd5e1;">每完 1 单永久 +0.5% 成品售价（封顶 +150%），并持续助推信用分与央行放贷秒产！${(state.era || 1) >= 3 ? "三周目单直奖当前宇宙征服材料！" : ""}</div>
+          </div>
           <div class="sb-row">
-            <span style="font-size:11px;color:var(--muted);">所有订单均向上兼容（高阶成品可交低阶单）</span>
-            <button type="button" class="px-btn sm" data-sb-act="refreshOrders">🔄 刷新悬赏</button>
+            <span style="font-size:10px;color:var(--muted);">${hasAutoOrder ? "自动先交悬赏，非悬赏成品再自动卖" : "银行 A 级(400信用)可解锁自动交悬赏科技"}</span>
+            <div style="display:flex;gap:4px;">
+              ${hasAutoOrder ? `<button type="button" class="chip-toggle ${autoOrderOn ? "on" : ""}" data-sb-act="toggleAutoDeliverOrders">自动交单: ${autoOrderOn ? "开" : "关"}</button>` : ""}
+              <button type="button" class="px-btn sm" data-sb-act="refreshOrders">🔄 刷新</button>
+            </div>
           </div>
         `;
         ordersHtml += ordList
           .map((ord, idx) => {
             const minTier = ord.minStoneTier != null ? ord.minStoneTier : (ord.stoneTier || 1);
             const badge = getOrderArchetypeBadge(ord);
-            const isHeavy = ord.archetype === "heavy_kg" || ord.type === "heavy_kg" || (ord.requiredKg || 0) > 0;
+            const reqTotalKg = Number(ord.requiredTotalKg || ord.minTotalKg || ord.requiredKg || 0);
+            const isHeavy = ord.archetype === "heavy_kg" || ord.type === "heavy_kg" || reqTotalKg > 0;
             const matched = this.getOrderMatches(ord, state);
             const matchedKg = matched.reduce((s, it) => s + (Number(it.kg) || 0), 0);
             const canDeliver = this.canDeliverOrder(ord, idx, state);
@@ -4527,7 +5586,7 @@
             if (ord.requireCrit) reqParts.push(`<span style="color:#fde047;">✨大师暴击</span>`);
 
             const progTxt = isHeavy
-              ? `已交 ${(Number(ord.deliveredKg) || 0).toFixed(2)} / ${(Number(ord.requiredKg) || 1).toFixed(2)} kg · 可交 ${matched.length} 件 (${matchedKg.toFixed(2)}kg)`
+              ? `已交 ${(Number(ord.deliveredKg) || 0).toFixed(2)} / ${reqTotalKg.toFixed(2)} kg · 可交 ${matched.length} 件 (${matchedKg.toFixed(2)}kg)`
               : `已交 ${delivered}/${reqCnt} 件 · 可交 ${matched.length} 件`;
 
             const btnTxt = canDeliver
@@ -4606,13 +5665,59 @@
       const grades = D.CREDIT_GRADES || [];
       const bankOwned = !!(state.milestones && state.milestones.ms_bank);
       const bankYield = Number(state.bankYieldPerSec != null ? state.bankYieldPerSec : (stats.bankYieldPerSec || 0)) || 0;
+      const negBank = !!stats.negativeBankActive;
 
-      // Section 1: Bank Credit / Central Bank Acquisition HQ
-      let bankHtml = bankOwned
-        ? `<div class="sec-heading bank-hq-heading"><span>🏦 中央银行财团总部（已控股）</span><span class="bank-hq-pill">0% 控股紧急周转</span></div>`
-        : `<div class="sec-heading"><span>🏦 玉石商业银行</span><span class="mono" style="color:var(--cyan);">信用分 ${credit}</span></div>`;
+      // Section 1: Bank Credit / Central Bank Acquisition HQ / Era 3 Negative-Interest Bank
+      let bankHtml = negBank
+        ? `<div class="sec-heading bank-hq-heading"><span>💸 负息量子央行（-80% 倒贴模式）</span><span class="bank-hq-pill">免还本金 +50% 红利</span></div>`
+        : (bankOwned
+            ? `<div class="sec-heading bank-hq-heading"><span>🏦 中央银行财团总部（已控股）</span><span class="bank-hq-pill">0% 控股紧急周转</span></div>`
+            : `<div class="sec-heading"><span>🏦 玉石商业银行</span><span class="mono" style="color:var(--cyan);">信用分 ${credit}</span></div>`);
 
-      if (!stats.bankUnlocked && !bankOwned) {
+      if (negBank) {
+        const maxNeg = stats.effectiveBankLimit || 5e18;
+        if (bank.activeLoan && bank.activeLoan.isNegativeInterest) {
+          const ln = bank.activeLoan;
+          const rem = Math.max(0, ln.remainingSec || 0);
+          const dur = Math.max(1, ln.durationSec || 45);
+          const pct = Math.min(100, (1 - rem / dur) * 100);
+          const canEarly = rem <= 15;
+          bankHtml += `
+            <div class="sb-card bank-hq-card">
+              <div class="sb-row">
+                <div>
+                  <div style="font-weight:900;color:var(--gold-hi);">💸 负息量化合约生效中</div>
+                  <div style="font-size:10px;color:#a7f3d0;">已到账本金 ${fmtCash(ln.principal)}（全免不还）· 即将倒贴 <b style="color:var(--jade-hi);">+${fmtCash(ln.subsidyBonus || 0)}</b></div>
+                </div>
+                <span class="mono" style="font-weight:900;color:var(--jade-hi);">${fmtTime(rem)}</span>
+              </div>
+              <div class="px-bar">
+                <div class="px-bar-fill jade" style="width:${pct.toFixed(1)}%"></div>
+                <div class="px-bar-label"><span>负息红利结算进度</span><span>${Math.ceil(rem)}s</span></div>
+              </div>
+              <button type="button" class="px-btn ${canEarly ? "jade" : ""}" data-sb-act="repayLoan" ${canEarly ? "" : "disabled"}>
+                ${canEarly ? `💰 立即领取 +${fmtCash(ln.subsidyBonus || 0)} 负息红利` : `锁定期 ${Math.ceil(rem - 15)}s 后可提前领红利（到期自动发放）`}
+              </button>
+            </div>
+          `;
+        } else {
+          bankHtml += `
+            <div class="sb-card bank-hq-card">
+              <div class="sb-row">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="grade-badge">∞</span>
+                  <div>
+                    <div style="font-weight:900;color:var(--gold-hi);">负息无限授信 ${fmtCash(maxNeg)}</div>
+                    <div style="font-size:10px;color:#a7f3d0;">利率 -80% · 借钱立刻到账，45s 免还本金再送 +50% 倒贴红利！</div>
+                  </div>
+                </div>
+              </div>
+              ${bankOwned ? `<div style="font-size:10px;color:#fde68a;">🏦 央行放贷秒产已享 ×25 暴涨：+${fmtCash(bankYield)}/s</div>` : ""}
+              <button type="button" class="px-btn gold" data-sb-act="takeMaxNegLoan">💸 立即满额负息印钞（+${fmtCash(maxNeg)}）</button>
+            </div>
+          `;
+        }
+      } else if (!stats.bankUnlocked && !bankOwned) {
         const pct = Math.min(100, Math.round((credit / 50) * 100));
         bankHtml += `
           <div class="sb-card locked">
@@ -4850,26 +5955,23 @@
               <div style="font-size:10px;color:#cbd5e1;">二周目宇宙空间站 · 逐步解锁 T9~T13 宇宙奇石，集齐六颗太初圣玉！</div>
             </div>
           `;
-          if (all6Gems && ms7Done) {
+          if (era === 2 && all6Gems && ms7Done) {
             era2StatusHtml += `
               <div class="era3-celebration-card">
                 <div class="era3-cel-title">🌌 太初六合星盘 · 满槽共鸣达成！</div>
-                <div class="era3-cel-sub">六大原初法则合一 · 三周目【征服多元宇宙】裂隙开启</div>
+                <div class="era3-cel-sub">六大原初法则合一 · 三周目【征服多元宇宙】裂隙已撕开</div>
                 <div class="era3-cel-desc">
-                  恭喜通关《灵玉开山》v3.3 全部双周目内容！你已掌控空间、时间、力量、现实、心灵与灵魂六道太初原玉。<br/>
-                  敬请期待下一纪元 <b>【三周目 · 征服多元宇宙】</b>——跨位面原石交易所与无限法则熔炉即将启幕！
+                  宇宙空间站即将升格为后台总署持续供能！六座奇葩规则的平行宇宙公盘正向你敞开——赤红狂赌、0.2s 光阴、倒置估值、负息央行、镜像裂变与太初奇点终庭！
                 </div>
-                <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:2px;">
-                  <button type="button" class="px-btn sm gold" data-sb-act="openChartModal">📈 瞻仰红线曲线</button>
-                  <button type="button" class="px-btn sm jade" data-sb-act="exportAnalytics">📋 复制通关分析</button>
-                  <button type="button" class="px-btn sm cyan" data-sb-act="submitGithubIssue">📤 提交到 GitHub</button>
-                </div>
+                <button type="button" class="px-btn gold mv-conquer-ready" style="padding:9px;font-size:12px;width:100%;" data-sb-act="ascendEra3">
+                  🌌 撕裂视界 · 开启三周目【征服多元宇宙】
+                </button>
               </div>
             `;
-          } else if (all6Gems && !ms7Done) {
+          } else if (era === 2 && all6Gems && !ms7Done) {
             era2StatusHtml += `
               <div class="sb-card alien" style="text-align:center;font-size:11px;color:#fef08a;">
-                ✨ 六颗太初圣玉已全数归位！前往上方里程碑建成【太初六合星盘·满槽共鸣】唤醒终极共鸣！
+                ✨ 六颗太初圣玉已全数归位！前往上方里程碑建成【太初六合星盘·满槽共鸣】唤醒多元宇宙裂隙！
               </div>
             `;
           }
@@ -4900,7 +6002,93 @@
         `;
       }
 
-      return bankHtml + msHtml + starDiskHtml;
+      // Section 4: Era 3 【征服多元宇宙】控制台 — STRICTLY ONLY RENDERED IN ERA 3!
+      let multiverseHtml = "";
+      if (era >= 3) {
+        const universes = D.MULTIVERSE_UNIVERSES || [];
+        const activeUid = (state.multiverse && state.multiverse.activeUniverseId) || "univ_1";
+        const conqueredCnt = stats.conqueredUniverseCount || 0;
+        const finaleDone = !!(state.multiverse && state.multiverse.finaleComplete);
+        const kingNameDisplay = (state.multiverse && state.multiverse.kingName) || "";
+
+        const finaleBanner = finaleDone
+          ? `
+            <div class="mv-king-banner">
+              <div class="mv-king-title">👑 传奇赌石之王${kingNameDisplay ? `「${esc(kingNameDisplay)}」` : ""} · 称霸多元宇宙</div>
+              <div style="font-size:11px;color:#fef3c7;line-height:1.5;">
+                恭喜征服全部 6 座奇葩平行宇宙并铸就【全知翡翠奇点】！你已从街边 ¥0.5 捡破烂一路逆袭买断多元宇宙！
+              </div>
+              <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:2px;">
+                <button type="button" class="px-btn sm gold" data-sb-act="openFinaleChart">📈 史诗红线 & 尊名</button>
+                <button type="button" class="px-btn sm jade" data-sb-act="exportAnalytics">📋 复制通关分析</button>
+                <button type="button" class="px-btn sm cyan" data-sb-act="submitGithubIssue">📤 提交到 GitHub</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        const uCardsHtml = universes
+          .map((u) => {
+            const p = typeof E.getUniverseProgress === "function" ? E.getUniverseProgress(u.id) : null;
+            if (!p) return "";
+            const isAct = activeUid === u.id;
+            const matCfg = p.matId ? matById(p.matId) : null;
+            const goalLines = [];
+            if (p.cutsReq > 0) goalLines.push(`切石 ${p.cutsCur}/${p.cutsReq}`);
+            if (p.spReq > 0) goalLines.push(`${p.specialLabel} ${p.spCur}/${p.spReq}`);
+            if (p.nwReq > 0) goalLines.push(`${u.id === "univ_6" ? "现金" : "净资产"} ${fmtCash(u.id === "univ_6" ? (state.cash || 0) : p.nwCur)}/${fmtCash(p.nwReq)}`);
+            if (p.matReq > 0) goalLines.push(`${matCfg ? matCfg.name : p.matId} ${fmtNum(p.matHave)}/${fmtNum(p.matReq)}`);
+
+            return `
+              <div class="mv-u-card ${isAct ? "active" : ""} ${p.conquered ? "conquered" : ""} ${!p.unlocked ? "locked" : ""}" style="--mv-col:${esc(u.color)}">
+                <div class="sb-row">
+                  <span style="font-weight:900;color:${esc(u.accentColor || "#f5d0fe")};">${esc(u.badge)} · ${esc(u.name)}</span>
+                  ${p.conquered
+                    ? `<span class="mv-monument-tag">👑 ${esc(u.monumentName)}</span>`
+                    : (isAct ? `<span class="slot-counter" style="color:${esc(u.accentColor)};border-color:${esc(u.color)};">当前所在</span>` : (!p.unlocked ? `<span class="slot-counter">未解锁</span>` : ""))}
+                </div>
+                <div style="font-size:10px;color:#e2e8f0;line-height:1.45;">${esc(u.ruleSummary)}</div>
+                <div style="font-size:10px;color:var(--jade);line-height:1.35;">🏛️ ${esc(u.rewardDesc)}</div>
+                ${p.unlocked && !p.conquered
+                  ? `
+                    <div class="px-bar thin">
+                      <div class="px-bar-fill info" style="width:${p.overallPct}%;background:${esc(u.color)};"></div>
+                      <div class="px-bar-label"><span>征服进度</span><span>${p.overallPct}%</span></div>
+                    </div>
+                    <div style="font-size:10px;color:#cbd5e1;font-family:var(--font-mono);">${esc(goalLines.join(" · "))}</div>
+                    ${u.tip ? `<div style="font-size:10px;color:#fde68a;">💡 ${esc(u.tip)}</div>` : ""}
+                  `
+                  : ""}
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
+                  ${p.unlocked && !isAct ? `<button type="button" class="px-btn sm violet" data-sb-act="switchUniverse" data-id="${esc(u.id)}">🌀 跃迁此宇宙</button>` : ""}
+                  ${isAct && u.id === "univ_3" && !p.conquered ? `<button type="button" class="px-btn sm jade" data-sb-act="applyInvertedPreset">🔄 一键适配倒置策略</button>` : ""}
+                  ${p.canConquer ? `<button type="button" class="px-btn sm mv-conquer-ready" data-sb-act="conquerUniverse" data-id="${esc(u.id)}">${u.id === "univ_6" ? "👑 铸造全知翡翠奇点·通关" : `👑 征服并点亮【${esc(u.monumentName)}】`}</button>` : ""}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        multiverseHtml = `
+          <div class="mv-console-panel" style="margin-top:6px;">
+            <div class="sb-row">
+              <span style="font-weight:900;font-size:13px;color:#f5d0fe;">🌌 三周目 · 征服多元宇宙</span>
+              <span class="slot-counter" style="border-color:#f472b6;color:#fbcfe8;">${conqueredCnt} / 6 已征服</span>
+            </div>
+            <div class="sb-card" style="background:rgba(88, 28, 135, 0.35);border-color:#a855f7;">
+              <div class="sb-row">
+                <span style="font-weight:800;color:#e9d5ff;">🛰️ 宇宙空间站总署（后台秒产）</span>
+                <span class="mono" style="font-weight:900;color:#f5d0fe;">+${fmtCash(state.spaceStationPerSec || stats.spaceStationPerSec || 0)}/s</span>
+              </div>
+              <div style="font-size:10px;color:#cbd5e1;">与地球总部、中央银行三线叠加产金！每征服一座平行宇宙即永久暴涨！</div>
+            </div>
+            ${finaleBanner}
+            ${uCardsHtml}
+          </div>
+        `;
+      }
+
+      return multiverseHtml + bankHtml + msHtml + starDiskHtml;
     },
 
     // ---- TAB 5: 图鉴曲线 (LIVE RED-LINE CHART + ANALYTICS EXPORT + JADE CODEX) ----
@@ -5028,6 +6216,12 @@
           SoundFX.play("click");
           return;
 
+        case "gotoEmpireTab":
+          ev.stopPropagation();
+          this.switchTab("empire");
+          SoundFX.play("click");
+          return;
+
         case "setTechBranch":
           this.activeTechBranch = id;
           this.lastSidebarKey = "";
@@ -5061,6 +6255,13 @@
         case "toggleAutoSellKeepOrders": {
           const cur = !st.autoRules || st.autoRules.autoSellKeepForOrders !== false;
           this.setRuleSafe("autoSellKeepForOrders", !cur);
+          SoundFX.play("click");
+          break;
+        }
+
+        case "toggleAutoDeliverOrders": {
+          const cur = !!(st.autoRules && st.autoRules.autoDeliverOrders);
+          this.setRuleSafe("autoDeliverOrders", !cur);
           SoundFX.play("click");
           break;
         }
@@ -5146,8 +6347,51 @@
           this.lastSidebarKey = "";
           break;
 
+        case "ascendEra3":
+          if (typeof E.ascendToEra3 === "function" && E.ascendToEra3()) {
+            SoundFX.play("rare");
+            FX.spawnRainbowNova(FX.w * 0.5, FX.h * 0.45);
+            this.lastSidebarKey = "";
+          }
+          break;
+
+        case "switchUniverse":
+          if (typeof E.switchUniverse === "function" && E.switchUniverse(id)) {
+            this.lastSidebarKey = "";
+          }
+          break;
+
+        case "conquerUniverse":
+          if (typeof E.conquerUniverse === "function" && E.conquerUniverse(id)) {
+            SoundFX.play("rare");
+            FX.spawnRainbowNova(FX.w * 0.5, FX.h * 0.42);
+            this.lastSidebarKey = "";
+          }
+          break;
+
+        case "applyInvertedPreset":
+          if (typeof E.applyInvertedAutoPreset === "function") {
+            E.applyInvertedAutoPreset();
+            SoundFX.play("jade");
+            this.showToast("🔄 已切换倒置策略：R1~R3 送切精雕，R4~R5 半明止损！", false);
+            this.lastSidebarKey = "";
+          }
+          break;
+
+        case "takeMaxNegLoan":
+          if (typeof E.takeMaxNegativeLoan === "function" && E.takeMaxNegativeLoan()) {
+            SoundFX.play("cash");
+            this.showToast("💸 负息量子印钞已放款！45秒后免还本金再送 +50% 红利！", false);
+            this.lastSidebarKey = "";
+          }
+          break;
+
         case "openChartModal":
-          this.openChartModal(true);
+          this.openChartModal(true, false);
+          return;
+
+        case "openFinaleChart":
+          this.openChartModal(true, true);
           return;
       }
 

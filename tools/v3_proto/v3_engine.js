@@ -114,6 +114,75 @@
     return null;
   }
 
+  function getUniverseCfg(univId) {
+    var list = D().MULTIVERSE_UNIVERSES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === univId) return list[i];
+    }
+    return null;
+  }
+
+  function getActiveUniverseId() {
+    if ((state.era || 1) < 3 || !state.multiverse) return null;
+    return state.multiverse.activeUniverseId || "univ_1";
+  }
+
+  function isUniverseActive(univId) {
+    return getActiveUniverseId() === univId;
+  }
+
+  function isUniverseConquered(univId) {
+    return !!(state.multiverse && state.multiverse.conquered && state.multiverse.conquered[univId]);
+  }
+
+  function getConqueredUniverseCount() {
+    var list = D().MULTIVERSE_UNIVERSES || [];
+    var cnt = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (isUniverseConquered(list[i].id)) cnt += 1;
+    }
+    return cnt;
+  }
+
+  function isUniverseUnlocked(univId) {
+    if ((state.era || 1) < 3) return false;
+    var list = D().MULTIVERSE_UNIVERSES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === univId) {
+        if (i === 0) return true;
+        return isUniverseConquered(list[i - 1].id);
+      }
+    }
+    return false;
+  }
+
+  function isNegativeBankActive() {
+    return isUniverseActive("univ_4") || isUniverseActive("univ_6");
+  }
+
+  function getMultiverseGlobalValueMult() {
+    if ((state.era || 1) < 3) return 1.0;
+    var mult = 1.0;
+    if (isUniverseConquered("univ_1")) mult *= 3.0;
+    if (isUniverseConquered("univ_5")) mult *= 5.0;
+    return mult;
+  }
+
+  function getRarityValueMult(rarityRank) {
+    var r = Number(rarityRank) || 0;
+    if (isUniverseActive("univ_3")) {
+      if (r === 1) return 120.0;
+      if (r === 2) return 6.0;
+      if (r === 3) return 1.2;
+      if (r >= 4) return 0.2;
+      return 1.0;
+    }
+    if (isUniverseConquered("univ_3") && (r === 1 || r === 2)) {
+      return 10.0;
+    }
+    return 1.0;
+  }
+
   function getMaterialCfg(matId) {
     var list = D().MATERIALS || [];
     for (var i = 0; i < list.length; i++) {
@@ -286,6 +355,9 @@
     if (state.milestones && state.milestones.ms_2) {
       base += 10;
     }
+    if (isUniverseActive("univ_5") || isUniverseActive("univ_6")) {
+      base += 60;
+    }
     return base;
   }
 
@@ -298,6 +370,9 @@
     var base = table[clamp(getTechLv("tech_storage_expand"), 0, table.length - 1)];
     if (state.milestones && state.milestones.ms_2) {
       base += 10;
+    }
+    if (isUniverseActive("univ_5") || isUniverseActive("univ_6")) {
+      base += 60;
     }
     return base;
   }
@@ -320,6 +395,12 @@
     }
     if (state.milestones && state.milestones.ms_6) {
       mult *= 1.50;
+    }
+    if ((state.era || 1) >= 3) {
+      mult *= 1.80; // 六合满槽星盘三周目共振基准加速
+    }
+    if (isUniverseConquered("univ_2")) {
+      mult *= 2.00; // 光阴统治碑永久加速
     }
     return mult;
   }
@@ -397,12 +478,14 @@
   function getSingleCutterBaseDps() {
     var cutterCfg = getCutterTierCfg(getTechLv("tech_cutter_tier"));
     var redEyeMult = state.redEye && state.redEye.active ? 2.0 : 1.0;
+    var era3Resonance = (state.era || 1) >= 3 ? 2.0 : 1.0;
     return round2(
       cutterCfg.baseDps *
       getSawDpsMult() *
       getCosmicCutterDpsMult() *
       redEyeMult *
-      getGlobalTimeBoost()
+      getGlobalTimeBoost() *
+      era3Resonance
     );
   }
 
@@ -483,7 +566,17 @@
 
   function getRawItemLiveValue(item) {
     if (!item) return 0;
-    return round2((item.baseValue || 0) * getSellPremiumMult());
+    return round2(
+      (item.baseValue || 0) *
+      getSellPremiumMult() *
+      getMultiverseGlobalValueMult() *
+      getRarityValueMult(item.rarityRank || 0)
+    );
+  }
+
+  function getOrderReputationBonus() {
+    var completed = Number(state.ordersCompletedCount) || 0;
+    return Math.min(1.50, round4(completed * 0.005));
   }
 
   function getShowcaseLiveValue(item) {
@@ -493,6 +586,9 @@
     if (state.milestones && state.milestones.ms_1) {
       val *= 1.25;
     }
+    val *= (1 + getOrderReputationBonus());
+    val *= getMultiverseGlobalValueMult();
+    val *= getRarityValueMult(item.rarityRank || 0);
     return round2(val);
   }
 
@@ -536,7 +632,8 @@
       }
     }
     var gemResonance = 1 + 0.5 * extraGems;
-    return round2(base * hqBoost * mindMult * ms4Mult * ms6Mult * gemResonance);
+    var u4Mult = isUniverseConquered("univ_4") ? 15.0 : 1.0;
+    return round2(base * hqBoost * mindMult * ms4Mult * ms6Mult * gemResonance * u4Mult);
   }
 
   function computeBankYieldPerSec() {
@@ -544,11 +641,33 @@
     var credit = (state.bank && state.bank.creditScore) || 0;
     var creditMult = 1 + Math.max(0, credit - 650) / 300;
     var sellMult = 1 + 0.25 * getTechLv("tech_sell_premium");
-    var eraMult = state.era >= 2 ? 4.0 : 1.0;
+    var eraMult = state.era >= 3 ? 20.0 : (state.era >= 2 ? 4.0 : 1.0);
     var mindMult = getMindEmpireHqMult();
+    var u4ActiveMult = isNegativeBankActive() ? 25.0 : 1.0;
+    var u4DoneMult = isUniverseConquered("univ_4") ? 15.0 : 1.0;
     var basePart = 1.8e7 * creditMult * sellMult * eraMult * mindMult;
-    var earnedPart = 0.00025 * Math.min(Math.max(0, Number(state.totalEarned) || 0), 1e16);
-    return round2(basePart + earnedPart);
+    var earnedPart = 0.00025 * Math.min(Math.max(0, Number(state.totalEarned) || 0), 1e20);
+    return round2((basePart + earnedPart) * u4ActiveMult * u4DoneMult);
+  }
+
+  function computeSpaceStationPerSec() {
+    if ((state.era || 1) < 3) return 0;
+    var techs = D().TECHS || [];
+    var cosmicTechLevels = 0;
+    for (var i = 0; i < techs.length; i++) {
+      if ((techs[i].era || 1) === 2) {
+        cosmicTechLevels += getTechLv(techs[i].id);
+      }
+    }
+    var base = 3.5e13 + cosmicTechLevels * 1.2e12;
+    var mult = 1.0;
+    if (isUniverseConquered("univ_1")) mult *= 5.0;
+    if (isUniverseConquered("univ_2")) mult *= 6.0;
+    if (isUniverseConquered("univ_3")) mult *= 8.0;
+    if (isUniverseConquered("univ_4")) mult *= 15.0;
+    if (isUniverseConquered("univ_5")) mult *= 5.0;
+    if (isUniverseConquered("univ_6")) mult *= 10.0;
+    return round2(base * mult);
   }
 
   function calcNetWorth() {
@@ -588,7 +707,7 @@
         worth += getShowcaseLiveValue(state.showcase[i]);
       }
     }
-    if (state.bank && state.bank.activeLoan) {
+    if (state.bank && state.bank.activeLoan && !state.bank.activeLoan.isNegativeInterest) {
       worth -= state.bank.activeLoan.totalDue || 0;
     }
     return round2(worth);
@@ -620,7 +739,8 @@
       maxDurability: maxDur,
       repairing: false,
       repairProg: 0,
-      holdingBoost: false
+      holdingBoost: false,
+      manualBoostPulseSec: 0
     };
   }
 
@@ -696,6 +816,7 @@
         autoSellRawBelowRank: 2,
         autoSellShowcase: false,
         autoSellKeepForOrders: true,
+        autoDeliverOrders: false,
         autoXrayEnabled: false,
         xrayActions: { 1: "sell", 2: "cut", 3: "cut", 4: "cut", 5: "cut" }
       },
@@ -728,11 +849,24 @@
       codex: {},
       earthHqPerSec: 0,
       bankYieldPerSec: 0,
+      spaceStationPerSec: 0,
+      multiverse: {
+        activeUniverseId: null,
+        conquered: {},
+        cutsByUniverse: {},
+        invertedR1Count: 0,
+        negLoansSettled: 0,
+        mirrorPieces: 0,
+        finaleComplete: false,
+        finaleAtSec: 0,
+        kingName: ""
+      },
       history: [{ tMin: 0, activeMin: 0, worth: 25 }],
       devJumpEvents: [],
       milestoneEvents: [],
       logs: [],
-      uiPausedTimers: false
+      uiPausedTimers: false,
+      bossPaused: false
     };
   }
 
@@ -754,7 +888,8 @@
       "handsOnPlayTimeSec", "idleSkippedSec", "era", "timeScale",
       "selectedStoneId", "autoBuyEnabled", "windowStationMode",
       "guaranteedSpaceGemNextT8", "polishMode", "ordersCompletedCount",
-      "orderRefreshTimer", "earthHqPerSec", "bankYieldPerSec", "uiPausedTimers"
+      "orderRefreshTimer", "earthHqPerSec", "bankYieldPerSec",
+      "spaceStationPerSec", "uiPausedTimers"
     ];
     var i, k;
     for (i = 0; i < scalars.length; i++) {
@@ -812,6 +947,9 @@
       if (sr.autoSellKeepForOrders !== undefined) {
         def.autoRules.autoSellKeepForOrders = !!sr.autoSellKeepForOrders;
       }
+      if (sr.autoDeliverOrders !== undefined) {
+        def.autoRules.autoDeliverOrders = !!sr.autoDeliverOrders;
+      }
       if (sr.autoXrayEnabled !== undefined) {
         def.autoRules.autoXrayEnabled = !!sr.autoXrayEnabled;
       }
@@ -840,6 +978,18 @@
     }
     if (saved.redEye && typeof saved.redEye === "object") {
       Object.assign(def.redEye, saved.redEye);
+    }
+    if (saved.multiverse && typeof saved.multiverse === "object") {
+      Object.assign(def.multiverse, saved.multiverse);
+      if (saved.multiverse.conquered && typeof saved.multiverse.conquered === "object") {
+        def.multiverse.conquered = Object.assign({}, saved.multiverse.conquered);
+      }
+      if (saved.multiverse.cutsByUniverse && typeof saved.multiverse.cutsByUniverse === "object") {
+        def.multiverse.cutsByUniverse = Object.assign({}, saved.multiverse.cutsByUniverse);
+      }
+    }
+    if (def.era >= 3 && !def.multiverse.activeUniverseId) {
+      def.multiverse.activeUniverseId = "univ_1";
     }
 
     // Normalize polishSlotModes
@@ -933,6 +1083,7 @@
     }
     def.timeScale = Number(def.timeScale) || 1;
     def.uiPausedTimers = false;
+    def.bossPaused = false;
     return def;
   }
 
@@ -989,6 +1140,9 @@
       state.earthHqPerSec = computeEarthHqPerSec();
     }
     state.bankYieldPerSec = computeBankYieldPerSec();
+    if (state.era >= 3) {
+      state.spaceStationPerSec = computeSpaceStationPerSec();
+    }
     if (state.history && state.history.length) {
       var last = state.history[state.history.length - 1];
       lastHistorySampleSec = (last && last.tMin ? last.tMin : 0) * 60;
@@ -1041,6 +1195,8 @@
       } else if (r.type === "orders") {
         var minOrd = r.count !== undefined ? r.count : (r.value || 1);
         if ((state.ordersCompletedCount || 0) < minOrd) return false;
+      } else if (r.type === "universe") {
+        if (!isUniverseConquered(r.id)) return false;
       }
     }
     return true;
@@ -1149,13 +1305,17 @@
   function getStoneDiscountedPrice(stoneId) {
     var cfg = getStoneCfg(stoneId);
     if (!cfg) return 0;
-    return round2(cfg.price * getStoneDiscountMult());
+    var u4Disc = ((cfg.era || 1) >= 3 && isUniverseConquered("univ_4")) ? 0.5 : 1.0;
+    return round2(cfg.price * getStoneDiscountMult() * u4Disc);
   }
 
   function isStoneUnlocked(stoneId) {
     var cfg = getStoneCfg(stoneId);
     if (!cfg) return false;
     if ((cfg.era || 1) > state.era) return false;
+    if (cfg.universeId) {
+      return isUniverseUnlocked(cfg.universeId);
+    }
     if (cfg.licenseTechId) {
       return getTechLv(cfg.licenseTechId) >= 1;
     }
@@ -1235,6 +1395,10 @@
       state.autoRules.autoSellKeepForOrders = true;
       addLog("💸 已解锁【自动出货助手】！未锁成品将自动变现（默认自动保留悬赏所需成品），并支持自动清理低品毛料。", "upgrade");
       recordMilestoneEvent("tech_auto_sell", "解锁早期自动出售");
+    } else if (techId === "tech_auto_order") {
+      state.autoRules.autoDeliverOrders = true;
+      addLog("📜 已解锁【自动悬赏交单管家】！展柜成品将优先自动交付悬赏赚取溢价、信用与材料，余料再自动售卖！", "upgrade");
+      recordMilestoneEvent("tech_auto_order", "解锁自动悬赏交单管家");
     } else if (techId === "tech_smart_filter") {
       state.autoRules.enabled = true;
       addLog("🧠 已解锁【智能开窗分选器】！可在流水线上配置自动开窗、快抛/精雕分流与自动清仓策略。", "upgrade");
@@ -1275,6 +1439,9 @@
       state.earthHqPerSec = computeEarthHqPerSec();
     }
     state.bankYieldPerSec = computeBankYieldPerSec();
+    if (state.era >= 3) {
+      state.spaceStationPerSec = computeSpaceStationPerSec();
+    }
 
     emit("sound", { sfx: "upgrade" });
     emit("stateChange", state);
@@ -1368,13 +1535,13 @@
       }
       if (targetGem) {
         var pityCount = state.gemPityCounts[targetGem.id] || 0;
-        var baseProb = Number(targetGem.baseProb) || 0.008;
-        var pityStart = Number(targetGem.pityStart) || 15;
+        var baseProb = Number(targetGem.baseProb) || 0.003;
+        var pityStart = Number(targetGem.pityStart) || 55;
         var xrayLv = getTechLv("tech_xray_speed");
-        var pityStep = (Number(targetGem.pityStep) || 0.02) * (1 + 0.25 * xrayLv);
+        var pityStep = (Number(targetGem.pityStep) || 0.0015) * (1 + 0.15 * xrayLv);
         var prob = baseProb + Math.max(0, pityCount - pityStart) * pityStep;
         if (state.milestones && state.milestones.ms_5) {
-          prob *= 2.0;
+          prob *= 1.4;
         }
         prob *= getRealityGemProbMult();
         prob = Math.min(1.0, prob);
@@ -1614,24 +1781,53 @@
       var haggle = 0.015 * getTechLv("tech_semi_haggle");
       var wPen = slot.weightPenalty || 1.0;
       var trueBaseVal = round2((slot.truth.baseValue || 0) * wPen);
+      var mvValMult = getMultiverseGlobalValueMult() * getRarityValueMult(slot.truth.rarityRank || 0);
+      var effTrueVal = round2(trueBaseVal * mvValMult);
+      var inInverted = isUniverseActive("univ_3");
 
       if (slot.truth.isSuspectedGem || slot.truth.gemId) {
         slot.xrayResult = "gem_alert";
         slot.gemIntercepted = true;
-        slot.estMin = round2(Math.max(trueBaseVal * 1.10, slot.buyPrice * 2.5));
-        slot.estMax = round2(Math.max(trueBaseVal * 3.0, slot.buyPrice * 10.0));
-        slot.semiOffer = round2(Math.max(trueBaseVal * 1.15, stoneCfg.price * 1.5));
+        slot.estMin = round2(Math.max(effTrueVal * 1.10, slot.buyPrice * 2.5));
+        slot.estMax = round2(Math.max(effTrueVal * 3.0, slot.buyPrice * 10.0));
+        slot.semiOffer = round2(Math.max(effTrueVal * 1.15, stoneCfg.price * 1.5));
         slot.clues.push({ color: "#F472B6", label: "⚠️ X光：疑似太初圣玉！", rankHint: 6 });
 
         addLog("⚠️ X光透视捕获七彩高能异象！自动流转已紧急拦截，请亲手送切开箱！", "gem");
         emit("windowDone", { slotIdx: slotIdx, slot: slot, isXray: true });
         emit("gemIntercept", { slotIdx: slotIdx, slot: slot });
         emit("sound", { sfx: "gem_alert" });
+      } else if (inInverted && slot.truth.rarityRank === 1) {
+        slot.xrayResult = "jade";
+        slot.estMin = round2(effTrueVal * 0.94);
+        slot.estMax = round2(effTrueVal * 1.06);
+        slot.semiOffer = round2(effTrueVal * (0.86 + haggle));
+        slot.clues.push({
+          color: "#A3E635",
+          label: "💎 X光：R1【倒置至宝×120】" + slot.truth.name + " (" + (slot.truth.kg || 0).toFixed(2) + "kg)",
+          rankHint: 5
+        });
+
+        emit("windowDone", { slotIdx: slotIdx, slot: slot, isXray: true });
+        emit("sound", { sfx: "xray_done" });
+      } else if (inInverted && slot.truth.rarityRank >= 4) {
+        slot.xrayResult = "junk";
+        slot.estMin = round2(effTrueVal * 0.90);
+        slot.estMax = round2(effTrueVal * 1.10);
+        slot.semiOffer = round2(Math.max(effTrueVal * 0.95, stoneCfg.price * ((stoneCfg.semiGrayRatio || 0.50) + haggle) * wPen));
+        slot.clues.push({
+          color: "#94A3B8",
+          label: "📉 X光：R" + slot.truth.rarityRank + " 倒置贬值货(×0.2) (" + (slot.truth.kg || 0).toFixed(2) + "kg)",
+          rankHint: 1
+        });
+
+        emit("windowDone", { slotIdx: slotIdx, slot: slot, isXray: true });
+        emit("sound", { sfx: "xray_done" });
       } else if (slot.truth.rarityRank <= 1) {
         slot.xrayResult = "junk";
-        slot.estMin = round2(trueBaseVal * 0.90);
-        slot.estMax = round2(trueBaseVal * 1.10);
-        slot.semiOffer = round2(stoneCfg.price * ((stoneCfg.semiGrayRatio || 0.50) + haggle) * wPen);
+        slot.estMin = round2(effTrueVal * 0.90);
+        slot.estMax = round2(effTrueVal * 1.10);
+        slot.semiOffer = round2(Math.max(effTrueVal * 0.85, stoneCfg.price * ((stoneCfg.semiGrayRatio || 0.50) + haggle) * wPen));
         slot.clues.push({
           color: "#9CA3AF",
           label: "X光：R" + slot.truth.rarityRank + " 内部废渣 (" + (slot.truth.kg || 0).toFixed(2) + "kg)",
@@ -1642,9 +1838,9 @@
         emit("sound", { sfx: "xray_done" });
       } else {
         slot.xrayResult = "jade";
-        slot.estMin = round2(trueBaseVal * 0.94);
-        slot.estMax = round2(trueBaseVal * 1.06);
-        slot.semiOffer = round2(trueBaseVal * (0.86 + haggle));
+        slot.estMin = round2(effTrueVal * 0.94);
+        slot.estMax = round2(effTrueVal * 1.06);
+        slot.semiOffer = round2(effTrueVal * (0.86 + haggle));
         slot.clues.push({
           color: slot.truth.color || "#22C55E",
           label: "X光：R" + slot.truth.rarityRank + " " + slot.truth.name + " (" + (slot.truth.kg || 0).toFixed(2) + "kg)",
@@ -1772,10 +1968,13 @@
 
     for (var i = 0; i < state.windowSlots.length; i++) {
       var ws = state.windowSlots[i];
-      if (ws && !ws.working && !ws.xrayDone) {
-        if (mode === "xray" || ws.windowsOpened === 0) {
-          ws.mode = mode;
+      if (!ws || ws.xrayDone) continue;
+      if (ws.mode !== mode) {
+        if (ws.working) {
+          ws.working = false;
+          ws.progress = 0;
         }
+        ws.mode = mode;
       }
     }
     emit("stateChange", state);
@@ -1791,6 +1990,30 @@
     var cs = state.cutSlots[slotIdx];
     if (!cs) return;
     cs.holdingBoost = !!isHolding;
+  }
+
+  function boostCutterPulse(slotIdx, sec) {
+    markManualInteraction();
+    var dur = clamp(Number(sec) || 3.0, 0.5, 8.0);
+    if (slotIdx === -1 || slotIdx === undefined || slotIdx === null) {
+      var activeCut = getActiveCutSlots();
+      var boosted = 0;
+      for (var i = 0; i < activeCut; i++) {
+        var c = state.cutSlots[i];
+        if (c && c.stoneId && c.durability > 0) {
+          c.manualBoostPulseSec = Math.max(c.manualBoostPulseSec || 0, dur);
+          boosted += 1;
+        }
+      }
+      if (boosted > 0) emit("stateChange", state);
+      return boosted > 0;
+    }
+    if (slotIdx < 0 || slotIdx >= state.cutSlots.length) return false;
+    var cs = state.cutSlots[slotIdx];
+    if (!cs || !cs.stoneId || cs.durability <= 0) return false;
+    cs.manualBoostPulseSec = Math.max(cs.manualBoostPulseSec || 0, dur);
+    emit("stateChange", state);
+    return true;
   }
 
   function manualRepairCutter(slotIdx) {
@@ -1887,6 +2110,28 @@
     return true;
   }
 
+  function transmuteHighToInvertedR1(truth, stoneCfg) {
+    var drops = (stoneCfg && stoneCfg.drops) || [];
+    var targetDrop = null;
+    for (var i = 0; i < drops.length; i++) {
+      if ((drops[i].rarityRank || 0) === 1) {
+        targetDrop = drops[i];
+        break;
+      }
+    }
+    if (!targetDrop) return false;
+    var newKg = rollDropKg(targetDrop);
+    if (newKg <= 0) newKg = Math.max(0.9, truth.kg || 1.0);
+    truth.dropId = targetDrop.id;
+    truth.name = targetDrop.name;
+    truth.rarityRank = 1;
+    truth.kg = newKg;
+    truth.baseValue = round2(newKg * (targetDrop.unitValue || 0));
+    truth.sprite = targetDrop.sprite || truth.sprite;
+    truth.color = targetDrop.color || "#A3E635";
+    return true;
+  }
+
   function completeCut(slotIdx) {
     var cs = state.cutSlots[slotIdx];
     if (!cs || !cs.stoneId) return;
@@ -1913,7 +2158,7 @@
       state.materials[stoneCfg.materialId] = (state.materials[stoneCfg.materialId] || 0) + matQty;
     }
 
-    // Clear stone from cutter slot now
+    // Clear stone from cutter slot now (and ALWAYS clear manual hold so releasing after a cut never sticks!)
     cs.uid = null;
     cs.stoneId = null;
     cs.tier = 0;
@@ -1922,6 +2167,8 @@
     cs.weightPenalty = 1.0;
     cs.hpMax = 0;
     cs.hpCur = 0;
+    cs.holdingBoost = false;
+    cs.manualBoostPulseSec = 0;
 
     // Check Six Gem acquisition!
     if (truth && truth.gemId && !state.gems[truth.gemId]) {
@@ -1978,34 +2225,78 @@
       return;
     }
 
-    // Cosmic Reality Law: chance to transmute R1 junk into R3 jade upon cut!
+    // Cosmic Reality Law (or U3 Inverted Reality Law / U6 100% Gold-Touch)
     var transmuted = false;
     var transmuteChance = getRealityTransmuteChance();
-    if (truth && transmuteChance > 0 && truth.rarityRank === 1 && Math.random() < transmuteChance) {
+    if (isUniverseActive("univ_3")) {
+      if (truth && transmuteChance > 0 && truth.rarityRank >= 3 && Math.random() < transmuteChance) {
+        if (transmuteHighToInvertedR1(truth, stoneCfg)) {
+          transmuted = true;
+          addLog("🔄【倒置点金法则】高品神玉逆转为至尊 R1【" + truth.name + "】(×120天价！)", "gem");
+        }
+      }
+    } else if (isUniverseActive("univ_6")) {
+      if (truth && truth.rarityRank >= 1 && truth.rarityRank <= 2) {
+        if (transmuteJunkToR3(truth, stoneCfg)) {
+          transmuted = true;
+        }
+      }
+    } else if (truth && transmuteChance > 0 && truth.rarityRank === 1 && Math.random() < transmuteChance) {
       if (transmuteJunkToR3(truth, stoneCfg)) {
         transmuted = true;
         addLog("✨【造化·点金法则】触发！废料凭空改写为 R3【" + truth.name + "】(" + truth.kg + "kg)！", "gem");
       }
     }
 
+    // Track Era 3 universe cut progress
+    if ((state.era || 1) >= 3 && state.multiverse) {
+      var activeUniv = getActiveUniverseId();
+      if (activeUniv && (!stoneCfg.universeId || stoneCfg.universeId === activeUniv)) {
+        if (!state.multiverse.cutsByUniverse) state.multiverse.cutsByUniverse = {};
+        state.multiverse.cutsByUniverse[activeUniv] = (state.multiverse.cutsByUniverse[activeUniv] || 0) + 1;
+      }
+    }
+
+    // U1 Crimson Gambler / U2 Time Compound / U6 Finale Burst Multiplier
+    var crimsonBurstMult = 1.0;
+    if (isUniverseActive("univ_1")) {
+      var rBurst = Math.random();
+      crimsonBurstMult = rBurst < 0.35 ? 6.0 : (rBurst < 0.70 ? 3.0 : 2.0);
+    } else if (isUniverseActive("univ_2")) {
+      crimsonBurstMult = 2.0;
+    } else if (isUniverseActive("univ_6")) {
+      var rBurst6 = Math.random();
+      crimsonBurstMult = rBurst6 < 0.40 ? 8.0 : (rBurst6 < 0.75 ? 5.0 : 3.0);
+    }
+
     // Normal Raw Jade Output(s)
     var createdItems = [];
     var totalLiveVal = 0;
+    var isMirrorFission = isUniverseActive("univ_5") || isUniverseActive("univ_6");
 
     if (truth && truth.rarityRank > 0 && truth.kg > 0) {
-      // Multi-cut roll from cutter tier bonus + cosmic cutter multiCutAdd
-      var rawMulti = Number(cutterCfg.multiCutBonus);
-      var baseMulti = rawMulti >= 1.0 ? rawMulti : (1.0 + Math.max(0, rawMulti || 0));
-      var totalMulti = baseMulti + getCosmicCutterMultiCutAdd();
-      var pieceCount = Math.floor(totalMulti) + (Math.random() < (totalMulti % 1) ? 1 : 0);
-      if (pieceCount < 1) pieceCount = 1;
+      // Multi-cut roll (or U5 Mirror Fission 8~16 full pieces / U6 Finale 4~8 full pieces)
+      var pieceCount = 1;
+      if (isUniverseActive("univ_5")) {
+        pieceCount = randInt(8, 16);
+      } else if (isUniverseActive("univ_6")) {
+        pieceCount = randInt(4, 8);
+      } else {
+        var rawMulti = Number(cutterCfg.multiCutBonus);
+        var baseMulti = rawMulti >= 1.0 ? rawMulti : (1.0 + Math.max(0, rawMulti || 0));
+        var totalMulti = baseMulti + getCosmicCutterMultiCutAdd() + (isUniverseConquered("univ_5") ? 3 : 0);
+        pieceCount = Math.floor(totalMulti) + (Math.random() < (totalMulti % 1) ? 1 : 0);
+        if (pieceCount < 1) pieceCount = 1;
+      }
 
       var baseKg = round2(truth.kg * weightPenalty);
       var baseUnit = truth.kg > 0 ? truth.baseValue / truth.kg : 0;
 
       for (var p = 0; p < pieceCount; p++) {
-        var pieceKg = p === 0 ? baseKg : Math.max(0.10, round2(baseKg * (0.28 + Math.random() * 0.14)));
-        var pieceBaseVal = round2(pieceKg * baseUnit);
+        var pieceKg = (p === 0 || isMirrorFission)
+          ? baseKg
+          : Math.max(0.10, round2(baseKg * (0.28 + Math.random() * 0.14)));
+        var pieceBaseVal = round2(pieceKg * baseUnit * crimsonBurstMult);
         var rawItem = {
           uid: nextUid("raw"),
           stoneId: stoneCfg.id,
@@ -2016,7 +2307,7 @@
           kg: pieceKg,
           baseValue: pieceBaseVal,
           sprite: truth.sprite,
-          color: truth.color,
+          color: (isUniverseActive("univ_3") && truth.rarityRank === 1) ? "#A3E635" : truth.color,
           isGem: false,
           gemId: null
         };
@@ -2024,6 +2315,13 @@
         var lv = getRawItemLiveValue(rawItem);
         totalLiveVal = round2(totalLiveVal + lv);
         updateCodex(truth.dropId, pieceKg, lv);
+      }
+
+      if (isUniverseActive("univ_3") && truth.rarityRank === 1 && state.multiverse) {
+        state.multiverse.invertedR1Count = (state.multiverse.invertedR1Count || 0) + createdItems.length;
+      }
+      if (isUniverseActive("univ_5") && state.multiverse) {
+        state.multiverse.mirrorPieces = (state.multiverse.mirrorPieces || 0) + createdItems.length;
       }
 
       // Route pieces (early auto-sell / smart-filter auto-sell / dynamic auto-polish / rawTray)
@@ -2063,7 +2361,22 @@
       state.redEye.lossStreak = 0;
     }
 
-    if (createdItems.length > 1) {
+    if (isUniverseActive("univ_5") && createdItems.length >= 8) {
+      addLog(
+        "🪞 空间镜像裂变！一刀炸出 " + createdItems.length + " 块完整【" + truth.name + "】，总估值 " + fmtCash(totalLiveVal) + "！",
+        "gem"
+      );
+    } else if (crimsonBurstMult >= 6.0 && createdItems.length > 0) {
+      addLog(
+        "🎲【赌神天胡 ×" + crimsonBurstMult + "】爆切【" + truth.name + "】估值飙升至 " + fmtCash(totalLiveVal) + "！",
+        "redeye"
+      );
+    } else if (isUniverseActive("univ_3") && truth && truth.rarityRank === 1 && createdItems.length > 0) {
+      addLog(
+        "🔄【倒置天价废渣 ×120】切出至尊 R1【" + truth.name + "】，估值 " + fmtCash(totalLiveVal) + "！",
+        "profit"
+      );
+    } else if (createdItems.length > 1) {
       addLog(
         "⚡ 多线并切触发！一石切出 " + createdItems.length + " 片【" + truth.name + "】，毛料总估值 " + fmtCash(totalLiveVal) + "！",
         "profit"
@@ -2090,7 +2403,8 @@
       totalVal: totalLiveVal,
       isMultiCut: createdItems.length > 1,
       isEmpty: createdItems.length === 0,
-      transmuted: transmuted
+      transmuted: transmuted,
+      crimsonBurstMult: crimsonBurstMult
     });
     emit("sound", {
       sfx: createdItems.length === 0 ? "cut_empty" : (truth && (truth.rarityRank >= 4 || transmuted) ? "cut_jackpot" : "cut_done")
@@ -2196,7 +2510,8 @@
     }
 
     var baseDuration = basePolishSec * (maxTierCfg.timeMult || 1.0) * timeScalar;
-    var durationSec = round2(Math.max(0.35, baseDuration / getPolishSpeedMult()));
+    var minPolDur = isUniverseActive("univ_2") ? 0.75 : (isUniverseActive("univ_6") ? 1.00 : 0.90);
+    var durationSec = round2(Math.max(minPolDur, baseDuration / getPolishSpeedMult()));
 
     return {
       mode: jobMode,
@@ -2472,11 +2787,17 @@
       baseTierMult = baseTierMult * 0.85;
     }
 
-    // Master craft crit roll
+    // Master craft crit roll (boosted in U1/U6 and permanently by U1 Crimson Monument)
     var masterLv = getTechLv("tech_master_craft");
     var critRate = (Number(targetTierCfg.baseCritRate) || 0.05) + 0.02 * masterLv;
+    if (isUniverseConquered("univ_1")) critRate += 0.20;
+    if (isUniverseActive("univ_1") || isUniverseActive("univ_6")) critRate += 0.50;
+    critRate = Math.min(0.95, critRate);
     var isCrit = Math.random() < critRate;
     var critMult = isCrit ? (1.35 + (0.20 / 6) * masterLv) : 1.0;
+    if (isCrit && (isUniverseActive("univ_1") || isUniverseActive("univ_6"))) {
+      critMult *= 1.80;
+    }
 
     var M_total = baseTierMult * critMult;
     var W_raw = Math.max(0.01, Number(raw.kg) || 0.5);
@@ -2710,6 +3031,8 @@
     var reqKg = Number(template.requiredTotalKg !== undefined ? template.requiredTotalKg : (template.minTotalKg || 0)) || 0;
     var kind = template.kind || template.archetype || (reqKg > 0 ? "heavy_kg" : "general");
     var reqCnt = Number(template.requiredCount) || (reqKg > 0 ? 0 : 1);
+    var activeU = (state.era || 1) >= 3 ? getUniverseCfg(getActiveUniverseId()) : null;
+    var resolvedMatId = (template.dynamicUniverseMat && activeU && activeU.matId) ? activeU.matId : template.matId;
     return {
       uid: nextUid("ord"),
       id: template.id,
@@ -2718,6 +3041,7 @@
       kindLabel: template.kindLabel || "",
       archetype: kind,
       desc: template.desc || "",
+      dynamicUniverseMat: !!template.dynamicUniverseMat,
       stoneTier: minTier,
       minStoneTier: minTier,
       minRarityRank: template.minRarityRank || 1,
@@ -2731,7 +3055,7 @@
       deliveredKg: 0,
       rewardMult: template.rewardMult || 1.5,
       creditReward: template.creditReward || 10,
-      matId: template.matId,
+      matId: resolvedMatId,
       matReward: template.matReward || 10
     };
   }
@@ -2983,13 +3307,15 @@
       state.bank.creditScore = (state.bank.creditScore || 0) + creditEarned;
       state.bank.unlocked = isBankUnlocked();
 
-      if (order.matId && matEarned > 0) {
-        state.materials[order.matId] = (state.materials[order.matId] || 0) + matEarned;
+      var activeUForReward = (state.era || 1) >= 3 ? getUniverseCfg(getActiveUniverseId()) : null;
+      var rewardMatId = (order.dynamicUniverseMat && activeUForReward && activeUForReward.matId) ? activeUForReward.matId : order.matId;
+      if (rewardMatId && matEarned > 0) {
+        state.materials[rewardMatId] = (state.materials[rewardMatId] || 0) + matEarned;
       }
       state.ordersCompletedCount = (state.ordersCompletedCount || 0) + 1;
 
-      var matCfg = getMaterialCfg(order.matId);
-      var matLabel = matCfg ? matCfg.name : (order.matId || "材料");
+      var matCfg = getMaterialCfg(rewardMatId);
+      var matLabel = matCfg ? matCfg.name : (rewardMatId || "材料");
       addLog(
         "🏆 完成悬赏【" + order.title + "】！进账 " + fmtCash(payout) +
         "，信用分 +" + creditEarned + "，" + matLabel + " +" + matEarned + "！",
@@ -3015,7 +3341,7 @@
       } else {
         state.orders.splice(orderIdx, 1);
       }
-      save();
+      if (!inAutomationStep) save();
     } else {
       var progText = (isHeavyKg && reqTotalKg > 0)
         ? (order.deliveredKg.toFixed(2) + "/" + reqTotalKg.toFixed(2) + "kg")
@@ -3066,12 +3392,48 @@
     return best;
   }
 
+  function getEffectiveBankLimit() {
+    if (isNegativeBankActive()) {
+      var nw = Math.max(1e18, calcNetWorth());
+      return clamp(Math.floor(nw * 0.65), 1e19, 1e22);
+    }
+    var grade = getCreditGrade();
+    return (grade && grade.maxLoan) || 0;
+  }
+
   function takeLoan(amount) {
     markManualInteraction();
     state.bank.unlocked = isBankUnlocked();
-    if (!state.bank.unlocked) return false;
+    if (!state.bank.unlocked && !isNegativeBankActive()) return false;
     if (state.bank.activeLoan) return false;
-    if (state.cash < 0) return false;
+    if (state.cash < 0 && !isNegativeBankActive()) return false;
+
+    if (isNegativeBankActive()) {
+      var maxNeg = getEffectiveBankLimit();
+      var reqAmt = Number(amount);
+      var negPrincipal = isNaN(reqAmt) || reqAmt <= 0 ? maxNeg : clamp(Math.floor(reqAmt), 1e16, maxNeg);
+      var subsidy = round2(negPrincipal * 0.50);
+      var negDur = 45;
+      state.bank.activeLoan = {
+        principal: negPrincipal,
+        totalDue: 0,
+        subsidyBonus: subsidy,
+        isNegativeInterest: true,
+        remainingSec: negDur,
+        durationSec: negDur,
+        grade: "∞",
+        qualifiesForCredit: false
+      };
+      addCash(negPrincipal, true);
+      addLog(
+        "🏦【负息量子央行】放款 " + fmtCash(negPrincipal) + " 到账！45 秒到期免还本金再白送 " + fmtCash(subsidy) + " 负息倒贴红利（满 30 秒可提前结算）！",
+        "gem"
+      );
+      emit("sound", { sfx: "cash" });
+      emit("stateChange", state);
+      save();
+      return true;
+    }
 
     var grade = getCreditGrade();
     if (!grade) return false;
@@ -3105,10 +3467,38 @@
     return true;
   }
 
+  function takeMaxNegativeLoan() {
+    if (!isNegativeBankActive()) return false;
+    return takeLoan(getEffectiveBankLimit());
+  }
+
+  function settleNegativeLoan(loan) {
+    var bonus = round2(loan.subsidyBonus || (loan.principal || 0) * 0.50);
+    addCash(bonus, true);
+    state.bank.activeLoan = null;
+    if (state.multiverse) {
+      state.multiverse.negLoansSettled = (state.multiverse.negLoansSettled || 0) + 1;
+    }
+    addLog(
+      "💸【负息央行倒贴结算】本金全免！额外白嫖负息红利 +" + fmtCash(bonus) + "（已套利 " + ((state.multiverse && state.multiverse.negLoansSettled) || 1) + " 次）！",
+      "gem"
+    );
+    emit("sound", { sfx: "order_done" });
+    emit("stateChange", state);
+    save();
+    return true;
+  }
+
   function repayLoan() {
     markManualInteraction();
     var loan = state.bank && state.bank.activeLoan;
     if (!loan) return false;
+
+    if (loan.isNegativeInterest) {
+      if ((loan.remainingSec || 0) > 15) return false;
+      return settleNegativeLoan(loan);
+    }
+
     if (state.cash < loan.totalDue) return false;
 
     state.cash = round2(state.cash - loan.totalDue);
@@ -3133,6 +3523,11 @@
   function handleLoanExpiry() {
     var loan = state.bank && state.bank.activeLoan;
     if (!loan) return;
+
+    if (loan.isNegativeInterest) {
+      settleNegativeLoan(loan);
+      return;
+    }
 
     if (state.cash >= loan.totalDue) {
       repayLoan();
@@ -3233,12 +3628,21 @@
       state.earthHqPerSec = computeEarthHqPerSec();
       addLog("🌐 里程碑达成【" + ms.name + "】！地球控股总部后台秒产 ×3.0！", "milestone");
     } else if (msId === "ms_5") {
-      addLog("🔭 里程碑达成【" + ms.name + "】！X 光透视速度 ×1.5，宇宙圣玉发现概率翻倍！", "milestone");
+      addLog("🔭 里程碑达成【" + ms.name + "】！X 光透视速度 ×1.5，宇宙圣玉发现概率 +40%！", "milestone");
     } else if (msId === "ms_6") {
       state.earthHqPerSec = computeEarthHqPerSec();
       addLog("🛸 里程碑达成【" + ms.name + "】！全产线速度 ×1.5、伴生材料掉落 +50%、地球总部秒产 ×2.0！", "milestone");
     } else if (msId === "ms_7") {
-      addLog("🌌【太初六合星盘·满槽共鸣】达成！六大宇宙法则归元合一，多元宇宙裂隙（三周目预告）已向你敞开！", "gem");
+      addLog("🌌【太初六合星盘·满槽共鸣】达成！六大宇宙法则归元合一，多元宇宙裂隙已彻底敞开——前往【银行帝国】开启三周目【征服多元宇宙】！", "gem");
+    } else if (msId === "ms_omega") {
+      if (!state.multiverse) {
+        state.multiverse = { activeUniverseId: "univ_6", conquered: {}, cutsByUniverse: {}, invertedR1Count: 0, negLoansSettled: 0, mirrorPieces: 0, finaleComplete: false, finaleAtSec: 0, kingName: "" };
+      }
+      state.multiverse.conquered.univ_6 = true;
+      state.multiverse.finaleComplete = true;
+      state.multiverse.finaleAtSec = state.playTimeSec;
+      addLog("👑【全知翡翠奇点】铸就成功！你已征服全部 6 大平行宇宙，加冕终极成就【多元宇宙赌石之王】！！", "gem");
+      recordHistoryPoint();
     } else {
       addLog("🏆 里程碑达成【" + ms.name + "】！", "milestone");
     }
@@ -3249,7 +3653,17 @@
       state.earthHqPerSec = computeEarthHqPerSec();
     }
     state.bankYieldPerSec = computeBankYieldPerSec();
-    emit("milestone", { msId: msId, milestone: ms, era3Teaser: msId === "ms_7" });
+    if (state.era >= 3) {
+      state.spaceStationPerSec = computeSpaceStationPerSec();
+    }
+    emit("milestone", { msId: msId, milestone: ms, era3Teaser: msId === "ms_7", finale: msId === "ms_omega" });
+    if (msId === "ms_omega") {
+      emit("multiverseFinale", {
+        netWorth: calcNetWorth(),
+        activePlayMin: round2((state.activePlayTimeSec || 0) / 60),
+        totalPlayMin: round2((state.playTimeSec || 0) / 60)
+      });
+    }
     emit("sound", { sfx: "milestone" });
     emit("stateChange", state);
     save();
@@ -3291,6 +3705,254 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Era 3: Multiverse Conquest (6 Quirky Parallel Universes)
+  // ---------------------------------------------------------------------------
+  function ascendToEra3() {
+    markManualInteraction();
+    if (state.era >= 3) return false;
+    if (getOwnedGemCount() < 6 || !state.milestones || !state.milestones.ms_7) return false;
+
+    state.era = 3;
+    if (!state.multiverse) {
+      state.multiverse = {
+        activeUniverseId: "univ_1",
+        conquered: {},
+        cutsByUniverse: {},
+        invertedR1Count: 0,
+        negLoansSettled: 0,
+        mirrorPieces: 0,
+        finaleComplete: false,
+        finaleAtSec: 0
+      };
+    }
+    state.multiverse.activeUniverseId = "univ_1";
+    state.windowStationMode = "xray";
+    state.earthHqPerSec = computeEarthHqPerSec();
+    state.bankYieldPerSec = computeBankYieldPerSec();
+    state.spaceStationPerSec = computeSpaceStationPerSec();
+
+    var t14 = getStoneCfg("stone_t14");
+    if (t14) {
+      state.selectedStoneId = t14.id;
+    }
+
+    // U1 Crimson Gambler activates permanent high-energy Red-Eye immediately
+    state.redEye.active = true;
+    state.redEye.remainingSec = 60;
+    state.redEye.cooldownSec = 0;
+    state.redEye.reason = "赤红狂赌宇宙常驻法则";
+
+    addLog(
+      "🌌 正式撕裂视界，开启三周目【征服多元宇宙】！宇宙空间站升格为后台总署 +" + fmtCash(state.spaceStationPerSec) + "/s，首站降临【U1 · 赤红狂赌宇宙】！",
+      "gem"
+    );
+    recordMilestoneEvent("era3_ascend", "开启三周目：征服多元宇宙");
+    recordHistoryPoint();
+    emit("milestone", { msId: "era3_ascend", era: 3 });
+    emit("universeChanged", { universeId: "univ_1" });
+    emit("sound", { sfx: "milestone" });
+    emit("stateChange", state);
+    save();
+    return true;
+  }
+
+  function applyInvertedAutoPreset() {
+    markManualInteraction();
+    if (!state.autoRules) return false;
+    state.autoRules.autoXrayEnabled = true;
+    state.autoRules.xrayActions = { 1: "cut", 2: "cut", 3: "cut", 4: "sell", 5: "sell" };
+    state.autoRules.autoSellRawBelowRank = 1;
+    state.autoRules.minRankFastPolish = 1;
+    state.autoRules.minRankMasterPolish = 1;
+    state.autoRules.autoPolishEnabled = true;
+    if (getTechLv("tech_auto_sell") >= 1) state.autoRules.autoSellShowcase = true;
+    if (getTechLv("tech_auto_buy") >= 1) state.autoBuyEnabled = true;
+    addLog("🔄 已一键适配【倒置估值宇宙】策略：X光 R1~R3 送切精雕，R4~R5 半明止损！", "upgrade");
+    emit("stateChange", state);
+    save();
+    return true;
+  }
+
+  function restoreNormalAutoPreset() {
+    markManualInteraction();
+    if (!state.autoRules) return false;
+    state.autoRules.xrayActions = { 1: "sell", 2: "cut", 3: "cut", 4: "cut", 5: "cut" };
+    state.autoRules.autoSellRawBelowRank = 2;
+    state.autoRules.minRankFastPolish = 2;
+    state.autoRules.minRankMasterPolish = 3;
+    addLog("⚙️ 已恢复常规星际分流策略：R1 半明止损，R2~R5 送切加工！", "info");
+    emit("stateChange", state);
+    save();
+    return true;
+  }
+
+  function switchUniverse(univId) {
+    markManualInteraction();
+    if ((state.era || 1) < 3) return false;
+    var uCfg = getUniverseCfg(univId);
+    if (!uCfg || !isUniverseUnlocked(univId)) return false;
+
+    var prevUniv = getActiveUniverseId();
+    state.multiverse.activeUniverseId = univId;
+
+    if (uCfg.stoneId && getStoneCfg(uCfg.stoneId)) {
+      state.selectedStoneId = uCfg.stoneId;
+    }
+
+    // Leaving U3 auto-restores normal X-ray routing so players never sell R4/R5 accidentally in U4+
+    if (prevUniv === "univ_3" && univId !== "univ_3" && state.autoRules && state.autoRules.xrayActions && state.autoRules.xrayActions[5] === "sell") {
+      state.autoRules.xrayActions = { 1: "sell", 2: "cut", 3: "cut", 4: "cut", 5: "cut" };
+      state.autoRules.autoSellRawBelowRank = 2;
+      state.autoRules.minRankFastPolish = 2;
+      state.autoRules.minRankMasterPolish = 3;
+      addLog("⚙️ 离开倒置宇宙，已自动为你恢复常规 X 光分流策略（R4~R5 送切）。", "info");
+    }
+
+    if (univId === "univ_1" || univId === "univ_6") {
+      state.redEye.active = true;
+      state.redEye.remainingSec = 60;
+      state.redEye.cooldownSec = 0;
+      state.redEye.reason = uCfg.name + "常驻红眼";
+    } else if (prevUniv === "univ_1" || prevUniv === "univ_6") {
+      state.redEye.active = false;
+      state.redEye.remainingSec = 0;
+      state.redEye.cooldownSec = 0;
+      emit("redEyeEnd", {});
+    }
+
+    if (state.bank && state.bank.activeLoan && state.bank.activeLoan.isNegativeInterest && !isNegativeBankActive()) {
+      settleNegativeLoan(state.bank.activeLoan);
+    }
+
+    state.earthHqPerSec = computeEarthHqPerSec();
+    state.bankYieldPerSec = computeBankYieldPerSec();
+    state.spaceStationPerSec = computeSpaceStationPerSec();
+
+    addLog("🌀 已跃迁至【" + uCfg.badge + " · " + uCfg.name + "】！法则生效：" + uCfg.subtitle, "gem");
+    emit("universeChanged", { universeId: univId, universe: uCfg });
+    emit("sound", { sfx: "milestone" });
+    emit("stateChange", state);
+    save();
+    return true;
+  }
+
+  function getUniverseProgress(univId) {
+    var uCfg = getUniverseCfg(univId || getActiveUniverseId());
+    if (!uCfg) return null;
+    var g = uCfg.goal || {};
+    var mv = state.multiverse || {};
+    var cutsCur = (mv.cutsByUniverse && mv.cutsByUniverse[uCfg.id]) || 0;
+    var cutsReq = Number(g.cuts) || 0;
+    var nwCur = calcNetWorth();
+    var nwReq = Number(g.netWorth) || 0;
+    var matHave = g.matId ? ((state.materials && state.materials[g.matId]) || 0) : 0;
+    var matReq = Number(g.matCost) || 0;
+    var spKey = g.specialKey || null;
+    var spCur = spKey ? (Number(mv[spKey]) || 0) : 0;
+    var spReq = Number(g.specialTarget) || 0;
+
+    var conquered = isUniverseConquered(uCfg.id);
+    var unlocked = isUniverseUnlocked(uCfg.id);
+    var cutsOk = cutsReq <= 0 || cutsCur >= cutsReq;
+    var nwOk = nwReq <= 0 || nwCur >= nwReq;
+    var matOk = matReq <= 0 || matHave >= matReq;
+    var spOk = spReq <= 0 || spCur >= spReq;
+    var cashOkForOmega = uCfg.id !== "univ_6" || (state.cash || 0) >= nwReq;
+
+    var pctParts = [];
+    if (cutsReq > 0) pctParts.push(Math.min(1, cutsCur / cutsReq));
+    if (nwReq > 0) pctParts.push(Math.min(1, Math.max(0, nwCur) / nwReq));
+    if (matReq > 0) pctParts.push(Math.min(1, matHave / matReq));
+    if (spReq > 0) pctParts.push(Math.min(1, spCur / spReq));
+    var overallPct = conquered
+      ? 100
+      : (pctParts.length ? Math.round((pctParts.reduce(function (a, b) { return a + b; }, 0) / pctParts.length) * 100) : 0);
+
+    return {
+      id: uCfg.id,
+      unlocked: unlocked,
+      conquered: conquered,
+      cutsCur: cutsCur,
+      cutsReq: cutsReq,
+      cutsOk: cutsOk,
+      nwCur: nwCur,
+      nwReq: nwReq,
+      nwOk: nwOk,
+      matId: g.matId,
+      matHave: matHave,
+      matReq: matReq,
+      matOk: matOk,
+      specialKey: spKey,
+      specialLabel: g.specialLabel || "",
+      spCur: spCur,
+      spReq: spReq,
+      spOk: spOk,
+      cashOkForOmega: cashOkForOmega,
+      canConquer: unlocked && !conquered && cutsOk && nwOk && matOk && spOk && cashOkForOmega,
+      overallPct: overallPct
+    };
+  }
+
+  function canConquerUniverse(univId) {
+    var prog = getUniverseProgress(univId);
+    return !!(prog && prog.canConquer);
+  }
+
+  function conquerUniverse(univId) {
+    markManualInteraction();
+    var targetId = univId || getActiveUniverseId();
+    var uCfg = getUniverseCfg(targetId);
+    if (!uCfg || !canConquerUniverse(targetId)) return false;
+
+    if (targetId === "univ_6") {
+      if (state.milestones && !state.milestones.ms_omega) {
+        return buyMilestone("ms_omega");
+      }
+      state.multiverse.conquered.univ_6 = true;
+      state.multiverse.finaleComplete = true;
+      emit("multiverseFinale", {
+        netWorth: calcNetWorth(),
+        activePlayMin: round2((state.activePlayTimeSec || 0) / 60),
+        totalPlayMin: round2((state.playTimeSec || 0) / 60)
+      });
+      emit("stateChange", state);
+      save();
+      return true;
+    }
+
+    var g = uCfg.goal || {};
+    if (g.matId && (g.matCost || 0) > 0) {
+      state.materials[g.matId] = Math.max(0, (state.materials[g.matId] || 0) - g.matCost);
+    }
+
+    state.multiverse.conquered[targetId] = true;
+    state.earthHqPerSec = computeEarthHqPerSec();
+    state.bankYieldPerSec = computeBankYieldPerSec();
+    state.spaceStationPerSec = computeSpaceStationPerSec();
+
+    addLog(
+      "👑 征服【" + uCfg.name + "】！点亮永久【" + uCfg.monumentName + "】——" + uCfg.rewardDesc,
+      "gem"
+    );
+    recordMilestoneEvent("conquer_" + targetId, "征服平行宇宙：" + uCfg.name);
+    recordHistoryPoint();
+    emit("milestone", { msId: "conquer_" + targetId, name: "征服 " + uCfg.name + " · 点亮" + uCfg.monumentName });
+
+    var list = D().MULTIVERSE_UNIVERSES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === targetId && list[i + 1]) {
+        switchUniverse(list[i + 1].id);
+        return true;
+      }
+    }
+
+    emit("sound", { sfx: "milestone" });
+    emit("stateChange", state);
+    save();
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
   // Simulation Loop (tick & Automation)
   // ---------------------------------------------------------------------------
   function hasActivePipelineProgress() {
@@ -3305,7 +3967,7 @@
       var cs = state.cutSlots[i];
       if (!cs) continue;
       if (cs.repairing) return true;
-      if (cs.stoneId && cs.durability > 0 && (cutterCfg.autoCut || cs.holdingBoost)) return true;
+      if (cs.stoneId && cs.durability > 0 && (cutterCfg.autoCut || cs.holdingBoost || (cs.manualBoostPulseSec || 0) > 0)) return true;
     }
     var activePol = getActivePolishSlots();
     for (i = 0; i < activePol; i++) {
@@ -3331,9 +3993,10 @@
       }
     }
 
-    // 2. Auto X-Ray scanner with per-rarity rules (Era 2 cosmic tech)
+    // 2. Auto X-Ray scanner with per-rarity rules (ONLY runs when station mode is actually "xray"!)
     var autoXrayOn =
       state.gems.gem_space &&
+      state.windowStationMode === "xray" &&
       getTechLv("tech_auto_xray") >= 1 &&
       state.autoRules &&
       state.autoRules.autoXrayEnabled;
@@ -3363,6 +4026,24 @@
             sendWindowToCutter(i);
           }
           // "manual" -> intentionally left for player!
+        }
+      }
+    }
+
+    // 2.5 Auto-Deliver Collector Orders (Bank Grade A tech_auto_order: runs BEFORE autoSellShowcase!)
+    var autoOrderOn =
+      getTechLv("tech_auto_order") >= 1 &&
+      state.autoRules &&
+      state.autoRules.autoDeliverOrders &&
+      isOrdersUnlocked() &&
+      state.showcase.length > 0;
+
+    if (autoOrderOn && Array.isArray(state.orders) && state.orders.length > 0) {
+      for (var oi = 0; oi < state.orders.length; oi++) {
+        var ord = state.orders[oi];
+        if (ord && getMatchingShowcaseItems(ord).length > 0) {
+          deliverOrder(oi);
+          if (!state.showcase.length) break;
         }
       }
     }
@@ -3534,8 +4215,22 @@
       state.bankYieldPerSec = 0;
     }
 
-    // 2. Red-Eye Timer & Cooldown
-    if (state.redEye.active) {
+    // 1c. Era 3 Space Station Passive Income
+    if (state.era >= 3) {
+      state.spaceStationPerSec = computeSpaceStationPerSec();
+      if (state.spaceStationPerSec > 0) {
+        addCash(state.spaceStationPerSec * dt, true);
+      }
+    } else {
+      state.spaceStationPerSec = 0;
+    }
+
+    // 2. Red-Eye Timer & Cooldown (Permanent inside U1 Crimson Gambler & U6 Finale)
+    if (isUniverseActive("univ_1") || isUniverseActive("univ_6")) {
+      state.redEye.active = true;
+      state.redEye.remainingSec = 60;
+      state.redEye.cooldownSec = 0;
+    } else if (state.redEye.active) {
       state.redEye.remainingSec -= dt;
       if (state.redEye.remainingSec <= 0) {
         state.redEye.active = false;
@@ -3570,12 +4265,14 @@
       }
     }
 
-    // 5. Left Station Progress (Windowing & X-Ray)
+    // 5. Left Station Progress (Tier-Scaled X-Ray Work + Readable Speed Floors to eliminate strobe flashing!)
     var activeWin = getActiveWindowSlots();
     var redEyeMult = state.redEye.active ? 2.0 : 1.0;
     var globalTimeBoost = getGlobalTimeBoost();
     var probeSpeedMult = getProbeSpeedMult();
     var xraySpeedMult = (1 + 0.25 * getTechLv("tech_xray_speed")) * (state.milestones.ms_5 ? 1.5 : 1.0);
+    var inU2 = isUniverseActive("univ_2");
+    var inU6 = isUniverseActive("univ_6");
     var i;
 
     for (i = 0; i < activeWin; i++) {
@@ -3588,29 +4285,50 @@
       }
       var actionDur;
       if (ws.mode === "xray") {
-        actionDur = XRAY_BASE_SEC / (xraySpeedMult * globalTimeBoost * redEyeMult);
+        var xrayWork = Number(stoneCfg.xrayWork) || (XRAY_BASE_SEC * Math.pow(1.45, Math.max(0, (stoneCfg.tier || 8) - 8)));
+        actionDur = xrayWork / (xraySpeedMult * globalTimeBoost * redEyeMult);
+        if (inU2) {
+          actionDur = clamp(actionDur, 0.65, 0.85);
+        } else if (inU6) {
+          actionDur = clamp(actionDur, 0.85, 1.15);
+        } else {
+          actionDur = Math.max(0.75, actionDur);
+        }
       } else {
-        actionDur = ((stoneCfg.windowSec || 1.8) * probeSpeedMult) / (redEyeMult * globalTimeBoost);
+        if ((stoneCfg.tier || 1) >= 9) {
+          // High-tier cosmic/multiverse stones CAN be physically rubbed, just very slowly (encourages X-Ray!)
+          var cosmicRubWork = (stoneCfg.windowSec || 3.2) * Math.pow(1.42, (stoneCfg.tier || 9) - 8) * 3.6;
+          actionDur = (cosmicRubWork * probeSpeedMult) / (redEyeMult * Math.sqrt(globalTimeBoost));
+          actionDur = clamp(actionDur, 4.8, 22.0);
+        } else {
+          actionDur = ((stoneCfg.windowSec || 1.8) * probeSpeedMult) / (redEyeMult * globalTimeBoost);
+          actionDur = Math.max(inU2 ? 0.55 : 0.65, actionDur);
+        }
       }
-      ws.progress += dt / Math.max(0.12, actionDur);
+      ws.progress += dt / actionDur;
       if (ws.progress >= 1) {
         completeWindowAction(i);
       }
     }
 
-    // 6. Automation rules (Auto-Buy, Auto-X-Ray, Early Auto-Sell, Smart Filter, Per-Slot Polish)
+    // 6. Automation rules (Auto-Buy, Auto-X-Ray, Auto-Order, Early Auto-Sell, Smart Filter, Per-Slot Polish)
     stepAutomation();
 
-    // 7. Middle Station Progress (Wire Cutter)
+    // 7. Middle Station Progress (Wire Cutter with Readable High-Tier Speed Floors)
     var activeCut = getActiveCutSlots();
     var cutterCfg = getCutterTierCfg(getTechLv("tech_cutter_tier"));
     var sawDpsMult = getSawDpsMult();
     var cosmicDpsMult = getCosmicCutterDpsMult();
+    var era3Resonance = (state.era || 1) >= 3 ? 2.0 : 1.0;
     var autoCoolant = getTechLv("tech_auto_coolant") >= 1 || !!cutterCfg.maintenanceFree;
 
     for (i = 0; i < activeCut; i++) {
       var cs = state.cutSlots[i];
       if (!cs) continue;
+
+      if ((cs.manualBoostPulseSec || 0) > 0) {
+        cs.manualBoostPulseSec = Math.max(0, cs.manualBoostPulseSec - dt);
+      }
 
       if (autoCoolant) {
         if (cs.durability <= 0 || cs.repairing) {
@@ -3630,30 +4348,60 @@
         continue;
       }
 
+      var boostActive = !!(cs.holdingBoost || (cs.manualBoostPulseSec || 0) > 0);
       if (!cs.stoneId || cs.durability <= 0) continue;
-      if (!cutterCfg.autoCut && !cs.holdingBoost) continue;
+      if (!cutterCfg.autoCut && !boostActive) continue;
 
-      var holdMult = cs.holdingBoost ? 1.8 : 1.0;
-      var dps = cutterCfg.baseDps * sawDpsMult * cosmicDpsMult * holdMult * redEyeMult * globalTimeBoost;
+      var holdMult = boostActive ? 1.8 : 1.0;
+      var dps = cutterCfg.baseDps * sawDpsMult * cosmicDpsMult * holdMult * redEyeMult * globalTimeBoost * era3Resonance;
+      if (cs.hpMax > 0) {
+        if (inU2) {
+          // Silky ~0.80s high-speed waterfall (zero 0.2s lag strobe!)
+          var u2TargetDps = cs.hpMax / 0.80;
+          dps = Math.max(dps, u2TargetDps);
+          dps = Math.min(dps, cs.hpMax / 0.65);
+        } else if (inU6) {
+          var u6TargetDps = cs.hpMax / 1.10;
+          dps = Math.max(dps, u6TargetDps);
+          dps = Math.min(dps, cs.hpMax / 0.85);
+        } else {
+          var minCutSec = (cs.tier || 1) >= 8 ? 0.75 : 0.45;
+          dps = Math.min(dps, cs.hpMax / minCutSec);
+        }
+      }
       cs.hpCur -= dps * dt;
       if (cs.hpCur <= 0) {
         completeCut(i);
       }
     }
 
-    // 8. Right Station Progress (Polish / Processing)
+    // 8. Right Station Progress (Tier-Scaled Polish with Readable Speed Floors)
     var activePol = getActivePolishSlots();
     var polSpeedTotal = getPolishSpeedMult() * (state.redEye.active ? 1.35 : 1.0);
+    var anyPolCompleted = false;
     for (i = 0; i < activePol; i++) {
       var ps = state.polishSlots[i];
       if (!ps || !ps.rawItem) continue;
       var baseDur = ps.baseDurationSec || ps.durationSec || 8.0;
-      var liveDur = Math.max(0.25, baseDur / polSpeedTotal);
+      var liveDur = baseDur / polSpeedTotal;
+      if (inU2) {
+        liveDur = clamp(liveDur, 0.75, 1.05);
+      } else if (inU6) {
+        liveDur = clamp(liveDur, 1.00, 1.35);
+      } else {
+        liveDur = Math.max(0.90, liveDur);
+      }
       ps.durationSec = round2(liveDur);
       ps.progress += dt / liveDur;
       if (ps.progress >= 1) {
         completePolish(i);
+        anyPolCompleted = true;
       }
+    }
+
+    // Immediate post-polish auto-order / auto-sell / auto-polish pass so items never flicker 1 frame in Showcase/Tray!
+    if (anyPolCompleted) {
+      stepAutomation();
     }
 
     // 9. History Sampler for Red-Line Chart
@@ -3682,6 +4430,7 @@
 
   function tick(dtSec) {
     if (!initialized) init();
+    if (state.bossPaused) return;
     var rawDt = clamp(Number(dtSec) || 0, 0, 0.25);
     if (rawDt <= 0) return;
 
@@ -3698,14 +4447,19 @@
       autoSaveAccSec = 0;
       save();
     }
-
-    emit("stateChange", state);
   }
 
   // ---------------------------------------------------------------------------
   // Playtest Analytics Export
   // ---------------------------------------------------------------------------
   function getCurrentActLabel() {
+    if (state.era >= 3) {
+      if (state.multiverse && state.multiverse.finaleComplete) {
+        return "Era 3 Multiverse King (6/6)";
+      }
+      var uCfg = getUniverseCfg(getActiveUniverseId());
+      return "Era 3 Multiverse (" + (uCfg ? uCfg.badge : "U1") + " · " + getConqueredUniverseCount() + "/6)";
+    }
     if (state.era >= 2) {
       return "Era 2 Cosmic (T" + getMaxUnlockedStoneTier() + ")";
     }
@@ -3760,7 +4514,7 @@
     }
 
     var report = {
-      version: "v3.3",
+      version: "v3.5",
       exportedAt: new Date().toISOString(),
       summary: {
         era: state.era || 1,
@@ -3778,17 +4532,22 @@
         creditScore: (state.bank && state.bank.creditScore) || 0,
         bankOwned: !!(state.milestones && state.milestones.ms_bank),
         bankYieldPerSec: state.bankYieldPerSec || 0,
+        spaceStationPerSec: state.spaceStationPerSec || 0,
         ordersCompleted: state.ordersCompletedCount || 0,
         redEyeTriggers: (state.redEye && state.redEye.triggerCount) || 0,
         ownedGems: ownedGems,
         ownedMilestones: ownedMilestones,
+        conqueredUniverses: getConqueredUniverseCount(),
+        finaleComplete: !!(state.multiverse && state.multiverse.finaleComplete),
+        kingName: (state.multiverse && state.multiverse.kingName) || "",
         totalTechLevels: totalTechLevels
       },
       bottlenecks: {
         b1_polishUnlocked: findMilestoneEventByKey("polish_lv1"),
         b2_t5Unlocked: findMilestoneEventByKey("lic_t5"),
         b3_t7Unlocked: findMilestoneEventByKey("lic_t7"),
-        era2_ascended: findMilestoneEventByKey("era2_ascend")
+        era2_ascended: findMilestoneEventByKey("era2_ascend"),
+        era3_ascended: findMilestoneEventByKey("era3_ascend")
       },
       milestoneEvents: (state.milestoneEvents || []).slice(),
       devJumpEvents: (state.devJumpEvents || []).slice(),
@@ -3825,7 +4584,7 @@
     var b = fullReport.bottlenecks || {};
     var devJumps = Array.isArray(state.devJumpEvents) ? state.devJumpEvents : [];
 
-    var title = "[Playtest v3.3] " + s.act + " | Active " + s.activePlayMin + "m | NW " + fmtCash(s.netWorth);
+    var title = "[Playtest v3.5] " + s.act + " | Active " + s.activePlayMin + "m | NW " + fmtCash(s.netWorth);
 
     function fmtBnRow(label, ev) {
       if (!ev) return "| `" + label + "` | - | - | - |";
@@ -3842,7 +4601,7 @@
       });
 
       var compactJson = {
-        v: "v3.3",
+        v: "v3.5",
         era: s.era,
         act: s.act,
         maxT: s.maxStoneTier,
@@ -3859,20 +4618,23 @@
         techLv: s.totalTechLevels,
         gems: s.ownedGems,
         ms: s.ownedMilestones,
+        mvDone: s.conqueredUniverses,
+        finale: s.finaleComplete ? 1 : 0,
         devJumps: includeDevJumpsList ? devJumps.map(function (d) { return d.stage + "@" + d.tMin; }) : devJumps.length,
         bn: {
           b1: b.b1_polishUnlocked ? b.b1_polishUnlocked.activeMin : null,
           b2: b.b2_t5Unlocked ? b.b2_t5Unlocked.activeMin : null,
           b3: b.b3_t7Unlocked ? b.b3_t7Unlocked.activeMin : null,
-          e2: b.era2_ascended ? b.era2_ascended.activeMin : null
+          e2: b.era2_ascended ? b.era2_ascended.activeMin : null,
+          e3: b.era3_ascended ? b.era3_ascended.activeMin : null
         },
         curve: curve
       };
 
       var lines = [
-        "### Lingshan-Kaiyu v3.3 Playtest Report",
+        "### Lingshan-Kaiyu v3.5 Playtest Report",
         "",
-        "**Summary**: `v3.3` | Era " + s.era + " (" + s.act + ") | Active `" + s.activePlayMin + "m` | Hands-On `" + s.handsOnMin + "m` | Idle Skipped `" + s.idleSkippedMin + "m` | Max Tier `T" + s.maxStoneTier + "` | Net Worth `" + fmtCash(s.netWorth) + "` | Credit `" + s.creditScore + "` | Bank `" + (s.bankOwned ? ("Owned " + fmtCash(s.bankYieldPerSec) + "/s") : "No") + "` | Gems `" + s.ownedGems.length + "/6` | Milestones `" + s.ownedMilestones.length + "` | Dev Jumps `" + devJumps.length + "`",
+        "**Summary**: `v3.5` | Era " + s.era + " (" + s.act + ") | Active `" + s.activePlayMin + "m` | Hands-On `" + s.handsOnMin + "m` | Idle Skipped `" + s.idleSkippedMin + "m` | Max Tier `T" + s.maxStoneTier + "` | Net Worth `" + fmtCash(s.netWorth) + "` | Credit `" + s.creditScore + "` | Bank `" + (s.bankOwned ? ("Owned " + fmtCash(s.bankYieldPerSec) + "/s") : "No") + "` | Gems `" + s.ownedGems.length + "/6` | Multiverse `" + s.conqueredUniverses + "/6` | Milestones `" + s.ownedMilestones.length + "` | Dev Jumps `" + devJumps.length + "`",
         "",
         "#### Bottleneck Timestamps",
         "| Bottleneck | Active Min | Total Min | Net Worth |",
@@ -3923,9 +4685,17 @@
       ordersUnlocked: isOrdersUnlocked(),
       windowStationMode: state.windowStationMode || "window",
       sellPremiumMult: round2(getSellPremiumMult()),
+      orderReputationBonus: getOrderReputationBonus(),
       discountMult: round2(getStoneDiscountMult()),
       junkWage: getJunkWage(),
       earthHqPerSec: state.earthHqPerSec || 0,
+      spaceStationPerSec: state.spaceStationPerSec || 0,
+      activeUniverseId: getActiveUniverseId(),
+      conqueredUniverseCount: getConqueredUniverseCount(),
+      finaleComplete: !!(state.multiverse && state.multiverse.finaleComplete),
+      kingName: (state.multiverse && state.multiverse.kingName) || "",
+      negativeBankActive: isNegativeBankActive(),
+      effectiveBankLimit: getEffectiveBankLimit(),
       ownedGemCount: getOwnedGemCount(),
       activePlayMin: round2((state.activePlayTimeSec || 0) / 60),
       idleSkippedMin: round2((state.idleSkippedSec || 0) / 60)
@@ -4144,6 +4914,50 @@
       setTierMat(mats, 9, 250);
       fresh.history = buildSyntheticHistory(365, 120000000000);
       label = "二周目宇宙空间站（Era 2 · 已获宙空玉，T9与X光透视就绪，可直测 T10~T13 宇宙圣玉！）";
+    } else if (stage === "era3") {
+      fresh.era = 3;
+      fresh.cash = 1.2e15; // ¥1,200万亿
+      fresh.totalEarned = 2.5e15;
+      fresh.playTimeSec = 460 * 60;
+      fresh.selectedStoneId = "stone_t14";
+      fresh.windowStationMode = "xray";
+      allTechs = D().TECHS || [];
+      for (t = 0; t < allTechs.length; t++) {
+        if ((allTechs[t].era || 1) <= 2) {
+          tl[allTechs[t].id] = allTechs[t].maxLevel || (allTechs[t].levels ? allTechs[t].levels.length : 1);
+        }
+      }
+      fresh.milestones.ms_1 = true;
+      fresh.milestones.ms_2 = true;
+      fresh.milestones.ms_bank = true;
+      fresh.milestones.ms_3 = true;
+      fresh.milestones.ms_4 = true;
+      fresh.milestones.ms_5 = true;
+      fresh.milestones.ms_6 = true;
+      fresh.milestones.ms_7 = true;
+      var allGems = D().SIX_GEMS || [];
+      for (var g = 0; g < allGems.length; g++) {
+        fresh.gems[allGems[g].id] = true;
+      }
+      fresh.guaranteedSpaceGemNextT8 = false;
+      fresh.autoBuyEnabled = true;
+      fresh.autoRules.enabled = true;
+      fresh.autoRules.autoXrayEnabled = true;
+      fresh.autoRules.autoDeliverOrders = true;
+      fresh.autoRules.autoSellShowcase = true;
+      fresh.autoRules.autoPolishEnabled = true;
+      fresh.bank.creditScore = 950;
+      fresh.bank.unlocked = true;
+      fresh.ordersCompletedCount = 65;
+      for (tier = 1; tier <= 13; tier++) {
+        setTierMat(mats, tier, 1500);
+      }
+      fresh.multiverse.activeUniverseId = "univ_1";
+      fresh.redEye.active = true;
+      fresh.redEye.remainingSec = 60;
+      fresh.redEye.reason = "赤红狂赌宇宙常驻红眼";
+      fresh.history = buildSyntheticHistory(460, 1.2e15);
+      label = "三周目多元宇宙（Era 3 · 六玉满槽共鸣，首站 U1 赤红狂赌宇宙就绪！）";
     } else {
       return false;
     }
@@ -4171,6 +4985,9 @@
       state.earthHqPerSec = computeEarthHqPerSec();
     }
     state.bankYieldPerSec = computeBankYieldPerSec();
+    if (state.era >= 3) {
+      state.spaceStationPerSec = computeSpaceStationPerSec();
+    }
     if (isOrdersUnlocked()) {
       populateOrders(false);
     }
@@ -4240,6 +5057,9 @@
     if (mappedKey === "autoSellShowcase") {
       if (value && getTechLv("tech_auto_sell") < 1) return false;
       state.autoRules.autoSellShowcase = !!value;
+    } else if (mappedKey === "autoDeliverOrders") {
+      if (value && getTechLv("tech_auto_order") < 1) return false;
+      state.autoRules.autoDeliverOrders = !!value;
     } else if (mappedKey === "windowTargetCount") {
       state.autoRules.windowTargetCount = clamp(Math.floor(Number(value) || 2), 1, 5);
     } else if (mappedKey === "minSemiRatioToCut") {
@@ -4286,6 +5106,35 @@
     state.uiPausedTimers = !!paused;
   }
 
+  function setBossPaused(paused) {
+    state.bossPaused = !!paused;
+  }
+
+  function setMultiverseKingName(rawName) {
+    markManualInteraction();
+    if (!state.multiverse) {
+      state.multiverse = {
+        activeUniverseId: "univ_6",
+        conquered: {},
+        cutsByUniverse: {},
+        invertedR1Count: 0,
+        negLoansSettled: 0,
+        mirrorPieces: 0,
+        finaleComplete: false,
+        finaleAtSec: 0,
+        kingName: ""
+      };
+    }
+    var cleaned = String(rawName == null ? "" : rawName).trim().slice(0, 16);
+    state.multiverse.kingName = cleaned;
+    if (cleaned) {
+      addLog("👑 尊名已铭刻多元宇宙史册：传奇赌石之王「" + cleaned + "」，恭迎王者归来！", "gem");
+    }
+    emit("stateChange", state);
+    save();
+    return cleaned;
+  }
+
   // ---------------------------------------------------------------------------
   // Public API Export (window.V3_ENGINE)
   // ---------------------------------------------------------------------------
@@ -4324,6 +5173,7 @@
 
     // Middle Station (Wire Cutter & Raw Tray)
     setCutterHoldBoost: setCutterHoldBoost,
+    boostCutterPulse: boostCutterPulse,
     manualRepairCutter: manualRepairCutter,
     sellRawTrayItem: sellRawTrayItem,
     sellAllRawTray: sellAllRawTray,
@@ -4348,21 +5198,38 @@
     deliverOrder: deliverOrder,
     refreshOrders: refreshOrders,
     getMatchingShowcaseItems: getMatchingShowcaseItems,
+    getOrderReputationBonus: getOrderReputationBonus,
 
-    // Bank & Credit
+    // Bank & Credit (including Era 3 Negative-Interest Bank)
     getCreditGrade: getCreditGrade,
+    getEffectiveBankLimit: getEffectiveBankLimit,
+    isNegativeBankActive: isNegativeBankActive,
     takeLoan: takeLoan,
+    takeMaxNegativeLoan: takeMaxNegativeLoan,
     repayLoan: repayLoan,
 
     // Junkyard
     doJunkyardWork: doJunkyardWork,
 
-    // Milestones, Gems & Era 2
+    // Milestones, Gems, Era 2 & Era 3 Multiverse
     canBuyMilestone: canBuyMilestone,
     buyMilestone: buyMilestone,
     getMilestoneCosts: getMilestoneCosts,
     getOwnedGemCount: getOwnedGemCount,
     ascendToEra2: ascendToEra2,
+    ascendToEra3: ascendToEra3,
+    getActiveUniverseId: getActiveUniverseId,
+    isUniverseActive: isUniverseActive,
+    isUniverseUnlocked: isUniverseUnlocked,
+    isUniverseConquered: isUniverseConquered,
+    getConqueredUniverseCount: getConqueredUniverseCount,
+    getUniverseProgress: getUniverseProgress,
+    canConquerUniverse: canConquerUniverse,
+    conquerUniverse: conquerUniverse,
+    switchUniverse: switchUniverse,
+    applyInvertedAutoPreset: applyInvertedAutoPreset,
+    restoreNormalAutoPreset: restoreNormalAutoPreset,
+    setMultiverseKingName: setMultiverseKingName,
 
     // Summary, Analytics & Helpers
     getStatsSummary: getStatsSummary,
@@ -4373,6 +5240,7 @@
     setAutoBuyEnabled: setAutoBuyEnabled,
     setAutoRule: setAutoRule,
     setUiPausedTimers: setUiPausedTimers,
+    setBossPaused: setBossPaused,
 
     // Dev Test Helpers
     devSetTimeScale: devSetTimeScale,

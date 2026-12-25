@@ -5,6 +5,7 @@ r"""
 """
 import os
 import io
+import re
 import json
 import base64
 import subprocess
@@ -61,6 +62,17 @@ def main():
     js_engine = open(os.path.join(PROTO_DIR, "v3_engine.js"), "r", encoding="utf-8").read()
     js_ui = open(os.path.join(PROTO_DIR, "v3_ui.js"), "r", encoding="utf-8").read()
 
+    # Validate EVERY single "Art/..." sprite reference in v3_data.js exists in bundled ASSETS!
+    missing_sprites = set()
+    for ref in re.findall(r'"(Art/[^"]+)"', js_data):
+        if ref.startswith("Art/Stones/stone_t") and "_dmg" not in ref:
+            if (ref + "_dmg0") not in assets:
+                missing_sprites.add(ref + "_dmg0")
+        elif ref not in assets:
+            missing_sprites.add(ref)
+    if missing_sprites:
+        raise RuntimeError(f"Missing sprite assets referenced in v3_data.js: {sorted(missing_sprites)}")
+
     bundle_js = (
         f"const ASSETS = {json.dumps(assets, ensure_ascii=False)};\n\n"
         f"// === v3_data.js ===\n{js_data}\n\n"
@@ -85,7 +97,8 @@ def main():
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>《灵玉开山》v3 — 3站赌石流水线像素试玩版</title>
+<title>《灵玉开山》v3.5 — 3站赌石流水线像素试玩版</title>
+<link id="dynamic-favicon" rel="icon" href="" />
 <style>
 {css}
 </style>
@@ -94,6 +107,7 @@ def main():
 <div id="app"></div>
 <div id="red-eye-overlay" aria-hidden="true"></div>
 <div id="red-eye-banner" aria-hidden="true"></div>
+<div id="boss-screen" aria-hidden="true"></div>
 <script>
 {bundle_js}
 </script>

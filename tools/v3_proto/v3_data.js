@@ -139,6 +139,66 @@
       hueRotate: 30,
       sprite: "Art/Materials/mat_meteor",
       desc: "虚空灵魂奇点湮灭后遗留的太初灵尘，用于启动太初六合星盘满槽共鸣"
+    },
+    {
+      id: "mat_mv_crimson",
+      tier: 14,
+      era: 3,
+      name: "赤红赌运晶",
+      color: "#EF4444",
+      hueRotate: -40,
+      sprite: "Art/Materials/mat_starcore",
+      desc: "赤红狂赌宇宙凝结的高能赌运结晶，用于点亮【赤红统治碑】"
+    },
+    {
+      id: "mat_mv_chrono",
+      tier: 15,
+      era: 3,
+      name: "瞬息沙漏尘",
+      color: "#22D3EE",
+      hueRotate: 140,
+      sprite: "Art/Materials/mat_crystal",
+      desc: "秒速光阴宇宙极速流逝凝成的时间晶砂，用于点亮【光阴统治碑】"
+    },
+    {
+      id: "mat_mv_invert",
+      tier: 16,
+      era: 3,
+      name: "逆理废渣核",
+      color: "#A3E635",
+      hueRotate: 75,
+      sprite: "Art/Materials/mat_jade_marrow",
+      desc: "倒置估值宇宙中奉若神明的逆理石核，用于点亮【倒置统治碑】"
+    },
+    {
+      id: "mat_mv_finance",
+      tier: 17,
+      era: 3,
+      name: "负息杠杆券",
+      color: "#FBBF24",
+      hueRotate: -65,
+      sprite: "Art/Materials/mat_meteor",
+      desc: "负息金融宇宙由无限量化央行签发的金本位晶券，用于点亮【金融统治碑】"
+    },
+    {
+      id: "mat_mv_mirror",
+      tier: 18,
+      era: 3,
+      name: "折跃镜晶",
+      color: "#C084FC",
+      hueRotate: 45,
+      sprite: "Art/Materials/mat_crystal",
+      desc: "镜像裂变宇宙空间折叠析出的万花镜晶，用于点亮【镜像统治碑】"
+    },
+    {
+      id: "mat_mv_omega",
+      tier: 19,
+      era: 3,
+      name: "全知翡翠源质",
+      color: "#F472B6",
+      hueRotate: 15,
+      sprite: "Art/Materials/mat_starcore",
+      desc: "太初奇点终庭孕育的多元宇宙本源翡翠，用于铸造终极工程【全知翡翠奇点】"
     }
   ];
 
@@ -359,6 +419,7 @@
       name: "深空晶簇陨石",
       price: 50000000,
       windowSec: 2.8,
+      xrayWork: 3.8,
       cutWork: 320000,
       polishSec: 16.0,
       materialId: "mat_starcore",
@@ -388,8 +449,9 @@
       name: "碎星暗物质岩",
       price: 8e8,
       windowSec: 3.2,
+      xrayWork: 6.5,
       cutWork: 1400000,
-      polishSec: 18.0,
+      polishSec: 24.0,
       materialId: "mat_voidshard",
       matMin: 5,
       matMax: 10,
@@ -419,8 +481,9 @@
       name: "折跃空间晶矿",
       price: 8e9,
       windowSec: 3.4,
+      xrayWork: 12.0,
       cutWork: 6500000,
-      polishSec: 19.0,
+      polishSec: 28.0,
       materialId: "mat_warpcrystal",
       matMin: 6,
       matMax: 12,
@@ -450,8 +513,9 @@
       name: "时光琥珀星核",
       price: 8e10,
       windowSec: 3.6,
+      xrayWork: 20.0,
       cutWork: 30000000,
-      polishSec: 20.0,
+      polishSec: 32.0,
       materialId: "mat_chronoamber",
       matMin: 6,
       matMax: 12,
@@ -481,8 +545,9 @@
       name: "混沌现实母石",
       price: 8e11,
       windowSec: 3.8,
+      xrayWork: 30.0,
       cutWork: 140000000,
-      polishSec: 21.0,
+      polishSec: 36.0,
       materialId: "mat_chaoscore",
       matMin: 7,
       matMax: 14,
@@ -512,8 +577,9 @@
       name: "虚空灵魂奇点",
       price: 8e12,
       windowSec: 4.0,
+      xrayWork: 42.0,
       cutWork: 650000000,
-      polishSec: 22.0,
+      polishSec: 40.0,
       materialId: "mat_soulessence",
       matMin: 8,
       matMax: 16,
@@ -534,6 +600,205 @@
         { id: "t13_nirvana_emerald", name: "涅槃灵脉翠", rarityRank: 3, weight: 15, minKg: 0.70, maxKg: 2.10, unitValue: 9.1e12, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
         { id: "t13_omni_crystal", name: "万象魂晶核", rarityRank: 4, weight: 11, minKg: 0.80, maxKg: 2.30, unitValue: 1.41e13, sprite: "Art/Jades/drop_starcore", color: "#F97316" },
         { id: "t13_primordial_soul", name: "鸿蒙归元圣玉", rarityRank: 5, weight: 5, minKg: 0.85, maxKg: 2.45, unitValue: 2.11e13, sprite: "Art/Jades/drop_starcore", color: "#F472B6" }
+      ]
+    },
+    // ---------- Era 3：多元宇宙世界泡原石（T14~T19，按当前平行宇宙自动开放） ----------
+    {
+      id: "stone_t14",
+      tier: 14,
+      era: 3,
+      universeId: "univ_1",
+      name: "赤红赌神星泡",
+      price: 2e14,
+      windowSec: 2.0,
+      xrayWork: 65.0,
+      cutWork: 3.0e9,
+      polishSec: 46.0,
+      materialId: "mat_mv_crimson",
+      matMin: 4,
+      matMax: 7,
+      flipW1: 0.30,
+      semiGrayRatio: 0.48,
+      semiGreenRatio: 2.20,
+      overRubPenalty: 0.04,
+      isAlien: true,
+      licenseTechId: null,
+      debrisColor: "#EF4444",
+      spritePrefix: "Art/Stones/stone_t8",
+      customSprite: "Art/v3/stone_t12",
+      cosmicTint: false,
+      cosmicHue: 0,
+      drops: [
+        { id: "t14_red_slag", name: "赤焰碎渣", rarityRank: 1, weight: 28, minKg: 0.55, maxKg: 1.45, unitValue: 3.5e13, sprite: "Art/Jades/drop_empty", color: "#9CA3AF" },
+        { id: "t14_blood_jade", name: "血珀红翡", rarityRank: 2, weight: 26, minKg: 0.70, maxKg: 1.90, unitValue: 1.2e14, sprite: "Art/Jades/drop_alien", color: "#F87171" },
+        { id: "t14_crimson_dice", name: "炽红赌运晶", rarityRank: 3, weight: 22, minKg: 0.80, maxKg: 2.20, unitValue: 2.4e14, sprite: "Art/Jades/drop_imperial", color: "#EF4444" },
+        { id: "t14_gambler_heart", name: "豪赌暴击核", rarityRank: 4, weight: 16, minKg: 0.90, maxKg: 2.40, unitValue: 4.5e14, sprite: "Art/Jades/drop_starcore", color: "#FB923C" },
+        { id: "t14_crimson_crown", name: "赤帝天胡圣翡", rarityRank: 5, weight: 8, minKg: 1.00, maxKg: 2.60, unitValue: 8.2e14, sprite: "Art/Jades/drop_starcore", color: "#FDE047" }
+      ]
+    },
+    {
+      id: "stone_t15",
+      tier: 15,
+      era: 3,
+      universeId: "univ_2",
+      name: "光阴沙漏星泡",
+      price: 1.5e15,
+      windowSec: 1.4,
+      xrayWork: 42.0,
+      cutWork: 1.1e9,
+      polishSec: 26.0,
+      materialId: "mat_mv_chrono",
+      matMin: 4,
+      matMax: 7,
+      flipW1: 0.22,
+      semiGrayRatio: 0.50,
+      semiGreenRatio: 2.00,
+      overRubPenalty: 0.03,
+      isAlien: true,
+      licenseTechId: null,
+      debrisColor: "#22D3EE",
+      spritePrefix: "Art/Stones/stone_t8",
+      customSprite: "Art/v3/stone_t11",
+      cosmicTint: false,
+      cosmicHue: 0,
+      drops: [
+        { id: "t15_dust_tick", name: "残秒尘皮", rarityRank: 1, weight: 26, minKg: 0.55, maxKg: 1.45, unitValue: 2.2e14, sprite: "Art/Jades/drop_empty", color: "#94A3B8" },
+        { id: "t15_flux_glass", name: "流秒冰翠", rarityRank: 2, weight: 26, minKg: 0.70, maxKg: 1.90, unitValue: 8.0e14, sprite: "Art/Jades/drop_ice", color: "#67E8F9" },
+        { id: "t15_chrono_orb", name: "光阴折晶玉", rarityRank: 3, weight: 24, minKg: 0.80, maxKg: 2.20, unitValue: 1.55e15, sprite: "Art/Jades/drop_ice", color: "#22D3EE" },
+        { id: "t15_eternal_dial", name: "瞬华时轮核", rarityRank: 4, weight: 16, minKg: 0.90, maxKg: 2.40, unitValue: 2.8e15, sprite: "Art/Jades/drop_starcore", color: "#38BDF8" },
+        { id: "t15_zero_second", name: "刹那永恒圣翠", rarityRank: 5, weight: 8, minKg: 1.00, maxKg: 2.60, unitValue: 5.2e15, sprite: "Art/Jades/drop_starcore", color: "#A5F3FC" }
+      ]
+    },
+    {
+      id: "stone_t16",
+      tier: 16,
+      era: 3,
+      universeId: "univ_3",
+      name: "荒诞倒影星泡",
+      price: 1.5e16,
+      windowSec: 2.2,
+      xrayWork: 95.0,
+      cutWork: 4.2e9,
+      polishSec: 95.0,
+      materialId: "mat_mv_invert",
+      matMin: 5,
+      matMax: 9,
+      flipW1: 0.20,
+      semiGrayRatio: 0.55,
+      semiGreenRatio: 1.85,
+      overRubPenalty: 0.04,
+      isAlien: true,
+      licenseTechId: null,
+      debrisColor: "#A3E635",
+      spritePrefix: "Art/Stones/stone_t8",
+      customSprite: "Art/v3/stone_t9",
+      cosmicTint: false,
+      cosmicHue: 0,
+      drops: [
+        { id: "t16_supreme_trash", name: "至尊灰渣(倒置神品)", rarityRank: 1, weight: 42, minKg: 0.65, maxKg: 1.80, unitValue: 2.2e15, sprite: "Art/Jades/drop_empty", color: "#A3E635" },
+        { id: "t16_odd_pebble", name: "怪诞青棉", rarityRank: 2, weight: 22, minKg: 0.70, maxKg: 1.90, unitValue: 4.5e15, sprite: "Art/Jades/drop_celadon", color: "#86EFAC" },
+        { id: "t16_mirror_jade", name: "逆相冰翠", rarityRank: 3, weight: 16, minKg: 0.80, maxKg: 2.10, unitValue: 9.0e15, sprite: "Art/Jades/drop_ice", color: "#34D399" },
+        { id: "t16_cheap_imperial", name: "贱卖帝王绿", rarityRank: 4, weight: 13, minKg: 0.85, maxKg: 2.30, unitValue: 1.6e16, sprite: "Art/Jades/drop_imperial", color: "#94A3B8" },
+        { id: "t16_bargain_star", name: "地摊星核玉", rarityRank: 5, weight: 7, minKg: 0.95, maxKg: 2.50, unitValue: 2.5e16, sprite: "Art/Jades/drop_starcore", color: "#64748B" }
+      ]
+    },
+    {
+      id: "stone_t17",
+      tier: 17,
+      era: 3,
+      universeId: "univ_4",
+      name: "量化宽松金泡",
+      price: 2e17,
+      windowSec: 2.2,
+      xrayWork: 110.0,
+      cutWork: 4.8e9,
+      polishSec: 110.0,
+      materialId: "mat_mv_finance",
+      matMin: 5,
+      matMax: 9,
+      flipW1: 0.24,
+      semiGrayRatio: 0.50,
+      semiGreenRatio: 2.10,
+      overRubPenalty: 0.04,
+      isAlien: true,
+      licenseTechId: null,
+      debrisColor: "#FBBF24",
+      spritePrefix: "Art/Stones/stone_t8",
+      customSprite: "Art/v3/stone_t10",
+      cosmicTint: false,
+      cosmicHue: 0,
+      drops: [
+        { id: "t17_paper_bond", name: "废纸债券壳", rarityRank: 1, weight: 25, minKg: 0.60, maxKg: 1.50, unitValue: 3.5e16, sprite: "Art/Jades/drop_empty", color: "#9CA3AF" },
+        { id: "t17_silver_note", name: "银票清玉", rarityRank: 2, weight: 26, minKg: 0.70, maxKg: 1.90, unitValue: 1.2e17, sprite: "Art/Jades/drop_celadon", color: "#FDE68A" },
+        { id: "t17_gold_bullion", name: "负息金砖翠", rarityRank: 3, weight: 24, minKg: 0.80, maxKg: 2.20, unitValue: 2.5e17, sprite: "Art/Jades/drop_imperial", color: "#FBBF24" },
+        { id: "t17_qe_diamond", name: "印钞奇点晶", rarityRank: 4, weight: 17, minKg: 0.90, maxKg: 2.40, unitValue: 4.8e17, sprite: "Art/Jades/drop_starcore", color: "#F59E0B" },
+        { id: "t17_fed_sovereign", name: "宇宙央行圣玺", rarityRank: 5, weight: 8, minKg: 1.00, maxKg: 2.60, unitValue: 9.0e17, sprite: "Art/Jades/drop_starcore", color: "#FEF08A" }
+      ]
+    },
+    {
+      id: "stone_t18",
+      tier: 18,
+      era: 3,
+      universeId: "univ_5",
+      name: "万镜折跃星泡",
+      price: 3e18,
+      windowSec: 2.0,
+      xrayWork: 125.0,
+      cutWork: 5.4e9,
+      polishSec: 120.0,
+      materialId: "mat_mv_mirror",
+      matMin: 6,
+      matMax: 10,
+      flipW1: 0.22,
+      semiGrayRatio: 0.50,
+      semiGreenRatio: 2.15,
+      overRubPenalty: 0.03,
+      isAlien: true,
+      licenseTechId: null,
+      debrisColor: "#C084FC",
+      spritePrefix: "Art/Stones/stone_t8",
+      customSprite: "Art/v3/stone_t13",
+      cosmicTint: false,
+      cosmicHue: 0,
+      drops: [
+        { id: "t18_glass_dust", name: "碎镜微尘", rarityRank: 1, weight: 20, minKg: 0.60, maxKg: 1.50, unitValue: 4.5e17, sprite: "Art/Jades/drop_empty", color: "#A1A1AA" },
+        { id: "t18_prism_jade", name: "折光棱翠", rarityRank: 2, weight: 26, minKg: 0.70, maxKg: 1.90, unitValue: 1.5e18, sprite: "Art/Jades/drop_alien", color: "#D8B4FE" },
+        { id: "t18_clone_emerald", name: "重影帝王碧", rarityRank: 3, weight: 26, minKg: 0.80, maxKg: 2.20, unitValue: 3.1e18, sprite: "Art/Jades/drop_ice", color: "#C084FC" },
+        { id: "t18_kaleido_core", name: "万花裂变星核", rarityRank: 4, weight: 18, minKg: 0.90, maxKg: 2.40, unitValue: 6.2e18, sprite: "Art/Jades/drop_starcore", color: "#A855F7" },
+        { id: "t18_infinite_mirror", name: "千面太虚神玉", rarityRank: 5, weight: 10, minKg: 1.00, maxKg: 2.60, unitValue: 1.15e19, sprite: "Art/Jades/drop_starcore", color: "#F0ABFC" }
+      ]
+    },
+    {
+      id: "stone_t19",
+      tier: 19,
+      era: 3,
+      universeId: "univ_6",
+      name: "太初全知奇点",
+      price: 1e20,
+      windowSec: 1.8,
+      xrayWork: 105.0,
+      cutWork: 3.2e9,
+      polishSec: 72.0,
+      materialId: "mat_mv_omega",
+      matMin: 4,
+      matMax: 7,
+      flipW1: 0.15,
+      semiGrayRatio: 0.60,
+      semiGreenRatio: 2.50,
+      overRubPenalty: 0.02,
+      isAlien: true,
+      licenseTechId: null,
+      debrisColor: "#F472B6",
+      spritePrefix: "Art/Stones/stone_t8",
+      customSprite: "Art/v3/stardisk_awake",
+      cosmicTint: false,
+      cosmicHue: 0,
+      drops: [
+        { id: "t19_omni_shard", name: "奇点源皮", rarityRank: 1, weight: 12, minKg: 0.70, maxKg: 1.60, unitValue: 2.0e19, sprite: "Art/Jades/drop_alien", color: "#CBD5E1" },
+        { id: "t19_law_jade", name: "六合源晶", rarityRank: 2, weight: 18, minKg: 0.80, maxKg: 2.00, unitValue: 6.5e19, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
+        { id: "t19_genesis_emerald", name: "创世神翠", rarityRank: 3, weight: 28, minKg: 0.90, maxKg: 2.30, unitValue: 1.4e20, sprite: "Art/Jades/drop_imperial", color: "#34D399" },
+        { id: "t19_multiverse_core", name: "多元星海帝核", rarityRank: 4, weight: 26, minKg: 1.00, maxKg: 2.50, unitValue: 2.9e20, sprite: "Art/Jades/drop_starcore", color: "#FBBF24" },
+        { id: "t19_omega_jade", name: "全知太初至宝", rarityRank: 5, weight: 16, minKg: 1.10, maxKg: 2.80, unitValue: 5.8e20, sprite: "Art/Jades/drop_starcore", color: "#F472B6" }
       ]
     }
   ];
@@ -632,7 +897,7 @@
       tier: 1,
       id: "polish_1",
       name: "粗磨抛光",
-      productLabel: "素面平安扣",
+      productLabel: "翡翠平安牌",
       productSprite: "Art/v3/prod_tier1_buckle",
       valueMult: 1.18,
       normalValueMult: 1.18,
@@ -641,13 +906,13 @@
       baseCritRate: 0.05,
       techId: "tech_polish_tier",
       requiredTechLevel: 1,
-      desc: "瓶颈①解锁：素面平安扣 / 随形把件，售价 ×1.18，开启收藏家悬赏订单"
+      desc: "瓶颈①解锁：翡翠平安无事牌 / 随形把件，售价 ×1.18，开启收藏家悬赏订单"
     },
     {
       tier: 2,
       id: "polish_2",
       name: "精细车珠/雕镯",
-      productLabel: "冰种手镯",
+      productLabel: "冰种玉手镯",
       productSprite: "Art/v3/prod_tier2_bangle",
       valueMult: 1.32,
       normalValueMult: 1.32,
@@ -944,6 +1209,18 @@
       ]
     },
     {
+      id: "tech_auto_order",
+      branch: "market",
+      era: 1,
+      name: "自动悬赏交单管家",
+      desc: "【银行A级解锁】自动将展柜中符合条件的成品优先交付给收藏家悬赏（非悬赏需求品再交由自动售卖），稳定累积悬赏商誉永久增幅与高阶材料！",
+      maxLevel: 1,
+      requires: [{ type: "credit", score: 400 }],
+      levels: [
+        { cash: 18000000, matId: "mat_magma", matCost: 90, note: "解锁【自动先交悬赏、余料再自动售卖】全自动闭环" }
+      ]
+    },
+    {
       id: "lic_t3",
       branch: "market",
       era: 1,
@@ -1206,14 +1483,14 @@
       branch: "cosmic",
       era: 2,
       name: "造化点金因果改写",
-      desc: "【点金玉法则】改写原石因果律：每级太初圣玉发现概率 +50%，并有 15%→30%→45%→60% 概率将切出的 R1 废渣点化为 R3 珍玉",
+      desc: "【点金玉法则】改写原石因果律：每级太初圣玉发现概率稳步抬升（+20%→+90%），并有 15%→30%→45%→60% 概率将切出的 R1 废渣点化为 R3 珍玉",
       maxLevel: 4,
       requires: [{ type: "gem", id: "gem_reality" }],
       levels: [
-        { cash: 3.0e12, matId: "mat_chronoamber", matCost: 70, gemProbMult: 1.5, transmuteChance: 0.15, note: "圣玉发现率 +50% / 废渣点金 15%" },
-        { cash: 1.8e13, matId: "mat_chronoamber", matCost: 160, gemProbMult: 2.0, transmuteChance: 0.30, note: "圣玉发现率 +100% / 废渣点金 30%" },
-        { cash: 1.0e14, matId: "mat_chaoscore", matCost: 120, gemProbMult: 2.5, transmuteChance: 0.45, note: "圣玉发现率 +150% / 废渣点金 45%" },
-        { cash: 6.0e14, matId: "mat_soulessence", matCost: 100, gemProbMult: 3.0, transmuteChance: 0.60, note: "圣玉发现率 +200% / 废渣点金 60%" }
+        { cash: 3.0e12, matId: "mat_chronoamber", matCost: 70, gemProbMult: 1.2, transmuteChance: 0.15, note: "圣玉发现率 +20% / 废渣点金 15%" },
+        { cash: 1.8e13, matId: "mat_chronoamber", matCost: 160, gemProbMult: 1.4, transmuteChance: 0.30, note: "圣玉发现率 +40% / 废渣点金 30%" },
+        { cash: 1.0e14, matId: "mat_chaoscore", matCost: 120, gemProbMult: 1.65, transmuteChance: 0.45, note: "圣玉发现率 +65% / 废渣点金 45%" },
+        { cash: 6.0e14, matId: "mat_soulessence", matCost: 100, gemProbMult: 1.9, transmuteChance: 0.60, note: "圣玉发现率 +90% / 废渣点金 60%" }
       ]
     },
     {
@@ -1480,6 +1757,122 @@
       matId: "mat_voidshard",
       matReward: 65,
       desc: "星际大宗称重验收：T9+ 宇宙珍晶(R3+) 真空精炼合计 ≥ 2.80 kg"
+    },
+    {
+      id: "ord_t10_warp",
+      kind: "bulk_fast",
+      kindLabel: "走量批单",
+      era: 2,
+      title: "星港曲率引擎批量采购",
+      minStoneTier: 10,
+      stoneTier: 10,
+      minRarityRank: 2,
+      minKg: 0,
+      minTotalKg: 0,
+      minPolishTier: 3,
+      requiredCount: 6,
+      rewardMult: 2.05,
+      creditReward: 85,
+      matId: "mat_warpcrystal",
+      matReward: 75,
+      desc: "星际船坞批量补仓：T10+ 折跃晶玉(R2+) 精雕及以上成品 ×6"
+    },
+    {
+      id: "ord_t11_amber",
+      kind: "master_rare",
+      kindLabel: "精品大师",
+      era: 2,
+      title: "时序博物馆珍藏专单",
+      minStoneTier: 11,
+      stoneTier: 11,
+      minRarityRank: 4,
+      minKg: 0,
+      minTotalKg: 0,
+      minPolishTier: 4,
+      requiredCount: 3,
+      rewardMult: 2.15,
+      creditReward: 100,
+      matId: "mat_chronoamber",
+      matReward: 85,
+      desc: "顶级星际藏单：T11+ 极品时核(R4+) 星轨圣器 ×3"
+    },
+    {
+      id: "ord_t12_chaos",
+      kind: "general",
+      kindLabel: "通用补货",
+      era: 2,
+      title: "熵海财团圣器常备单",
+      minStoneTier: 12,
+      stoneTier: 12,
+      minRarityRank: 3,
+      minKg: 0,
+      minTotalKg: 0,
+      minPolishTier: 3,
+      requiredCount: 5,
+      rewardMult: 2.20,
+      creditReward: 115,
+      matId: "mat_chaoscore",
+      matReward: 95,
+      desc: "星际常备补货：T12+ 混沌珍玉(R3+) 精雕及以上成品 ×5"
+    },
+    {
+      id: "ord_t13_soul",
+      kind: "master_rare",
+      kindLabel: "精品大师",
+      era: 2,
+      title: "奇点议会压轴神品单",
+      minStoneTier: 13,
+      stoneTier: 13,
+      minRarityRank: 4,
+      minKg: 0,
+      minTotalKg: 0,
+      minPolishTier: 4,
+      requiredCount: 3,
+      rewardMult: 2.25,
+      creditReward: 135,
+      matId: "mat_soulessence",
+      matReward: 110,
+      desc: "奇点最高规格订单：T13+ 魂晶(R4+) 星轨圣器 ×3"
+    },
+    {
+      id: "ord_mv_supply",
+      kind: "bulk_fast",
+      kindLabel: "位面征调",
+      era: 3,
+      dynamicUniverseMat: true,
+      title: "多元公盘军需征调单",
+      minStoneTier: 14,
+      stoneTier: 14,
+      minRarityRank: 1,
+      minKg: 0,
+      minTotalKg: 0,
+      minPolishTier: 2,
+      requiredCount: 8,
+      rewardMult: 2.35,
+      creditReward: 160,
+      matId: "mat_mv_crimson",
+      matReward: 35,
+      desc: "多元宇宙通用单（兼容倒置 R1）：T14+ 任意精制成品 ×8，直奖当前平行宇宙征服材料！"
+    },
+    {
+      id: "ord_mv_sovereign",
+      kind: "master_rare",
+      kindLabel: "位面至尊",
+      era: 3,
+      dynamicUniverseMat: true,
+      title: "平行位面至尊收藏单",
+      minStoneTier: 14,
+      stoneTier: 14,
+      minRarityRank: 3,
+      minKg: 0,
+      minTotalKg: 0,
+      minPolishTier: 4,
+      requiredCount: 4,
+      rewardMult: 2.50,
+      creditReward: 200,
+      matId: "mat_mv_crimson",
+      matReward: 55,
+      desc: "多元宇宙高倍溢价单：T14+ 珍品(R3+) 星轨圣器 ×4，直奖大量当前平行宇宙征服材料！"
     }
   ];
 
@@ -1577,7 +1970,7 @@
       requires: ["ms_4"],
       permanent: true,
       desc: "部署多频段全息扫描矩阵，穿透暗物质壳层并锁定宇宙法则圣玉的微弱脉冲。",
-      effectDesc: "永久：X 光透视速度 ×1.5，太初圣玉发现概率翻倍"
+      effectDesc: "永久：X 光透视速度 ×1.5，太初圣玉发现概率 +40%"
     },
     {
       id: "ms_6",
@@ -1615,7 +2008,179 @@
       permanent: true,
       triggersEra3Teaser: true,
       desc: "六枚太初原玉全数归位满槽，以鸿蒙灵尘灌注星盘核心，撕裂宇宙视界、开启多元宇宙终极共鸣！",
-      effectDesc: "二周目终极达成：触发【太初六合满槽共鸣】盛典，解锁三周目多元宇宙预告与永恒星盘光环！"
+      effectDesc: "二周目终极达成：唤醒【太初六合满槽共鸣】，解锁三周目【征服多元宇宙】裂隙跃迁！"
+    },
+    {
+      id: "ms_omega",
+      era: 3,
+      step: "Ω",
+      name: "全知翡翠奇点",
+      cash: 8e24,
+      materials: [{ matId: "mat_mv_omega", cost: 2200 }],
+      requires: [
+        { type: "era", era: 3 },
+        { type: "universe", id: "univ_5" }
+      ],
+      permanent: true,
+      triggersFinale: true,
+      desc: "融汇五大平行宇宙统治碑与六大太初原玉法则，在太初奇点终庭铸就买断一切可能性的终极圣物！",
+      effectDesc: "三周目终极通关：加冕【多元宇宙赌石之王】，生成全程资产红线传奇回顾图表！"
+    }
+  ];
+
+  // =========================================================================
+  // 8B. 三周目 · 六大奇葩规则平行宇宙（严格迷雾防剧透：仅 Era 3 可见）
+  // =========================================================================
+  const MULTIVERSE_UNIVERSES = [
+    {
+      id: "univ_1",
+      index: 1,
+      name: "赤红狂赌宇宙",
+      subtitle: "全员常驻红眼 · 暴击 ×2~×6 狂飞",
+      badge: "U1 · 狂赌法则",
+      themeClass: "mv-u1",
+      color: "#EF4444",
+      accentColor: "#FCA5A5",
+      stoneId: "stone_t14",
+      matId: "mat_mv_crimson",
+      monumentName: "赤红统治碑",
+      ruleSummary: "常驻高能红眼（永不冷却，产线×2）；每次切石触发 ×2~×6 狂暴翻倍（35%天胡×6）；抛光大师暴击率 +50% 且暴击倍率翻倍！",
+      tip: "直接进货 T14【赤红赌神星泡】，开启自动进货与 X光送切，享受满屏暴击红字！",
+      goal: {
+        cuts: 220,
+        netWorth: 4e17,
+        matId: "mat_mv_crimson",
+        matCost: 1800,
+        specialKey: null,
+        specialTarget: 0,
+        specialLabel: ""
+      },
+      rewardDesc: "点亮【赤红统治碑】：全宇宙产值永久 ×3.0，宇宙空间站秒产 ×5.0，永久大师暴击率 +20%"
+    },
+    {
+      id: "univ_2",
+      index: 2,
+      name: "秒速光阴宇宙",
+      subtitle: "光阴疾速流转 · ~0.8s 丝滑瀑布流",
+      badge: "U2 · 光阴法则",
+      themeClass: "mv-u2",
+      color: "#22D3EE",
+      accentColor: "#A5F3FC",
+      stoneId: "stone_t15",
+      matId: "mat_mv_chrono",
+      monumentName: "光阴统治碑",
+      ruleSummary: "时间法则拉满！X光、线切与抛光全面提速至丝滑可读的 ~0.8s 极速节拍（告别瞎眼卡顿），且每次出料自带时间复利 ×2！",
+      tip: "保持自动进货 + 自动巡检 + 自动交单/售卖全开，畅爽丝滑爆切 480 块 T15【光阴沙漏星泡】！",
+      goal: {
+        cuts: 480,
+        netWorth: 2.5e19,
+        matId: "mat_mv_chrono",
+        matCost: 3600,
+        specialKey: null,
+        specialTarget: 0,
+        specialLabel: ""
+      },
+      rewardDesc: "点亮【光阴统治碑】：全流水线速度永久 ×2.0，宇宙空间站秒产 ×6.0"
+    },
+    {
+      id: "univ_3",
+      index: 3,
+      name: "倒置估值宇宙",
+      subtitle: "R1 废渣暴涨 ×120 · R5 沦为地摊货",
+      badge: "U3 · 倒置法则",
+      themeClass: "mv-u3",
+      color: "#A3E635",
+      accentColor: "#D9F99D",
+      stoneId: "stone_t16",
+      matId: "mat_mv_invert",
+      monumentName: "倒置统治碑",
+      ruleSummary: "反常识荒诞世界！R1 废渣被奉为至尊神品（身价暴涨 ×120 倍），R4~R5 反而贬值至 ×0.2；点金法则自动反转为把高品点化成 R1 至尊废渣！",
+      tip: "⚠️ 奇葩规则小卡点：务必把 X光规则改成【R1 送切 / R4~R5 卖半明】，并关闭自动卖 R1 毛料（可点下方一键适配）！",
+      goal: {
+        cuts: 0,
+        netWorth: 3e20,
+        matId: "mat_mv_invert",
+        matCost: 2000,
+        specialKey: "invertedR1Count",
+        specialTarget: 220,
+        specialLabel: "切出并收获 R1 至尊废渣"
+      },
+      rewardDesc: "点亮【倒置统治碑】：全局 R1~R2 低品毛料/成品永久估值 ×10 倍（从此无废石），宇宙空间站秒产 ×8.0"
+    },
+    {
+      id: "univ_4",
+      index: 4,
+      name: "负息金融宇宙",
+      subtitle: "无限授信 · -80% 负利率借钱倒贴钱",
+      badge: "U4 · 负息法则",
+      themeClass: "mv-u4",
+      color: "#FBBF24",
+      accentColor: "#FEF08A",
+      stoneId: "stone_t17",
+      matId: "mat_mv_finance",
+      monumentName: "金融统治碑",
+      ruleSummary: "宇宙中央银行疯狂量化宽松！授信额度解除上限，利率为 -80%（借钱 45 秒后免还本金再白送 +50% 负息倒贴红利，满 30 秒可提前结算，永不违约），央行放贷秒产 ×25！",
+      tip: "循环点击【银行帝国】或顶部【负息印钞借贷】白嫖 8 轮倒贴红利，同时爆切 T17【量化宽松金泡】攒满杠杆券！",
+      goal: {
+        cuts: 0,
+        netWorth: 2.5e22,
+        matId: "mat_mv_finance",
+        matCost: 1600,
+        specialKey: "negLoansSettled",
+        specialTarget: 8,
+        specialLabel: "完成负息超级杠杆套利"
+      },
+      rewardDesc: "点亮【金融统治碑】：地球总部 / 央行 / 宇宙站全部被动秒产永久 ×15.0，三周目原石进货半价 (-50%)"
+    },
+    {
+      id: "univ_5",
+      index: 5,
+      name: "镜像裂变宇宙",
+      subtitle: "空间折叠 · 一刀爆 8~16 块完整镜像神玉",
+      badge: "U5 · 镜像法则",
+      themeClass: "mv-u5",
+      color: "#C084FC",
+      accentColor: "#F0ABFC",
+      stoneId: "stone_t18",
+      matId: "mat_mv_mirror",
+      monumentName: "镜像统治碑",
+      ruleSummary: "空间法则轰鸣拉满！切开任意星泡必定触发空间镜像裂变，单刀瞬间爆出 8~16 块 100% 完整无衰减镜像神玉（托盘与展柜本宇宙临时扩容 +60 格）！",
+      tip: "建议开启【自动交单】与【自动售成品】，欣赏一刀炸出十余块神玉刷屏变现的核爆爽感！",
+      goal: {
+        cuts: 0,
+        netWorth: 2.5e23,
+        matId: "mat_mv_mirror",
+        matCost: 1800,
+        specialKey: "mirrorPieces",
+        specialTarget: 1800,
+        specialLabel: "镜像裂变产出神玉总片数"
+      },
+      rewardDesc: "点亮【镜像统治碑】：永久一石多切基础保底 +3 片，全宇宙产值永久 ×5.0"
+    },
+    {
+      id: "univ_6",
+      index: 6,
+      name: "太初奇点终庭",
+      subtitle: "六玉法则全开合体 · 3 分钟丝滑终极冲刺",
+      badge: "U6 · 终庭合体",
+      themeClass: "mv-u6",
+      color: "#F472B6",
+      accentColor: "#FDE047",
+      stoneId: "stone_t19",
+      matId: "mat_mv_omega",
+      monumentName: "全知翡翠奇点",
+      ruleSummary: "六大太初法则与五大宇宙统治碑全开合体！常驻红眼 + 丝滑光阴节拍 + 狂赌 ×3~×8 暴击 + 镜像 4~8 连爆 + 负息超级分红 + 100% 点金升 R3+！",
+      tip: "最后 3 分钟终极冲刺！爆切 200 块 T19【太初全知奇点】，攒齐 ¥8秭 与 2,200 全知翡翠源质，一键铸造【全知翡翠奇点】征服多元宇宙！",
+      goal: {
+        cuts: 200,
+        netWorth: 8e24,
+        matId: "mat_mv_omega",
+        matCost: 2200,
+        specialKey: null,
+        specialTarget: 0,
+        specialLabel: ""
+      },
+      rewardDesc: "加冕终极成就【多元宇宙赌石之王】，解锁全程资产成长红线史诗回顾图表！"
     }
   ];
 
@@ -1644,9 +2209,9 @@
       law: "时间 / 加速",
       stoneTier: 9,
       color: "#34D399",
-      baseProb: 0.012,
-      pityStart: 25,
-      pityStep: 0.003,
+      baseProb: 0.004,
+      pityStart: 45,
+      pityStep: 0.0018,
       desc: "产出自 T9 碎星暗物质岩。开启时序加速法则科技与 T10 折跃空间晶矿采集权限。"
     },
     {
@@ -1657,9 +2222,9 @@
       law: "力量 / 切割",
       stoneTier: 10,
       color: "#A855F7",
-      baseProb: 0.011,
-      pityStart: 25,
-      pityStep: 0.003,
+      baseProb: 0.0035,
+      pityStart: 55,
+      pityStep: 0.0016,
       desc: "产出自 T10 折跃空间晶矿。开启破界星刃切割法则（海量 DPS 与一石多片）及 T11 时光琥珀星核权限。"
     },
     {
@@ -1670,10 +2235,10 @@
       law: "现实 / 改写",
       stoneTier: 11,
       color: "#EF4444",
-      baseProb: 0.010,
-      pityStart: 25,
-      pityStep: 0.003,
-      desc: "产出自 T11 时光琥珀星核。开启造化点金法则（圣玉发现率暴涨 + 废渣点化 R3 珍玉）及 T12 混沌母石权限。"
+      baseProb: 0.003,
+      pityStart: 65,
+      pityStep: 0.0015,
+      desc: "产出自 T11 时光琥珀星核。开启造化点金法则（圣玉发现率抬升 + 废渣点化 R3 珍玉）及 T12 混沌母石权限。"
     },
     {
       id: "gem_mind",
@@ -1683,9 +2248,9 @@
       law: "心灵 / 商贸",
       stoneTier: 12,
       color: "#FBBF24",
-      baseProb: 0.009,
-      pityStart: 25,
-      pityStep: 0.003,
+      baseProb: 0.0025,
+      pityStart: 75,
+      pityStep: 0.0014,
       desc: "产出自 T12 混沌现实母石。开启通灵金融帝国法则（地球总部秒产成倍飙升 + 悬赏暴涨）及 T13 虚空奇点权限。"
     },
     {
@@ -1696,9 +2261,9 @@
       law: "灵魂 / 归一",
       stoneTier: 13,
       color: "#F97316",
-      baseProb: 0.008,
-      pityStart: 25,
-      pityStep: 0.003,
+      baseProb: 0.002,
+      pityStart: 85,
+      pityStep: 0.0012,
       desc: "产出自 T13 虚空灵魂奇点。六玉归位激活【太初六合星盘·满槽共鸣】，撕开三周目多元宇宙裂隙！"
     }
   ];
@@ -1735,6 +2300,11 @@
     gemMap[SIX_GEMS[i].id] = SIX_GEMS[i];
   }
 
+  const universeMap = Object.create(null);
+  for (let i = 0; i < MULTIVERSE_UNIVERSES.length; i++) {
+    universeMap[MULTIVERSE_UNIVERSES[i].id] = MULTIVERSE_UNIVERSES[i];
+  }
+
   function getStone(id) {
     return stoneMap[id] || null;
   }
@@ -1763,6 +2333,36 @@
     return gemMap[id] || null;
   }
 
+  function getUniverse(id) {
+    return universeMap[id] || null;
+  }
+
+  const BIG_UNITS = [
+    { val: 1e48, unit: "极" },
+    { val: 1e44, unit: "载" },
+    { val: 1e40, unit: "正" },
+    { val: 1e36, unit: "涧" },
+    { val: 1e32, unit: "沟" },
+    { val: 1e28, unit: "穰" },
+    { val: 1e24, unit: "秭" },
+    { val: 1e20, unit: "垓" },
+    { val: 1e16, unit: "京" },
+    { val: 1e12, unit: "万亿" },
+    { val: 1e8, unit: "亿" },
+    { val: 1e4, unit: "万" }
+  ];
+
+  function formatWithBigUnits(abs) {
+    for (let i = 0; i < BIG_UNITS.length; i++) {
+      if (abs >= BIG_UNITS[i].val) {
+        const v = abs / BIG_UNITS[i].val;
+        const str = v < 100 ? v.toFixed(2) : v < 1000 ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
+        return str + BIG_UNITS[i].unit;
+      }
+    }
+    return null;
+  }
+
   function fmtCash(n) {
     if (typeof n !== "number" || !isFinite(n)) return "¥0.00";
     if (Math.abs(n) < 0.005) return "¥0.00";
@@ -1774,27 +2374,10 @@
     if (abs < 10000) {
       return sign + "¥" + Math.round(abs).toLocaleString("en-US");
     }
-    if (abs < 1e8) {
-      const v = abs / 1e4;
-      const str = v < 100 ? v.toFixed(2) : v < 1000 ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
-      return sign + "¥" + str + "万";
+    if (abs >= 1e52) {
+      return sign + "¥" + abs.toExponential(2);
     }
-    if (abs < 1e12) {
-      const v = abs / 1e8;
-      const str = v < 100 ? v.toFixed(2) : v < 1000 ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
-      return sign + "¥" + str + "亿";
-    }
-    if (abs < 1e16) {
-      const v = abs / 1e12;
-      const str = v < 100 ? v.toFixed(2) : v < 1000 ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
-      return sign + "¥" + str + "万亿";
-    }
-    if (abs < 1e20) {
-      const v = abs / 1e16;
-      const str = v < 100 ? v.toFixed(2) : v < 1000 ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
-      return sign + "¥" + str + "京";
-    }
-    return sign + "¥" + (abs / 1e20).toFixed(2) + "垓";
+    return sign + "¥" + formatWithBigUnits(abs);
   }
 
   function fmtNum(n) {
@@ -1805,19 +2388,10 @@
     if (abs < 10000) {
       return sign + (Math.abs(abs - Math.round(abs)) < 0.005 ? Math.round(abs).toLocaleString("en-US") : abs.toFixed(2));
     }
-    if (abs < 1e8) {
-      const v = abs / 1e4;
-      return sign + (v < 100 ? v.toFixed(2) : v.toFixed(1)) + "万";
+    if (abs >= 1e52) {
+      return sign + abs.toExponential(2);
     }
-    if (abs < 1e12) {
-      const v = abs / 1e8;
-      return sign + (v < 100 ? v.toFixed(2) : v.toFixed(1)) + "亿";
-    }
-    if (abs < 1e16) {
-      const v = abs / 1e12;
-      return sign + (v < 100 ? v.toFixed(2) : v.toFixed(1)) + "万亿";
-    }
-    return sign + (abs / 1e16).toFixed(2) + "京";
+    return sign + formatWithBigUnits(abs);
   }
 
   function fmtTime(sec) {
@@ -1849,6 +2423,7 @@
     CREDIT_GRADES: CREDIT_GRADES,
     MILESTONES: MILESTONES,
     SIX_GEMS: SIX_GEMS,
+    MULTIVERSE_UNIVERSES: MULTIVERSE_UNIVERSES,
     FORMAT: {
       fmtCash: fmtCash,
       fmtNum: fmtNum,
@@ -1863,6 +2438,7 @@
     getMaterialByTier: getMaterialByTier,
     getTech: getTech,
     getMilestone: getMilestone,
-    getGem: getGem
+    getGem: getGem,
+    getUniverse: getUniverse
   };
 })();
