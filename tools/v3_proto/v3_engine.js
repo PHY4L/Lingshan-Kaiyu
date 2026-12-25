@@ -707,6 +707,23 @@
         worth += getShowcaseLiveValue(state.showcase[i]);
       }
     }
+    if (Array.isArray(state.inTransitRaw)) {
+      for (i = 0; i < state.inTransitRaw.length; i++) {
+        if (state.inTransitRaw[i] && state.inTransitRaw[i].item) {
+          worth += getRawItemLiveValue(state.inTransitRaw[i].item);
+        }
+      }
+    }
+    if (Array.isArray(state.inTransitShowcase)) {
+      for (i = 0; i < state.inTransitShowcase.length; i++) {
+        var its = state.inTransitShowcase[i];
+        if (its && Array.isArray(its.items)) {
+          for (var j = 0; j < its.items.length; j++) {
+            worth += getShowcaseLiveValue(its.items[j]);
+          }
+        }
+      }
+    }
     if (state.bank && state.bank.activeLoan && !state.bank.activeLoan.isNegativeInterest) {
       worth -= state.bank.activeLoan.totalDue || 0;
     }
@@ -740,7 +757,14 @@
       repairing: false,
       repairProg: 0,
       holdingBoost: false,
-      manualBoostPulseSec: 0
+      manualBoostPulseSec: 0,
+      transitRemaining: 0,
+      transitDuration: 1.0,
+      transitFromLane: 0,
+      transitOpenedPatches: null,
+      transitPatchCount: 10,
+      transitXrayDone: false,
+      transitColor: "#34d399"
     };
   }
 
@@ -778,8 +802,8 @@
     var maxDur = baseCutter.maxDurability || 25;
 
     return {
-      cash: 25,
-      totalEarned: 25,
+      cash: 45,
+      totalEarned: 45,
       playTimeSec: 0,
       activePlayTimeSec: 0,
       handsOnPlayTimeSec: 0,
@@ -802,10 +826,12 @@
         makeEmptyCutSlot(maxDur)
       ],
       rawTray: [],
+      inTransitRaw: [],
       polishSlots: [null, null, null],
       polishMode: "master",
       polishSlotModes: ["master", "master", "master"],
       showcase: [],
+      inTransitShowcase: [],
       autoRules: {
         enabled: false,
         autoPolishEnabled: true,
@@ -813,7 +839,7 @@
         minSemiRatioToCut: 0.72,
         minRankFastPolish: 2,
         minRankMasterPolish: 3,
-        autoSellRawBelowRank: 2,
+        autoSellRawBelowRank: 1,
         autoSellShowcase: false,
         autoSellKeepForOrders: true,
         autoDeliverOrders: false,
@@ -937,9 +963,9 @@
         def.autoRules.minRankMasterPolish = clamp(Number(sr.minRankMasterPolish), 1, 6);
       }
       if (sr.autoSellRawBelowRank !== undefined) {
-        def.autoRules.autoSellRawBelowRank = clamp(Number(sr.autoSellRawBelowRank), 1, 5);
+        def.autoRules.autoSellRawBelowRank = clamp(Number(sr.autoSellRawBelowRank), 1, 6);
       } else if (sr.autoSellBelowRank !== undefined) {
-        def.autoRules.autoSellRawBelowRank = clamp(Number(sr.autoSellBelowRank), 1, 5);
+        def.autoRules.autoSellRawBelowRank = clamp(Number(sr.autoSellBelowRank), 1, 6);
       }
       if (sr.autoSellShowcase !== undefined) {
         def.autoRules.autoSellShowcase = !!sr.autoSellShowcase;
@@ -1015,7 +1041,8 @@
         if (sc && typeof sc === "object") {
           def.cutSlots[i] = Object.assign(makeEmptyCutSlot(maxDur), sc, {
             maxDurability: maxDur,
-            holdingBoost: false
+            holdingBoost: false,
+            transitRemaining: 0
           });
           def.cutSlots[i].durability = clamp(
             typeof sc.durability === "number" ? sc.durability : maxDur,
@@ -1029,12 +1056,33 @@
     }
     if (Array.isArray(saved.polishSlots)) {
       for (i = 0; i < 3; i++) {
-        def.polishSlots[i] = saved.polishSlots[i] || null;
+        var sp = saved.polishSlots[i];
+        if (sp && typeof sp === "object") {
+          def.polishSlots[i] = Object.assign({}, sp, { transitRemaining: 0 });
+        } else {
+          def.polishSlots[i] = null;
+        }
       }
     }
 
     if (Array.isArray(saved.rawTray)) def.rawTray = saved.rawTray;
+    if (Array.isArray(saved.inTransitRaw)) {
+      for (i = 0; i < saved.inTransitRaw.length; i++) {
+        var itr = saved.inTransitRaw[i];
+        if (itr && itr.item && itr.dest !== "sell") def.rawTray.push(itr.item);
+      }
+    }
     if (Array.isArray(saved.showcase)) def.showcase = saved.showcase;
+    if (Array.isArray(saved.inTransitShowcase)) {
+      for (i = 0; i < saved.inTransitShowcase.length; i++) {
+        var its2 = saved.inTransitShowcase[i];
+        if (its2 && Array.isArray(its2.items)) {
+          for (var j2 = 0; j2 < its2.items.length; j2++) {
+            def.showcase.push(its2.items[j2]);
+          }
+        }
+      }
+    }
     if (Array.isArray(saved.orders)) {
       def.orders = saved.orders.map(function (o) {
         if (!o || typeof o !== "object") return o;
@@ -1393,7 +1441,10 @@
     } else if (techId === "tech_auto_sell") {
       state.autoRules.autoSellShowcase = true;
       state.autoRules.autoSellKeepForOrders = true;
-      addLog("💸 已解锁【自动出货助手】！未锁成品将自动变现（默认自动保留悬赏所需成品），并支持自动清理低品毛料。", "upgrade");
+      if ((state.autoRules.autoSellRawBelowRank || 1) <= 1) {
+        state.autoRules.autoSellRawBelowRank = 2; // 默认仅自动卖 R1 粗料，绝不越级卖 R2+！
+      }
+      addLog("💸 已解锁【自动售卖管家】！默认仅自动卖 R1 粗料与未锁成品（保留悬赏），可在毛料盘或智能分选中随时开关/调整 R 级。", "upgrade");
       recordMilestoneEvent("tech_auto_sell", "解锁早期自动出售");
     } else if (techId === "tech_auto_order") {
       state.autoRules.autoDeliverOrders = true;
@@ -1612,30 +1663,30 @@
   // ---------------------------------------------------------------------------
   function buildClueObj(rankHint, isAlien) {
     if (rankHint >= 6) {
-      return { color: "#F472B6", label: "太初七彩异光", rankHint: 6 };
+      return { color: "#F472B6", label: "★ 太初七彩异光", rankHint: 6 };
     }
     if (rankHint === 5) {
       return isAlien
-        ? { color: "#E879F9", label: "奇点虹光", rankHint: 5 }
-        : { color: "#F59E0B", label: "紫金星辉", rankHint: 5 };
+        ? { color: "#E879F9", label: "R5 奇点虹光", rankHint: 5 }
+        : { color: "#F59E0B", label: "R5 紫金星辉", rankHint: 5 };
     }
     if (rankHint === 4) {
       return isAlien
-        ? { color: "#A855F7", label: "深空星核紫", rankHint: 4 }
-        : { color: "#10B981", label: "满色帝王翠", rankHint: 4 };
+        ? { color: "#A855F7", label: "R4 深空星核紫", rankHint: 4 }
+        : { color: "#10B981", label: "R4 满色帝王翠", rankHint: 4 };
     }
     if (rankHint === 3) {
       return isAlien
-        ? { color: "#38BDF8", label: "冰蓝异晶脉", rankHint: 3 }
-        : { color: "#22C55E", label: "冰种阳绿", rankHint: 3 };
+        ? { color: "#38BDF8", label: "R3 冰蓝异晶脉", rankHint: 3 }
+        : { color: "#22C55E", label: "R3 冰种阳绿", rankHint: 3 };
     }
     if (rankHint === 2) {
-      return { color: "#86EFAC", label: "淡青水色", rankHint: 2 };
+      return { color: "#86EFAC", label: "R2 淡青水色", rankHint: 2 };
     }
     if (rankHint === 1) {
-      return { color: "#9CA3AF", label: "灰渣石棉", rankHint: 1 };
+      return { color: "#9CA3AF", label: "R1 灰渣石棉", rankHint: 1 };
     }
-    return { color: "#6B7280", label: "白石死皮", rankHint: 0 };
+    return { color: "#6B7280", label: "R0 白石死皮", rankHint: 0 };
   }
 
   function clueRankScore(rankHint) {
@@ -1715,6 +1766,16 @@
     var truth = rollStoneTruth(stoneCfg);
     var range = getStoneRange(stoneCfg);
     var mode = state.gems.gem_space && state.windowStationMode === "xray" ? "xray" : "window";
+    var curStep = Math.max(5, getWindowInfoStep());
+    var patchCount = Math.max(2, Math.ceil(100 / curStep));
+    var patchOrder = [];
+    for (var pi = 0; pi < patchCount; pi++) patchOrder.push(pi);
+    for (var ps = patchOrder.length - 1; ps > 0; ps--) {
+      var sw = Math.floor(Math.random() * (ps + 1));
+      var tmpP = patchOrder[ps];
+      patchOrder[ps] = patchOrder[sw];
+      patchOrder[sw] = tmpP;
+    }
 
     state.windowSlots[freeIdx] = {
       uid: nextUid("ws"),
@@ -1728,6 +1789,10 @@
       progress: 0,
       working: false,
       clues: [],
+      patchCount: patchCount,
+      patchOrder: patchOrder,
+      openedPatches: [],
+      activePatchIdx: patchOrder[0],
       estMin: range.minVal,
       estMax: range.maxVal,
       semiOffer: round2(buyPrice * 0.85),
@@ -1887,6 +1952,37 @@
 
     var clue = buildClueObj(shownRank, !!stoneCfg.isAlien || slot.tier >= 7);
     slot.clues.push(clue);
+
+    // Reveal 1 (or remaining if 100%) random irregular crust patch on the stone!
+    if (!Array.isArray(slot.openedPatches)) slot.openedPatches = [];
+    if (!slot.patchCount || !Array.isArray(slot.patchOrder) || slot.patchOrder.length !== slot.patchCount) {
+      slot.patchCount = Math.max(2, Math.ceil(100 / Math.max(5, step)));
+      slot.patchOrder = [];
+      for (var pi = 0; pi < slot.patchCount; pi++) slot.patchOrder.push(pi);
+      for (var ps = slot.patchOrder.length - 1; ps > 0; ps--) {
+        var sw = Math.floor(Math.random() * (ps + 1));
+        var tp = slot.patchOrder[ps];
+        slot.patchOrder[ps] = slot.patchOrder[sw];
+        slot.patchOrder[sw] = tp;
+      }
+    }
+    var targetReveal = slot.infoPct >= 100
+      ? slot.patchCount
+      : Math.min(slot.patchCount, slot.openedPatches.length + 1);
+    while (slot.openedPatches.length < targetReveal) {
+      var nextIdx = slot.patchOrder[slot.openedPatches.length];
+      if (nextIdx === undefined) break;
+      slot.openedPatches.push({
+        patchIdx: nextIdx,
+        color: clue.color,
+        rankHint: clue.rankHint,
+        label: clue.label
+      });
+    }
+    slot.activePatchIdx = slot.openedPatches.length < slot.patchOrder.length
+      ? slot.patchOrder[slot.openedPatches.length]
+      : slot.patchOrder[slot.patchOrder.length - 1];
+
     recomputeWindowValuation(slot, stoneCfg);
 
     emit("windowDone", { slotIdx: slotIdx, slot: slot, isXray: false, clue: clue });
@@ -1953,8 +2049,25 @@
     cs.weightPenalty = slot.weightPenalty || 1.0;
     cs.hpMax = stoneCfg.cutWork || 10;
     cs.hpCur = cs.hpMax;
+    cs.transitDuration = 1.0;
+    cs.transitRemaining = 1.0;
+    cs.transitFromLane = slotIdx;
+    cs.transitPatchCount = slot.patchCount || Math.max(2, Math.ceil(100 / Math.max(5, getWindowInfoStep())));
+    cs.transitOpenedPatches = Array.isArray(slot.openedPatches) ? slot.openedPatches.slice() : [];
+    cs.transitXrayDone = !!slot.xrayDone;
+    cs.transitColor = (slot.truth && slot.truth.color) || "#34d399";
 
     state.windowSlots[slotIdx] = null;
+    emit("pipelineTransit", {
+      kind: "belt1",
+      fromLane: slotIdx,
+      toLane: freeCutIdx,
+      stoneId: slot.stoneId,
+      tier: slot.tier,
+      opened: (slot.windowsOpened || 0) > 0 || !!slot.xrayDone,
+      color: cs.transitColor,
+      duration: 1.0
+    });
     emit("sound", { sfx: "transfer" });
     emit("stateChange", state);
     return true;
@@ -2020,20 +2133,13 @@
     markManualInteraction();
     if (slotIdx < 0 || slotIdx >= getActiveCutSlots()) return false;
     var cs = state.cutSlots[slotIdx];
-    if (!cs || cs.repairing || cs.durability >= cs.maxDurability) return false;
+    if (!cs || cs.durability >= cs.maxDurability) return false;
 
-    if (getTechLv("tech_auto_coolant") >= 1) {
-      cs.durability = cs.maxDurability;
-      cs.repairing = false;
-      cs.repairProg = 0;
-      emit("sound", { sfx: "repair_done" });
-      emit("stateChange", state);
-      return true;
-    }
-
-    cs.repairing = true;
+    // Manual repair click immediately finishes cooling/wire swap (instant hands-on reward!)
+    cs.durability = cs.maxDurability;
+    cs.repairing = false;
     cs.repairProg = 0;
-    emit("sound", { sfx: "repair_start" });
+    emit("sound", { sfx: "repair_done" });
     emit("stateChange", state);
     return true;
   }
@@ -2169,6 +2275,8 @@
     cs.hpCur = 0;
     cs.holdingBoost = false;
     cs.manualBoostPulseSec = 0;
+    cs.transitRemaining = 0;
+    cs.transitOpenedPatches = null;
 
     // Check Six Gem acquisition!
     if (truth && truth.gemId && !state.gems[truth.gemId]) {
@@ -2324,23 +2432,63 @@
         state.multiverse.mirrorPieces = (state.multiverse.mirrorPieces || 0) + createdItems.length;
       }
 
-      // Route pieces (early auto-sell / smart-filter auto-sell / dynamic auto-polish / rawTray)
-      var autoSellUnlocked = getTechLv("tech_auto_sell") >= 1 && state.autoRules && state.autoRules.autoSellShowcase;
-      var smartOn = getTechLv("tech_smart_filter") >= 1 && state.autoRules && state.autoRules.enabled;
+      // Route pieces strictly honoring player's Auto-Sell R-level threshold (NEVER bypass when polish station locked!)
+      var rawAutoSellUnlocked = getTechLv("tech_auto_sell") >= 1 || getTechLv("tech_smart_filter") >= 1;
       var autoPolishOn = isAutoPolishActive();
       var sellBelow = getAutoSellRawBelowRank();
-      var polishLocked = getMaxPolishTier() === 0;
+      if (!Array.isArray(state.inTransitRaw)) state.inTransitRaw = [];
 
+      var firstEmittedBelt2 = false;
       for (var k = 0; k < createdItems.length; k++) {
         var it = createdItems[k];
-        if (autoSellUnlocked && (polishLocked || it.rarityRank < sellBelow)) {
-          addCash(getRawItemLiveValue(it), true);
-        } else if (smartOn && it.rarityRank < sellBelow) {
-          addCash(getRawItemLiveValue(it), true);
-        } else if (autoPolishOn && tryAutoPolishRawItem(it)) {
-          // Sent straight to any free polish slot with dynamically chosen fast/master mode
+        var shouldSellRaw = rawAutoSellUnlocked && sellBelow >= 2 && (it.rarityRank || 0) < sellBelow;
+        if (shouldSellRaw) {
+          state.inTransitRaw.push({
+            uid: it.uid,
+            dest: "sell",
+            fromLane: slotIdx,
+            item: it,
+            remaining: 1.0,
+            duration: 1.0
+          });
+          if (!firstEmittedBelt2) {
+            firstEmittedBelt2 = true;
+            emit("pipelineTransit", {
+              kind: "belt2",
+              fromLane: slotIdx,
+              toLane: slotIdx,
+              dest: "sell",
+              sprite: it.sprite,
+              color: it.color,
+              name: it.name,
+              duration: 1.0
+            });
+          }
+        } else if (autoPolishOn && tryAutoPolishRawItem(it, slotIdx)) {
+          // Sent straight to any free polish slot along Belt 2 (1.0s physical transit lock!)
         } else {
-          pushRawItemToTray(it);
+          state.inTransitRaw.push({
+            uid: it.uid,
+            dest: "rawTray",
+            fromLane: slotIdx,
+            item: it,
+            remaining: 1.0,
+            duration: 1.0
+          });
+          if (!firstEmittedBelt2) {
+            firstEmittedBelt2 = true;
+            emit("pipelineTransit", {
+              kind: "belt2",
+              fromLane: slotIdx,
+              toLane: slotIdx,
+              dest: "rawTray",
+              itemUid: it.uid,
+              sprite: it.sprite,
+              color: it.color,
+              name: it.name,
+              duration: 1.0
+            });
+          }
         }
       }
     } else if (truth) {
@@ -2522,13 +2670,14 @@
     };
   }
 
-  function startPolishInSlot(slotIdx, rawItem) {
+  function startPolishInSlot(slotIdx, rawItem, transitOpts) {
     var activeSlots = getActivePolishSlots();
     if (slotIdx < 0 || slotIdx >= activeSlots) return false;
     if (state.polishSlots[slotIdx]) return false;
 
     var mode = getPolishSlotMode(slotIdx);
     var params = computePolishJobParams(rawItem, mode);
+    var tDur = transitOpts && transitOpts.duration ? Number(transitOpts.duration) : 0;
     state.polishSlots[slotIdx] = {
       uid: nextUid("pol"),
       rawItem: rawItem,
@@ -2537,7 +2686,13 @@
       baseDurationSec: params.baseDurationSec,
       durationSec: params.durationSec,
       maxTierAtStart: params.maxTierAtStart,
-      targetPolishTier: params.targetPolishTier
+      targetPolishTier: params.targetPolishTier,
+      transitKind: (transitOpts && transitOpts.kind) || null,
+      transitDuration: tDur,
+      transitRemaining: tDur,
+      transitFromLane: transitOpts && transitOpts.fromLane != null ? transitOpts.fromLane : slotIdx,
+      transitFromUid: (transitOpts && transitOpts.fromUid) || rawItem.uid,
+      transitFromX: transitOpts && transitOpts.fromX != null ? transitOpts.fromX : null
     };
     return true;
   }
@@ -2551,14 +2706,14 @@
   }
 
   function getAutoSellRawBelowRank() {
-    if (!state.autoRules) return 2;
+    if (!state.autoRules) return 1;
     if (state.autoRules.autoSellRawBelowRank !== undefined) {
       return Number(state.autoRules.autoSellRawBelowRank);
     }
     if (state.autoRules.autoSellBelowRank !== undefined) {
       return Number(state.autoRules.autoSellBelowRank);
     }
-    return 2;
+    return 1;
   }
 
   function getMinRankFastPolish() {
@@ -2600,7 +2755,7 @@
     return null;
   }
 
-  function tryAutoPolishRawItem(rawItem) {
+  function tryAutoPolishRawItem(rawItem, fromCutSlot) {
     var activeSlots = getActivePolishSlots();
     if (activeSlots <= 0 || !rawItem) return false;
     var chosenMode = determineAutoPolishMode(rawItem);
@@ -2612,13 +2767,26 @@
           state.polishSlotModes = ["master", "master", "master"];
         }
         state.polishSlotModes[i] = chosenMode;
-        return startPolishInSlot(i, rawItem);
+        if (startPolishInSlot(i, rawItem, { kind: "belt2", fromLane: fromCutSlot != null ? fromCutSlot : i, duration: 1.0 })) {
+          emit("pipelineTransit", {
+            kind: "belt2",
+            fromLane: fromCutSlot != null ? fromCutSlot : i,
+            toLane: i,
+            dest: "st3",
+            itemUid: rawItem.uid,
+            sprite: rawItem.sprite,
+            color: rawItem.color,
+            name: rawItem.name,
+            duration: 1.0
+          });
+          return true;
+        }
       }
     }
     return false;
   }
 
-  function sendRawToPolish(uid, modeOrSlotIdx) {
+  function sendRawToPolish(uid, modeOrSlotIdx, fromX) {
     markManualInteraction();
     var activeSlots = getActivePolishSlots();
     if (activeSlots <= 0) return false;
@@ -2667,8 +2835,18 @@
     }
 
     var rawItem = state.rawTray[idx];
-    if (!startPolishInSlot(targetSlot, rawItem)) return false;
+    if (!startPolishInSlot(targetSlot, rawItem, { kind: "clawLift", fromUid: rawItem.uid, fromX: fromX != null ? fromX : null, duration: 0.65 })) return false;
     state.rawTray.splice(idx, 1);
+    emit("pipelineTransit", {
+      kind: "clawLift",
+      fromUid: rawItem.uid,
+      fromX: fromX != null ? fromX : null,
+      toLane: targetSlot,
+      sprite: rawItem.sprite,
+      color: rawItem.color,
+      name: rawItem.name,
+      duration: 0.65
+    });
     emit("sound", { sfx: "transfer" });
     emit("stateChange", state);
     return true;
@@ -2869,8 +3047,23 @@
       }
     }
 
-    var prodLabel = targetTierCfg.productLabel || "成品";
-    var prodName = (isCrit ? "【大师绝品】" : "") + raw.name + "·" + prodLabel;
+    // Diverse Multi-Tier Craft Shape Roll: higher machines craft signature piece + authentic lower-tier offcut pieces!
+    function rollCraftTierForPiece(tTier, pieceIdx, totalPieces) {
+      if (tTier <= 1) return 1;
+      // Multi-piece: first piece is always the signature artifact of the machine!
+      if (totalPieces >= 2 && pieceIdx === 0) return tTier;
+      var r = Math.random();
+      if (tTier === 2) {
+        return r < (totalPieces === 1 ? 0.68 : 0.52) ? 2 : 1;
+      }
+      if (tTier === 3) {
+        if (totalPieces === 1) return r < 0.52 ? 3 : (r < 0.80 ? 2 : 1);
+        return r < 0.36 ? 3 : (r < 0.72 ? 2 : 1);
+      }
+      // Tier 4 Cosmic Star Refinery
+      if (totalPieces === 1) return r < 0.46 ? 4 : (r < 0.70 ? 3 : (r < 0.88 ? 2 : 1));
+      return r < 0.32 ? 4 : (r < 0.60 ? 3 : (r < 0.82 ? 2 : 1));
+    }
 
     state.polishSlots[slotIdx] = null;
 
@@ -2879,17 +3072,23 @@
     var totalLiveVal = 0;
 
     for (i = 0; i < k; i++) {
+      var craftTier = rollCraftTierForPiece(targetTier, i, k);
+      var craftCfg = getPolishTierCfg(craftTier);
+      var craftLabel = (craftCfg && craftCfg.productLabel) || (targetTierCfg.productLabel || "成品");
+      var pieceProdName = (isCrit ? "【大师绝品】" : "") + raw.name + "·" + craftLabel;
       var finished = {
         uid: nextUid("show"),
         stoneId: raw.stoneId,
         tier: raw.tier,
         dropId: raw.dropId,
         name: raw.name,
-        productName: prodName,
+        productName: pieceProdName,
+        productLabel: craftLabel,
         rarityRank: raw.rarityRank,
         kg: pieceKgs[i],
         value: pieceVals[i],
         polishTier: targetTier,
+        craftTier: craftTier,
         isCrit: isCrit,
         sprite: raw.sprite,
         color: raw.color,
@@ -2898,15 +3097,35 @@
       createdPieces.push(finished);
       createdUidMap[finished.uid] = true;
       totalLiveVal = round2(totalLiveVal + getShowcaseLiveValue(finished));
-      state.showcase.push(finished);
     }
 
-    // Enforce showcase capacity without deadlocking
-    enforceShowcaseCapacity(createdUidMap);
+    var primaryPiece = createdPieces[0];
+    var primaryCraftCfg = getPolishTierCfg(primaryPiece ? primaryPiece.craftTier : targetTier);
+    if (!Array.isArray(state.inTransitShowcase)) state.inTransitShowcase = [];
+    state.inTransitShowcase.push({
+      fromLane: slotIdx,
+      items: createdPieces,
+      uidMap: createdUidMap,
+      craftTier: primaryPiece ? primaryPiece.craftTier : targetTier,
+      sprite: (primaryCraftCfg && primaryCraftCfg.productSprite) || raw.sprite,
+      color: raw.color,
+      remaining: 0.65,
+      duration: 0.65
+    });
+    emit("pipelineTransit", {
+      kind: "finDrop",
+      fromLane: slotIdx,
+      craftTier: primaryPiece ? primaryPiece.craftTier : targetTier,
+      sprite: (primaryCraftCfg && primaryCraftCfg.productSprite) || raw.sprite,
+      color: raw.color,
+      count: createdPieces.length,
+      duration: 0.65
+    });
 
     if (isCrit) {
+      var prodSummary = primaryPiece ? primaryPiece.productName : (raw.name + "·成品");
       addLog(
-        "🌟 大师雕工暴击！出件 " + k + " 件【" + prodName + "】（共 " + W_total.toFixed(2) + "kg），总估值 " + fmtCash(totalLiveVal) + "！",
+        "🌟 大师雕工暴击！出件 " + k + " 件【" + prodSummary + "】（共 " + W_total.toFixed(2) + "kg），总估值 " + fmtCash(totalLiveVal) + "！",
         "profit"
       );
     }
@@ -4048,54 +4267,51 @@
       }
     }
 
-    // 3. Early Auto-Sell (Showcase + Raw Tray cleanup when tech_auto_sell >= 1)
-    var autoSellOn =
+    // 3a. Finished Showcase Auto-Sell (strictly gated by autoSellShowcase toggle!)
+    var autoSellShowcaseOn =
       getTechLv("tech_auto_sell") >= 1 &&
       state.autoRules &&
       state.autoRules.autoSellShowcase;
 
-    if (autoSellOn) {
-      // 3a. Auto-sell unlocked showcase items (protecting items needed by active orders if keepForOrders is ON)
-      if (state.showcase.length > 0) {
-        var reservedMap = state.autoRules.autoSellKeepForOrders ? getOrderReservedUidMap() : null;
-        var keptShowcase = [];
-        var soldShowcaseCash = 0;
-        var soldShowcaseCount = 0;
-        for (i = 0; i < state.showcase.length; i++) {
-          var sItem = state.showcase[i];
-          if (sItem.locked || (reservedMap && reservedMap[sItem.uid])) {
-            keptShowcase.push(sItem);
-          } else {
-            soldShowcaseCash = round2(soldShowcaseCash + getShowcaseLiveValue(sItem));
-            soldShowcaseCount += 1;
-          }
-        }
-        if (soldShowcaseCount > 0) {
-          state.showcase = keptShowcase;
-          addCash(soldShowcaseCash, true);
+    if (autoSellShowcaseOn && state.showcase.length > 0) {
+      var reservedMap = state.autoRules.autoSellKeepForOrders ? getOrderReservedUidMap() : null;
+      var keptShowcase = [];
+      var soldShowcaseCash = 0;
+      var soldShowcaseCount = 0;
+      for (i = 0; i < state.showcase.length; i++) {
+        var sItem = state.showcase[i];
+        if (sItem.locked || (reservedMap && reservedMap[sItem.uid])) {
+          keptShowcase.push(sItem);
+        } else {
+          soldShowcaseCash = round2(soldShowcaseCash + getShowcaseLiveValue(sItem));
+          soldShowcaseCount += 1;
         }
       }
+      if (soldShowcaseCount > 0) {
+        state.showcase = keptShowcase;
+        addCash(soldShowcaseCash, true);
+      }
+    }
 
-      // 3b. Auto-sell raw tray items when polish station is locked OR rarityRank < autoSellRawBelowRank
-      if (state.rawTray.length > 0) {
-        var polLocked = getMaxPolishTier() === 0;
-        var rawSellThreshold = getAutoSellRawBelowRank();
-        var keptRaw = [];
-        var soldRawCash = 0;
-        var soldRawCount = 0;
-        for (i = 0; i < state.rawTray.length; i++) {
-          var rItem = state.rawTray[i];
-          if (polLocked || (rItem.rarityRank || 0) < rawSellThreshold) {
-            soldRawCash = round2(soldRawCash + getRawItemLiveValue(rItem));
-            soldRawCount += 1;
-          } else {
-            keptRaw.push(rItem);
-          }
+    // 3b. Raw Tray Auto-Sell (strictly governed by autoSellRawBelowRank: 1=OFF, 2=R1, 3=<=R2, 4=<=R3, 5=<=R4, 6=ALL!)
+    var rawAutoSellUnlocked = getTechLv("tech_auto_sell") >= 1 || getTechLv("tech_smart_filter") >= 1;
+    var rawSellThreshold = getAutoSellRawBelowRank();
+    if (rawAutoSellUnlocked && rawSellThreshold >= 2 && state.rawTray.length > 0) {
+      var keptRaw = [];
+      var soldRawCash = 0;
+      var soldRawCount = 0;
+      for (i = 0; i < state.rawTray.length; i++) {
+        var rItem = state.rawTray[i];
+        if ((rItem.rarityRank || 0) < rawSellThreshold) {
+          soldRawCash = round2(soldRawCash + getRawItemLiveValue(rItem));
+          soldRawCount += 1;
+        } else {
+          keptRaw.push(rItem);
         }
-        if (soldRawCount > 0) {
-          state.rawTray = keptRaw;
-          addCash(soldRawCash, true);
-        }
+      }
+      if (soldRawCount > 0) {
+        state.rawTray = keptRaw;
+        addCash(soldRawCash, true);
       }
     }
 
@@ -4125,14 +4341,6 @@
           } else {
             sendWindowToCutter(i);
           }
-        }
-      }
-
-      // 4a. Auto-sell raw tray items below threshold
-      var sellBelow = getAutoSellRawBelowRank();
-      for (i = state.rawTray.length - 1; i >= 0; i--) {
-        if ((state.rawTray[i].rarityRank || 0) < sellBelow) {
-          sellRawTrayItem(state.rawTray[i].uid);
         }
       }
     }
@@ -4165,7 +4373,17 @@
             state.polishSlotModes = ["master", "master", "master"];
           }
           state.polishSlotModes[p] = bestMode;
-          startPolishInSlot(p, picked);
+          if (startPolishInSlot(p, picked, { kind: "clawLift", fromUid: picked.uid, duration: 0.65 })) {
+            emit("pipelineTransit", {
+              kind: "clawLift",
+              fromUid: picked.uid,
+              toLane: p,
+              sprite: picked.sprite,
+              color: picked.color,
+              name: picked.name,
+              duration: 0.65
+            });
+          }
         }
       }
     }
@@ -4311,10 +4529,47 @@
       }
     }
 
+    // 6.5 Physical Belt & Chute Transit Settlement (items ONLY land after 1.0s belt / 0.65s chute completes!)
+    var anyTransitLanded = false;
+    if (Array.isArray(state.inTransitRaw) && state.inTransitRaw.length > 0) {
+      for (i = state.inTransitRaw.length - 1; i >= 0; i--) {
+        var trRaw = state.inTransitRaw[i];
+        trRaw.remaining = Math.max(0, (trRaw.remaining || 0) - dt);
+        if (trRaw.remaining <= 0) {
+          state.inTransitRaw.splice(i, 1);
+          if (trRaw.item) {
+            if (trRaw.dest === "sell") {
+              addCash(getRawItemLiveValue(trRaw.item), true);
+            } else {
+              pushRawItemToTray(trRaw.item);
+              emit("rawArrived", { item: trRaw.item });
+            }
+            anyTransitLanded = true;
+          }
+        }
+      }
+    }
+    if (Array.isArray(state.inTransitShowcase) && state.inTransitShowcase.length > 0) {
+      for (i = state.inTransitShowcase.length - 1; i >= 0; i--) {
+        var trSc = state.inTransitShowcase[i];
+        trSc.remaining = Math.max(0, (trSc.remaining || 0) - dt);
+        if (trSc.remaining <= 0) {
+          state.inTransitShowcase.splice(i, 1);
+          if (Array.isArray(trSc.items) && trSc.items.length > 0) {
+            for (var sIdx = 0; sIdx < trSc.items.length; sIdx++) {
+              state.showcase.push(trSc.items[sIdx]);
+            }
+            enforceShowcaseCapacity(trSc.uidMap || null);
+            anyTransitLanded = true;
+          }
+        }
+      }
+    }
+
     // 6. Automation rules (Auto-Buy, Auto-X-Ray, Auto-Order, Early Auto-Sell, Smart Filter, Per-Slot Polish)
     stepAutomation();
 
-    // 7. Middle Station Progress (Wire Cutter with Readable High-Tier Speed Floors)
+    // 7. Middle Station Progress (Wire Cutter with Physical 1.0s Belt Arrival Lock)
     var activeCut = getActiveCutSlots();
     var cutterCfg = getCutterTierCfg(getTechLv("tech_cutter_tier"));
     var sawDpsMult = getSawDpsMult();
@@ -4326,6 +4581,16 @@
       var cs = state.cutSlots[i];
       if (!cs) continue;
 
+      // Stone is still physically riding Belt A (1.0s): DO NOT cut or clamp yet!
+      if (cs.stoneId && (cs.transitRemaining || 0) > 0) {
+        cs.transitRemaining = Math.max(0, cs.transitRemaining - dt);
+        if (cs.transitRemaining <= 0) {
+          cs.transitRemaining = 0;
+          emit("stateChange", state);
+        }
+        continue;
+      }
+
       if ((cs.manualBoostPulseSec || 0) > 0) {
         cs.manualBoostPulseSec = Math.max(0, cs.manualBoostPulseSec - dt);
       }
@@ -4336,23 +4601,31 @@
           cs.repairing = false;
           cs.repairProg = 0;
         }
-      } else if (cs.repairing) {
-        var repSec = (cutterCfg.repairSec || 2.0) / redEyeMult;
-        cs.repairProg += dt / Math.max(0.2, repSec);
-        if (cs.repairProg >= 1) {
-          cs.durability = cs.maxDurability;
-          cs.repairing = false;
+      } else {
+        // Auto-trigger free cooldown recovery when durability hits 0 so early machines NEVER deadlock!
+        if (cs.durability <= 0 && !cs.repairing) {
+          cs.repairing = true;
           cs.repairProg = 0;
-          emit("sound", { sfx: "repair_done" });
+          emit("sound", { sfx: "repair_start" });
         }
-        continue;
+        if (cs.repairing) {
+          var repSec = (cutterCfg.repairSec || 2.2) / redEyeMult;
+          cs.repairProg += dt / Math.max(0.2, repSec);
+          if (cs.repairProg >= 1) {
+            cs.durability = cs.maxDurability;
+            cs.repairing = false;
+            cs.repairProg = 0;
+            emit("sound", { sfx: "repair_done" });
+          }
+          continue;
+        }
       }
 
       var boostActive = !!(cs.holdingBoost || (cs.manualBoostPulseSec || 0) > 0);
       if (!cs.stoneId || cs.durability <= 0) continue;
       if (!cutterCfg.autoCut && !boostActive) continue;
 
-      var holdMult = boostActive ? 1.8 : 1.0;
+      var holdMult = boostActive ? 2.5 : 1.0;
       var dps = cutterCfg.baseDps * sawDpsMult * cosmicDpsMult * holdMult * redEyeMult * globalTimeBoost * era3Resonance;
       if (cs.hpMax > 0) {
         if (inU2) {
@@ -4375,13 +4648,22 @@
       }
     }
 
-    // 8. Right Station Progress (Tier-Scaled Polish with Readable Speed Floors)
+    // 8. Right Station Progress (Tier-Scaled Polish with Physical Belt/Claw Arrival Lock)
     var activePol = getActivePolishSlots();
     var polSpeedTotal = getPolishSpeedMult() * (state.redEye.active ? 1.35 : 1.0);
     var anyPolCompleted = false;
     for (i = 0; i < activePol; i++) {
       var ps = state.polishSlots[i];
       if (!ps || !ps.rawItem) continue;
+      // Jade is still riding Belt B (1.0s) or lifted by Overhead Gantry Claw (0.65s): DO NOT start polishing yet!
+      if ((ps.transitRemaining || 0) > 0) {
+        ps.transitRemaining = Math.max(0, ps.transitRemaining - dt);
+        if (ps.transitRemaining <= 0) {
+          ps.transitRemaining = 0;
+          emit("stateChange", state);
+        }
+        continue;
+      }
       var baseDur = ps.baseDurationSec || ps.durationSec || 8.0;
       var liveDur = baseDur / polSpeedTotal;
       if (inU2) {
@@ -4399,9 +4681,10 @@
       }
     }
 
-    // Immediate post-polish auto-order / auto-sell / auto-polish pass so items never flicker 1 frame in Showcase/Tray!
-    if (anyPolCompleted) {
+    // Immediate post-arrival automation pass so auto-order / auto-sell reacts cleanly upon landing
+    if (anyPolCompleted || anyTransitLanded) {
       stepAutomation();
+      emit("stateChange", state);
     }
 
     // 9. History Sampler for Red-Line Chart
@@ -5069,7 +5352,7 @@
     } else if (mappedKey === "minRankMasterPolish") {
       state.autoRules.minRankMasterPolish = clamp(Math.floor(Number(value)), 1, 6);
     } else if (mappedKey === "autoSellRawBelowRank") {
-      state.autoRules.autoSellRawBelowRank = clamp(Math.floor(Number(value)), 1, 5);
+      state.autoRules.autoSellRawBelowRank = clamp(Math.floor(Number(value)), 1, 6);
     } else if (mappedKey === "xrayActions" && value && typeof value === "object") {
       if (!state.autoRules.xrayActions) {
         state.autoRules.xrayActions = { 1: "sell", 2: "cut", 3: "cut", 4: "cut", 5: "cut" };

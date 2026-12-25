@@ -214,8 +214,8 @@
       era: 1,
       name: "溪边卵石",
       price: 5,
-      windowSec: 1.4,
-      cutWork: 10,
+      windowSec: 0.9,
+      cutWork: 8,
       polishSec: 5.0,
       materialId: "mat_sand",
       matMin: 1,
@@ -230,11 +230,11 @@
       spritePrefix: "Art/Stones/stone_t1",
       cosmicTint: false,
       drops: [
-        { id: "t1_empty", name: "空无一物", rarityRank: 0, weight: 28, minKg: 0.0, maxKg: 0.0, unitValue: 0.0, sprite: "Art/Jades/drop_empty", color: "#6B7280" },
+        { id: "t1_empty", name: "空无一物", rarityRank: 0, weight: 14, minKg: 0.0, maxKg: 0.0, unitValue: 0.0, sprite: "Art/Jades/drop_empty", color: "#6B7280" },
         { id: "t1_pebble", name: "杂色碎玛瑙", rarityRank: 1, weight: 20, minKg: 0.45, maxKg: 1.35, unitValue: 2.32, sprite: "Art/Jades/drop_agate", color: "#D97706" },
-        { id: "t1_agate", name: "小块红玛瑙", rarityRank: 2, weight: 24, minKg: 0.60, maxKg: 1.80, unitValue: 6.33, sprite: "Art/Jades/drop_agate", color: "#F97316" },
-        { id: "t1_celadon", name: "河滩青玉块", rarityRank: 3, weight: 16, minKg: 0.70, maxKg: 2.10, unitValue: 7.83, sprite: "Art/Jades/drop_celadon", color: "#34D399" },
-        { id: "t1_moss", name: "水草绿玛瑙", rarityRank: 4, weight: 9, minKg: 0.80, maxKg: 2.30, unitValue: 10.24, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
+        { id: "t1_agate", name: "小块红玛瑙", rarityRank: 2, weight: 31, minKg: 0.60, maxKg: 1.80, unitValue: 6.33, sprite: "Art/Jades/drop_agate", color: "#F97316" },
+        { id: "t1_celadon", name: "河滩青玉块", rarityRank: 3, weight: 21, minKg: 0.70, maxKg: 2.10, unitValue: 7.83, sprite: "Art/Jades/drop_celadon", color: "#34D399" },
+        { id: "t1_moss", name: "水草绿玛瑙", rarityRank: 4, weight: 11, minKg: 0.80, maxKg: 2.30, unitValue: 10.24, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
         { id: "t1_seed", name: "溪涧籽料玉", rarityRank: 5, weight: 3, minKg: 0.85, maxKg: 2.45, unitValue: 14.33, sprite: "Art/Jades/drop_imperial", color: "#10B981" }
       ]
     },
@@ -244,11 +244,11 @@
       era: 1,
       name: "河床青石",
       price: 50,
-      windowSec: 1.6,
-      cutWork: 36,
-      polishSec: 6.0,
+      windowSec: 1.1,
+      cutWork: 28,
+      polishSec: 5.5,
       materialId: "mat_chips",
-      matMin: 1,
+      matMin: 2,
       matMax: 3,
       flipW1: 0.10,
       semiGrayRatio: 0.62,
@@ -260,11 +260,11 @@
       spritePrefix: "Art/Stones/stone_t2",
       cosmicTint: false,
       drops: [
-        { id: "t2_quartz", name: "粗纹石英玉", rarityRank: 1, weight: 36, minKg: 0.45, maxKg: 1.35, unitValue: 25.33, sprite: "Art/Jades/drop_agate", color: "#CBD5E1" },
+        { id: "t2_quartz", name: "粗纹石英玉", rarityRank: 1, weight: 26, minKg: 0.45, maxKg: 1.35, unitValue: 25.33, sprite: "Art/Jades/drop_agate", color: "#CBD5E1" },
         { id: "t2_agate", name: "缠丝玛瑙芯", rarityRank: 2, weight: 27, minKg: 0.60, maxKg: 1.80, unitValue: 43.75, sprite: "Art/Jades/drop_agate", color: "#F97316" },
-        { id: "t2_celadon", name: "水润青玉", rarityRank: 3, weight: 20, minKg: 0.70, maxKg: 2.10, unitValue: 53.84, sprite: "Art/Jades/drop_celadon", color: "#34D399" },
-        { id: "t2_ice", name: "薄冰翠玉", rarityRank: 4, weight: 12, minKg: 0.80, maxKg: 2.30, unitValue: 61.03, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
-        { id: "t2_emerald", name: "阳绿翡翠心", rarityRank: 5, weight: 5, minKg: 0.85, maxKg: 2.45, unitValue: 71.27, sprite: "Art/Jades/drop_imperial", color: "#10B981" }
+        { id: "t2_celadon", name: "水润青玉", rarityRank: 3, weight: 25, minKg: 0.70, maxKg: 2.10, unitValue: 53.84, sprite: "Art/Jades/drop_celadon", color: "#34D399" },
+        { id: "t2_ice", name: "薄冰翠玉", rarityRank: 4, weight: 16, minKg: 0.80, maxKg: 2.30, unitValue: 61.03, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
+        { id: "t2_emerald", name: "阳绿翡翠心", rarityRank: 5, weight: 6, minKg: 0.85, maxKg: 2.45, unitValue: 71.27, sprite: "Art/Jades/drop_imperial", color: "#10B981" }
       ]
     },
     {
@@ -273,9 +273,9 @@
       era: 1,
       name: "山麓花岗矿",
       price: 500,
-      windowSec: 1.8,
-      cutWork: 160,
-      polishSec: 7.5,
+      windowSec: 1.3,
+      cutWork: 140,
+      polishSec: 7.0,
       materialId: "mat_ore_powder",
       matMin: 2,
       matMax: 4,
@@ -289,10 +289,10 @@
       spritePrefix: "Art/Stones/stone_t3",
       cosmicTint: false,
       drops: [
-        { id: "t3_bean", name: "豆种灰玉", rarityRank: 1, weight: 36, minKg: 0.45, maxKg: 1.35, unitValue: 253.3, sprite: "Art/Jades/drop_celadon", color: "#94A3B8" },
+        { id: "t3_bean", name: "豆种灰玉", rarityRank: 1, weight: 30, minKg: 0.45, maxKg: 1.35, unitValue: 253.3, sprite: "Art/Jades/drop_celadon", color: "#94A3B8" },
         { id: "t3_celadon", name: "晴水青玉", rarityRank: 2, weight: 27, minKg: 0.60, maxKg: 1.80, unitValue: 428.8, sprite: "Art/Jades/drop_celadon", color: "#34D399" },
-        { id: "t3_ice", name: "高冰蓝水玉", rarityRank: 3, weight: 20, minKg: 0.70, maxKg: 2.10, unitValue: 530.4, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
-        { id: "t3_imperial", name: "正阳绿翡翠", rarityRank: 4, weight: 12, minKg: 0.80, maxKg: 2.30, unitValue: 603.2, sprite: "Art/Jades/drop_imperial", color: "#10B981" },
+        { id: "t3_ice", name: "高冰蓝水玉", rarityRank: 3, weight: 24, minKg: 0.70, maxKg: 2.10, unitValue: 530.4, sprite: "Art/Jades/drop_ice", color: "#38BDF8" },
+        { id: "t3_imperial", name: "正阳绿翡翠", rarityRank: 4, weight: 14, minKg: 0.80, maxKg: 2.30, unitValue: 603.2, sprite: "Art/Jades/drop_imperial", color: "#10B981" },
         { id: "t3_blood", name: "鸡血红翡", rarityRank: 5, weight: 5, minKg: 0.85, maxKg: 2.45, unitValue: 712.7, sprite: "Art/Jades/drop_magma", color: "#EF4444" }
       ]
     },
@@ -810,34 +810,34 @@
     {
       tier: 1,
       id: "cutter_1",
-      name: "手工手锯",
+      name: "自动手锯",
       sprite: "Art/v3/cutter_1",
-      baseDps: 2.5,
-      maxDps: 5.0,
-      maxDurability: 25,
-      repairSec: 2.0,
-      autoCut: false,
+      baseDps: 3.5,
+      maxDps: 8.5,
+      maxDurability: 45,
+      repairSec: 2.2,
+      autoCut: true,
       multiCutBonus: 1.0,
       maintenanceFree: false,
       techId: null,
       requiredTechLevel: 0,
-      desc: "初始手动角磨与手锯，长按施压提速 ×1.8"
+      desc: "初始自动慢切手锯（松手也会稳步切割，耐久归零自动冷却恢复），按住施压享 ×2.5 暴爽加速"
     },
     {
       tier: 2,
       id: "cutter_2",
       name: "台式油压锯",
       sprite: "Art/v3/cutter_2",
-      baseDps: 9.0,
-      maxDps: 14.0,
-      maxDurability: 60,
+      baseDps: 12.0,
+      maxDps: 20.0,
+      maxDurability: 75,
       repairSec: 2.0,
       autoCut: true,
       multiCutBonus: 1.0,
       maintenanceFree: false,
       techId: "tech_cutter_tier",
       requiredTechLevel: 1,
-      desc: "开启自动线切，稳定应对 T2 河床青石"
+      desc: "双缸液压高速线切，轻松应对 T2 河床青石"
     },
     {
       tier: 3,
@@ -1000,11 +1000,11 @@
       branch: "windowing",
       era: 1,
       name: "智能开窗分选器",
-      desc: "解锁自动开窗与分流规则：灰皮自动止损、高绿推送线切、按稀有度分送快抛/精雕（保留单石锁单）",
+      desc: "解锁自动开窗与分流规则：灰皮自动止损、高绿自动送切、解锁加工台后自动按品阶分送快抛/精雕（保留单石锁单）",
       maxLevel: 1,
-      requires: [{ type: "tech", id: "lic_t4", level: 1 }],
+      requires: [{ type: "tech", id: "lic_t2", level: 1 }],
       levels: [
-        { cash: 180000, matId: "mat_jade_marrow", matCost: 85, note: "瓶颈②核心：开启智能分选与自动流转" }
+        { cash: 180, matId: "mat_chips", matCost: 10, note: "T2 提前解锁：开启全自动开窗、止损与送切流水线闭环！" }
       ]
     },
     {
@@ -1037,7 +1037,7 @@
       maxLevel: 4,
       requires: [],
       levels: [
-        { cash: 160, matId: "mat_chips", matCost: 14, note: "2阶·台式油压锯（基础DPS 9，开启自动切石）" },
+        { cash: 55, matId: "mat_sand", matCost: 10, note: "2阶·台式油压锯（基础DPS 12，T1 即可提前升级轻松切 T2）" },
         { cash: 2400, matId: "mat_ore_powder", matCost: 90, note: "3阶·金刚石线锯（基础DPS 48，瓶颈①核心）" },
         { cash: 410000, matId: "mat_jade_marrow", matCost: 185, note: "4阶·多线并切机（基础DPS 420，15% 概率额外切出边料副片，瓶颈②核心）" },
         { cash: 120000000, matId: "mat_magma", matCost: 540, note: "5阶·水刀/等离子精切（基础DPS 9500，22% 概率额外切出边料副片，免维护，瓶颈③核心）" }
@@ -1073,9 +1073,9 @@
       name: "自动补石进货",
       desc: "开窗台出现空位时自动买入选定原石（现金不足或负债时自动安全停机）",
       maxLevel: 1,
-      requires: [{ type: "tech", id: "lic_t2", level: 1 }],
+      requires: [],
       levels: [
-        { cash: 260, matId: "mat_chips", matCost: 18, note: "解锁开窗台自动补货开关" }
+        { cash: 30, matId: "mat_sand", matCost: 6, note: "T1 前期即可解锁并默认开启自动补货" }
       ]
     },
     {
@@ -1083,11 +1083,11 @@
       branch: "cutting",
       era: 1,
       name: "自动循环水冷/换丝",
-      desc: "线切机锯丝损耗与冷却水自动维护，彻底解放手动点修",
+      desc: "消除锯丝冷却停顿：耐久耗尽时自动瞬时换丝维护，无缝连切不停机",
       maxLevel: 1,
-      requires: [{ type: "tech", id: "lic_t4", level: 1 }],
+      requires: [{ type: "tech", id: "lic_t3", level: 1 }],
       levels: [
-        { cash: 68000, matId: "mat_jade_marrow", matCost: 48, note: "线切机耐久耗尽后自动瞬时维护" }
+        { cash: 800, matId: "mat_ore_powder", matCost: 18, note: "T3 解锁：线切机免冷却瞬时自动维护" }
       ]
     },
     {
@@ -1193,7 +1193,7 @@
       maxLevel: 1,
       requires: [],
       levels: [
-        { cash: 45, matId: "mat_sand", matCost: 12, note: "解锁 T2 河床青石" }
+        { cash: 35, matId: "mat_sand", matCost: 8, note: "解锁 T2 河床青石" }
       ]
     },
     {
@@ -1205,7 +1205,7 @@
       maxLevel: 1,
       requires: [{ type: "tech", id: "lic_t2", level: 1 }],
       levels: [
-        { cash: 450, matId: "mat_chips", matCost: 15, note: "开启展柜自动变现与悬赏需求自动护锁" }
+        { cash: 85, matId: "mat_chips", matCost: 6, note: "T2 前期即可解锁自动变现与低阶毛料清仓" }
       ]
     },
     {

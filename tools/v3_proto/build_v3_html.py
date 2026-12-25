@@ -18,14 +18,17 @@ OUT_HTML = os.path.join(WS, "灵玉开山_v3流水线试玩版.html")
 OUT_PAGES_HTML = os.path.join(WS, "index.html")
 
 
-def encode_pixel_png(rel_path, native_size=64, is_bg=False):
+def encode_pixel_png(rel_path, native_size=64, is_bg=False, smooth=False):
     full = os.path.join(RES_ROOT, rel_path + ".png")
     im = Image.open(full)
     buf = io.BytesIO()
     if is_bg:
-        im = im.convert("RGB").resize((640, 360), Image.Resampling.NEAREST)
+        im = im.convert("RGB").resize((800, 450), Image.Resampling.LANCZOS if smooth else Image.Resampling.NEAREST)
     else:
-        im = im.convert("RGBA").resize((native_size, native_size), Image.Resampling.NEAREST)
+        im = im.convert("RGBA")
+        if im.size != (native_size, native_size):
+            resamp = Image.Resampling.LANCZOS if smooth else Image.Resampling.NEAREST
+            im = im.resize((native_size, native_size), resamp)
     im.save(buf, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
@@ -35,18 +38,18 @@ def main():
         manifest = json.load(f)
 
     assets = {}
-    # Reuse crisp pixel art (skip obsolete mechanical arms)
-    for cat, sz, bg in (
-        ("stones", 64, False),
-        ("jades", 64, False),
-        ("materials", 64, False),
-        ("ui", 64, False),
-        ("backgrounds", 640, True),
+    # High-craft resolution preservation (96px stones & jades with LANCZOS instead of 64px NEAREST crush!)
+    for cat, sz, bg, sm in (
+        ("stones", 96, False, True),
+        ("jades", 96, False, True),
+        ("materials", 64, False, True),
+        ("ui", 64, False, True),
+        ("backgrounds", 800, True, False),
     ):
         for p in manifest.get(cat, []):
-            assets[p] = encode_pixel_png(p, sz, bg)
+            assets[p] = encode_pixel_png(p, sz, bg, sm)
 
-    # Bundle all v3 dedicated pixel assets from Resources/Art/v3/*.png
+    # Bundle all v3/v5 dedicated pixel assets from Resources/Art/v3/*.png
     v3_dir = os.path.join(RES_ROOT, "Art", "v3")
     if os.path.isdir(v3_dir):
         for fn in sorted(os.listdir(v3_dir)):
@@ -55,7 +58,8 @@ def main():
             stem = os.path.splitext(fn)[0]
             rel = f"Art/v3/{stem}"
             is_bg = stem.startswith("bg_")
-            assets[rel] = encode_pixel_png(rel, 640 if is_bg else 64, is_bg=is_bg)
+            is_hi = stem.startswith("mech_") or stem.startswith("prod_tier")
+            assets[rel] = encode_pixel_png(rel, 800 if is_bg else (128 if is_hi else 64), is_bg=is_bg, smooth=is_hi)
 
     css = open(os.path.join(PROTO_DIR, "v3_ui.css"), "r", encoding="utf-8").read()
     js_data = open(os.path.join(PROTO_DIR, "v3_data.js"), "r", encoding="utf-8").read()
@@ -97,7 +101,7 @@ def main():
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>《灵玉开山》v3.5 — 3站赌石流水线像素试玩版</title>
+<title>《灵玉开山》v5.0 — 2.5D 物理赌石工坊试玩版</title>
 <link id="dynamic-favicon" rel="icon" href="" />
 <style>
 {css}

@@ -29,6 +29,132 @@
     { id: "cosmic", label: "太初圣玉", cosmic: true },
   ];
 
+  // Visual Connected Blueprint Tech Tree Topology (Scheme B · 100% Pixel-Icon Nodes)
+  const TECH_TREE_LANES_EARTH = [
+    { y: 74, label: "开窗与自动化", color: "#38bdf8" },
+    { y: 198, label: "机台与精雕", color: "#fb923c" },
+    { y: 326, label: "★ 矿证主干", color: "#fbbf24" },
+    { y: 454, label: "玉行与金融", color: "#34d399" },
+  ];
+
+  // 27 Era-1 Tech Nodes across 7 columns (x: 108..1068, step 160) x 4 lanes
+  const EARTH_TREE_NODES = [
+    // Row 0 (y=74): Windowing & Automation
+    { id: "tech_probe_power",   x: 108, y: 74,  short: "强光探窗", icon: "Art/v3/xray_scanner",      tag: "开窗" },
+    { id: "tech_auto_buy",      x: 268, y: 74,  short: "自动进货", icon: "Art/Stones/stone_t1_dmg0", tag: "T1自动", core: true },
+    { id: "tech_saw_dps",       x: 428, y: 74,  short: "锯丝提速", icon: "Art/v3/cutter_5",          tag: "切力" },
+    { id: "tech_expand_cut",    x: 588, y: 74,  short: "线切扩建", icon: "Art/v3/cutter_2",          tag: "工位" },
+    { id: "tech_expand_window", x: 748, y: 74,  short: "开窗扩建", icon: "Art/v3/station_pedestal",  tag: "工位" },
+    { id: "tech_semi_haggle",   x: 908, y: 74,  short: "半明议价", icon: "Art/UI/icon_cash",         tag: "博弈" },
+    { id: "tech_weight_bias",   x: 1068, y: 74, short: "克重偏向", icon: "Art/Jades/drop_imperial",  tag: "出肉" },
+
+    // Row 1 (y=198): Core Machines & Direct License Branching
+    { id: "tech_smart_filter",  x: 108, y: 198, short: "智能分选", icon: "Art/v3/xray_scanner",      tag: "T2自动", core: true },
+    { id: "tech_auto_coolant",  x: 268, y: 198, short: "自动水冷", icon: "Art/v3/cutter_4",          tag: "T3自动" },
+    { id: "tech_polish_tier",   x: 428, y: 198, short: "加工升阶", icon: "Art/v3/prod_tier3_carve",  tag: "核心", core: true },
+    { id: "tech_cutter_tier",   x: 588, y: 198, short: "切石代际", icon: "Art/v3/cutter_3",          tag: "核心", core: true },
+    { id: "tech_polish_speed",  x: 748, y: 198, short: "打磨提速", icon: "Art/v3/prod_tier2_bangle", tag: "加工" },
+    { id: "tech_master_craft",  x: 908, y: 198, short: "大师雕工", icon: "Art/v3/prod_tier4_relic",  tag: "暴击" },
+    { id: "tech_expand_polish", x: 1068, y: 198, short: "加工扩建", icon: "Art/v3/prod_tier1_buckle", tag: "工位" },
+
+    // Row 2 (y=326): ★ Golden Mineral License Backbone (T2 -> T8)
+    { id: "lic_t2", x: 108,  y: 326, short: "T2 河床证", icon: "Art/Stones/stone_t2_dmg0", tag: "T2", backbone: true },
+    { id: "lic_t3", x: 268,  y: 326, short: "T3 山麓证", icon: "Art/Stones/stone_t3_dmg0", tag: "T3", backbone: true },
+    { id: "lic_t4", x: 428,  y: 326, short: "T4 老坑证", icon: "Art/Stones/stone_t4_dmg0", tag: "T4", backbone: true },
+    { id: "lic_t5", x: 588,  y: 326, short: "T5 公盘证", icon: "Art/Stones/stone_t5_dmg0", tag: "D级", backbone: true },
+    { id: "lic_t6", x: 748,  y: 326, short: "T6 熔岩证", icon: "Art/Stones/stone_t6_dmg0", tag: "T6", backbone: true },
+    { id: "lic_t7", x: 908,  y: 326, short: "T7 陨石证", icon: "Art/Stones/stone_t7_dmg0", tag: "A级", backbone: true },
+    { id: "lic_t8", x: 1068, y: 326, short: "T8 深空证", icon: "Art/Stones/stone_t8_dmg0", tag: "T8", backbone: true },
+
+    // Row 3 (y=454): Jade House Economy & Market Automation
+    { id: "tech_auto_sell",      x: 108, y: 454, short: "自动售卖", icon: "Art/v3/prod_tier1_buckle", tag: "自动" },
+    { id: "tech_stone_discount", x: 268, y: 454, short: "进货议价", icon: "Art/Materials/mat_ore_powder", tag: "折扣" },
+    { id: "tech_junk_wage",      x: 428, y: 454, short: "分拣熟手", icon: "Art/UI/icon_junkyard",     tag: "兜底" },
+    { id: "tech_sell_premium",   x: 588, y: 454, short: "渠道溢价", icon: "Art/UI/icon_cash",         tag: "溢价" },
+    { id: "tech_storage_expand", x: 748, y: 454, short: "托盘扩容", icon: "Art/v3/station_pedestal",  tag: "仓储" },
+    { id: "tech_auto_order",     x: 908, y: 454, short: "自动交单", icon: "Art/v3/prod_tier4_relic",  tag: "A级", core: true },
+  ];
+
+  // Directed edges [fromId, toId, softGuide?]
+  const EARTH_TREE_EDGES = [
+    // Backbone T2 -> T8
+    ["lic_t2", "lic_t3"],
+    ["lic_t3", "lic_t4"],
+    ["lic_t4", "lic_t5"],
+    ["lic_t5", "lic_t6"],
+    ["lic_t6", "lic_t7"],
+    ["lic_t7", "lic_t8"],
+    // Direct tech prerequisites (100% synced with v3_data.js early automation pacing!)
+    ["lic_t2", "tech_smart_filter"],
+    ["lic_t2", "tech_auto_sell"],
+    ["lic_t2", "tech_stone_discount"],
+    ["lic_t3", "tech_auto_coolant"],
+    ["tech_polish_tier", "lic_t4"],
+    ["tech_polish_tier", "tech_polish_speed"],
+    ["tech_polish_tier", "tech_master_craft"],
+    ["tech_polish_tier", "tech_expand_polish"],
+    // Soft synergy guides (visually tie machine upgrades together)
+    ["tech_cutter_tier", "tech_saw_dps", true],
+    ["tech_cutter_tier", "tech_expand_cut", true],
+    ["lic_t7", "tech_auto_order", true],
+  ];
+
+  // Era-2 Primordial Gems Cosmic Star-Map (6 Gem Star-Gates + 11 Cosmic Techs)
+  const COSMIC_TREE_NODES = [
+    // Row 0 (y=78): 6 Primordial Gem Star-Gates
+    { id: "gem_space",   isGem: true, x: 108,  y: 78, short: "宙空玉", icon: "Art/v3/gem_space",   tag: "空间" },
+    { id: "gem_time",    isGem: true, x: 294,  y: 78, short: "流光玉", icon: "Art/v3/gem_time",    tag: "时间" },
+    { id: "gem_power",   isGem: true, x: 480,  y: 78, short: "破界玉", icon: "Art/v3/gem_power",   tag: "力量" },
+    { id: "gem_reality", isGem: true, x: 666,  y: 78, short: "点金玉", icon: "Art/v3/gem_reality", tag: "现实" },
+    { id: "gem_mind",    isGem: true, x: 852,  y: 78, short: "鉴心玉", icon: "Art/v3/gem_mind",    tag: "心灵" },
+    { id: "gem_soul",    isGem: true, x: 1038, y: 78, short: "鸿蒙玉", icon: "Art/v3/gem_soul",    tag: "归元" },
+
+    // Row 1 (y=214): Core Cosmic Licenses (T10 -> T13) & Auto X-Ray
+    { id: "tech_auto_xray", x: 108, y: 214, short: "自动 X 光",  icon: "Art/v3/xray_scanner", tag: "法则", core: true },
+    { id: "lic_t10",        x: 294, y: 214, short: "T10 折跃证", icon: "Art/v3/stone_t10",    tag: "T10", backbone: true },
+    { id: "lic_t11",        x: 480, y: 214, short: "T11 时光证", icon: "Art/v3/stone_t11",    tag: "T11", backbone: true },
+    { id: "lic_t12",        x: 666, y: 214, short: "T12 混沌证", icon: "Art/v3/stone_t12",    tag: "T12", backbone: true },
+    { id: "lic_t13",        x: 852, y: 214, short: "T13 奇点证", icon: "Art/v3/stone_t13",    tag: "T13", backbone: true },
+    { id: "cosmic_capstone", isCapstone: true, x: 1038, y: 214, short: "六合共鸣", icon: "Art/v3/stardisk_awake", tag: "三周目" },
+
+    // Row 2 (y=346): Cosmic Law Amplification Techs
+    { id: "tech_xray_speed",    x: 108, y: 346, short: "宙空能谱", icon: "Art/v3/xray_scanner",     tag: "透视" },
+    { id: "tech_time_accel",    x: 294, y: 346, short: "刹那加速", icon: "Art/v3/gem_time",         tag: "全速" },
+    { id: "tech_cosmic_cutter", x: 480, y: 346, short: "破界星刃", icon: "Art/v3/cutter_5",         tag: "切力" },
+    { id: "tech_reality_luck",  x: 666, y: 346, short: "造化点金", icon: "Art/Jades/drop_starcore", tag: "因果" },
+    { id: "tech_mind_empire",   x: 852, y: 346, short: "通灵帝国", icon: "Art/UI/icon_cash",        tag: "金融" },
+
+    // Row 3 (y=462): Earth HQ Feedback under Space Gem
+    { id: "tech_earth_hq_boost", x: 108, y: 462, short: "地球反哺", icon: "Art/UI/icon_cash", tag: "秒产" },
+  ];
+
+  const COSMIC_TREE_EDGES = [
+    // Gem progression ring
+    ["gem_space", "gem_time", true],
+    ["gem_time", "gem_power", true],
+    ["gem_power", "gem_reality", true],
+    ["gem_reality", "gem_mind", true],
+    ["gem_mind", "gem_soul", true],
+    // Cosmic license chain
+    ["lic_t10", "lic_t11"],
+    ["lic_t11", "lic_t12"],
+    ["lic_t12", "lic_t13"],
+    ["lic_t13", "cosmic_capstone", true],
+    // Gem -> Tech causality
+    ["gem_space", "tech_auto_xray"],
+    ["tech_auto_xray", "tech_xray_speed", true],
+    ["tech_xray_speed", "tech_earth_hq_boost", true],
+    ["gem_time", "lic_t10"],
+    ["lic_t10", "tech_time_accel", true],
+    ["gem_power", "lic_t11"],
+    ["lic_t11", "tech_cosmic_cutter", true],
+    ["gem_reality", "lic_t12"],
+    ["lic_t12", "tech_reality_luck", true],
+    ["gem_mind", "lic_t13"],
+    ["lic_t13", "tech_mind_empire", true],
+    ["gem_soul", "cosmic_capstone"],
+  ];
+
   const RED_EYE_TOOLTIP =
     "红眼狂怒触发条件：银行逾期违约 或 连续切垮 3 块原石（冷却 90s）。期间 60s 内手操切石/开窗×2、垃圾场打工×2、下 2 块原石保底去废渣！";
 
@@ -249,7 +375,7 @@
 
   function makeShowcaseGroupKey(it) {
     if (!it) return "";
-    return `${it.tier || 1}|${it.dropId || it.name || ""}|${it.polishTier || 1}|${it.isCrit ? 1 : 0}`;
+    return `${it.tier || 1}|${it.dropId || it.name || ""}|${it.craftTier || it.polishTier || 1}|${it.polishTier || 1}|${it.isCrit ? 1 : 0}`;
   }
 
   function groupShowcaseItems(showcase, E) {
@@ -486,6 +612,11 @@
       }
     }
     return "";
+  }
+
+  function checkReqSatisfied(req, state) {
+    const reason = describeReq(req, state);
+    return { ok: !reason, reason };
   }
 
   function evalCanBuyTech(tech, state) {
@@ -1007,9 +1138,9 @@
         ctx.globalAlpha = 1;
       }
 
-      // Continuous tier-specific cutting sparks for active cutters
+      // Continuous tier-specific cutting sparks for active cutters (Tier 1 autoCut enabled!)
       const cutterTier = Math.min(5, 1 + ((state && state.techLevels && state.techLevels.tech_cutter_tier) || 0));
-      const cutterAutoCut = cutterTier >= 2;
+      const cutterAutoCut = true;
       const tierSparkColors =
         cutterTier === 5
           ? ["#c084fc", "#38bdf8", "#ffffff", "#e879f9"]
@@ -1025,12 +1156,13 @@
         const cutSlots = (state && state.cutSlots) || [];
         for (let i = 0; i < cutSlots.length; i++) {
           const sl = cutSlots[i];
-          if (sl && sl.stoneId && sl.hpCur > 0 && sl.durability > 0 && !sl.repairing) {
+          if (sl && sl.stoneId && (sl.transitRemaining || 0) <= 0 && sl.hpCur > 0 && sl.durability > 0 && !sl.repairing) {
             const holding = !!sl.holdingBoost || UI.heldCutterSlots.has(i);
             if (!cutterAutoCut && !holding) continue;
-            const vp = cutViewportEls[i];
-            if (vp) {
-              const pos = this.centerOf(vp);
+            const pos = (typeof Stage25D !== "undefined" && Stage25D.getStationStagePos)
+              ? Stage25D.getStationStagePos(2, i)
+              : (cutViewportEls[i] ? this.centerOf(cutViewportEls[i]) : null);
+            if (pos) {
               this.spawnSparks(
                 pos.x,
                 pos.y - 4,
@@ -1045,7 +1177,7 @@
 
       // Subtle warm grinding-wheel sparks during Era 1 window rubbing
       this.winSparkAccum += dt;
-      if (this.winSparkAccum >= 0.11 && Array.isArray(winViewportEls)) {
+      if (this.winSparkAccum >= 0.11) {
         this.winSparkAccum = 0;
         const wSlots = (state && state.windowSlots) || [];
         const canXray = hasSpaceGem(state);
@@ -1053,9 +1185,10 @@
           const sl = wSlots[i];
           if (sl && sl.working) {
             const slotXray = canXray && (sl.mode === "xray" || UI.windowMode === "xray");
-            const vp = winViewportEls[i];
-            if (vp) {
-              const pos = this.centerOf(vp);
+            const pos = (typeof Stage25D !== "undefined" && Stage25D.getStationStagePos)
+              ? Stage25D.getStationStagePos(1, i)
+              : (winViewportEls && winViewportEls[i] ? this.centerOf(winViewportEls[i]) : null);
+            if (pos) {
               if (slotXray) {
                 this.spawnSparks(pos.x, pos.y - 4, 2, false, ["#38bdf8", "#bae6fd", "#c084fc"]);
               } else {
@@ -1183,6 +1316,953 @@
         ctx.strokeText(f.text, Math.round(f.x), Math.round(f.y));
         ctx.fillStyle = f.color;
         ctx.fillText(f.text, Math.round(f.x), Math.round(f.y));
+      }
+      ctx.globalAlpha = 1;
+    },
+  };
+
+  // ========================================================================
+  // 2.5D LIVING PHYSICAL WORKBENCH ENGINE (SpriteCache + Stage25D)
+  // High-Craft 128px Machine Sprites + 96px Stones/Jades + 1.0s Conveyors
+  // + Overhead Mechanical Gantry Claw (Raw Tray -> Lathe) + Chute Drops!
+  // ========================================================================
+
+  const SpriteCache = {
+    map: new Map(),
+    get(keyOrUri) {
+      if (!keyOrUri || typeof Image === "undefined") return null;
+      const uri = String(keyOrUri).startsWith("data:") ? keyOrUri : asset(keyOrUri);
+      if (!uri) return null;
+      let rec = this.map.get(uri);
+      if (!rec) {
+        const img = new Image();
+        rec = { img, ready: false };
+        img.onload = () => { rec.ready = true; };
+        img.src = uri;
+        if (img.complete && img.naturalWidth > 0) rec.ready = true;
+        this.map.set(uri, rec);
+      }
+      return rec.ready && rec.img.naturalWidth > 0 ? rec.img : null;
+    },
+  };
+
+  function hashUidFloat(str, salt) {
+    let h = (2166136261 ^ (salt || 0)) >>> 0;
+    const s = String(str || "item");
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return (h % 10000) / 10000;
+  }
+
+  // Clipped Organic Voronoi Polygon Partitioner for Multi-Window Stone Crust (N = 2..10 irregular regions!)
+  const STONE_PATCH_CACHE = new Map();
+  function clipPolyHalfPlane(poly, px, py, nx, ny) {
+    const out = [];
+    const n = poly.length;
+    if (!n) return out;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % n];
+      const da = (a.x - px) * nx + (a.y - py) * ny;
+      const db = (b.x - px) * nx + (b.y - py) * ny;
+      if (da >= 0) out.push(a);
+      if ((da >= 0 && db < 0) || (da < 0 && db >= 0)) {
+        const t = da / (da - db);
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+    }
+    return out;
+  }
+
+  function getStonePatchCells(seedKey, count, radius) {
+    const cnt = Math.max(2, Math.min(12, Math.round(count || 10)));
+    const rKey = Math.round(radius || 18);
+    const cacheKey = `${seedKey}|${cnt}|${rKey}`;
+    const hit = STONE_PATCH_CACHE.get(cacheKey);
+    if (hit) return hit;
+
+    // 1. Irregular natural rock silhouette contour (slightly flatter base, jagged perimeter)
+    const contour = [];
+    const verts = 12;
+    for (let k = 0; k < verts; k++) {
+      const ang = (k / verts) * Math.PI * 2 + (hashUidFloat(seedKey, 100 + k) - 0.5) * 0.16;
+      const radScale = 0.74 + hashUidFloat(seedKey, 200 + k) * 0.22;
+      const rx = Math.cos(ang) * rKey * radScale;
+      let ry = Math.sin(ang) * rKey * radScale * 0.88;
+      if (ry > rKey * 0.62) ry = rKey * 0.62;
+      contour.push({ x: rx, y: ry });
+    }
+
+    // 2. Well-distributed organic jittered seed points inside contour
+    const seeds = [];
+    const golden = 2.39996323;
+    const baseAngle = hashUidFloat(seedKey, 31) * Math.PI * 2;
+    for (let i = 0; i < cnt; i++) {
+      const dist = rKey * 0.58 * Math.sqrt((i + 0.45) / cnt);
+      const ang = baseAngle + i * golden + (hashUidFloat(seedKey, 300 + i) - 0.5) * 0.55;
+      seeds.push({
+        x: Math.cos(ang) * dist + (hashUidFloat(seedKey, 400 + i) - 0.5) * (rKey * 0.14),
+        y: Math.sin(ang) * dist * 0.84 + (hashUidFloat(seedKey, 500 + i) - 0.5) * (rKey * 0.12),
+      });
+    }
+
+    // 3. Exact clipped Voronoi cell per seed + 10% inward crust-seam bevel
+    const cells = [];
+    for (let i = 0; i < cnt; i++) {
+      let poly = contour.slice();
+      const si = seeds[i];
+      for (let j = 0; j < cnt; j++) {
+        if (i === j || poly.length < 3) continue;
+        const sj = seeds[j];
+        const mx = (si.x + sj.x) * 0.5;
+        const my = (si.y + sj.y) * 0.5;
+        poly = clipPolyHalfPlane(poly, mx, my, si.x - sj.x, si.y - sj.y);
+      }
+      if (poly.length >= 3) {
+        let cx = 0, cy = 0;
+        for (let k = 0; k < poly.length; k++) { cx += poly[k].x; cy += poly[k].y; }
+        cx /= poly.length;
+        cy /= poly.length;
+        const inset = poly.map((p) => ({
+          x: cx + (p.x - cx) * 0.88,
+          y: cy + (p.y - cy) * 0.88,
+        }));
+        cells.push({ poly: inset, cx, cy });
+      } else {
+        cells.push({ poly: [], cx: si.x, cy: si.y });
+      }
+    }
+
+    if (STONE_PATCH_CACHE.size > 96) {
+      STONE_PATCH_CACHE.clear();
+    }
+    STONE_PATCH_CACHE.set(cacheKey, cells);
+    return cells;
+  }
+
+  const Stage25D = {
+    canvas: null,
+    ctx: null,
+    wrapEl: null,
+    stageEl: null,
+    w: 960,
+    h: 420,
+    dpr: 1,
+    t: 0,
+    transits: [], // { kind: "belt1"|"belt2"|"clawLift"|"finDrop", p, dur, ... }
+    steams: [],
+    hitBoxes: [], // { type: "st1"|"st2"|"st3"|"st3Mode"|"st3Locked", idx, x, y, w, h }
+    stationCoords: { 1: [], 2: [], 3: [] }, // cached canvas-space centers
+    hoverKey: "",
+
+    attach(canvas, wrapEl, stageEl) {
+      this.canvas = canvas;
+      this.wrapEl = wrapEl;
+      this.stageEl = stageEl;
+      if (!canvas) return;
+      this.ctx = canvas.getContext("2d");
+      this.resize();
+      window.addEventListener("resize", () => this.resize());
+    },
+
+    resize() {
+      if (!this.canvas || !this.wrapEl) return;
+      const r = this.wrapEl.getBoundingClientRect();
+      this.w = Math.max(360, Math.floor(r.width || 960));
+      this.h = Math.max(220, Math.floor(r.height || 400));
+      this.dpr = Math.min(2, window.devicePixelRatio || 1);
+      this.canvas.width = Math.floor(this.w * this.dpr);
+      this.canvas.height = Math.floor(this.h * this.dpr);
+      if (this.ctx) {
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
+      }
+    },
+
+    pushTransit(ev) {
+      if (!ev) return;
+      if (this.transits.length > 18) this.transits.shift();
+      this.transits.push(Object.assign({ p: 0, dur: ev.duration || 1.0 }, ev));
+    },
+
+    getStationStagePos(stationNum, slotIdx) {
+      const c = this.stationCoords[stationNum] && this.stationCoords[stationNum][slotIdx || 0];
+      if (!c || !this.canvas || !this.stageEl) return null;
+      const cr = this.canvas.getBoundingClientRect();
+      const sr = this.stageEl.getBoundingClientRect();
+      return {
+        x: (cr.left - sr.left) + c.x,
+        y: (cr.top - sr.top) + c.y,
+      };
+    },
+
+    hitTest(clientX, clientY) {
+      if (!this.canvas) return null;
+      const r = this.canvas.getBoundingClientRect();
+      const x = clientX - r.left;
+      const y = clientY - r.top;
+      for (let i = this.hitBoxes.length - 1; i >= 0; i--) {
+        const hb = this.hitBoxes[i];
+        if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+          return Object.assign({ cx: x, cy: y, normX: x / Math.max(1, r.width), normY: y / Math.max(1, r.height) }, hb);
+        }
+      }
+      return null;
+    },
+
+    drawGear(ctx, cx, cy, r, rot, fill, hi) {
+      const x = Math.round(cx), y = Math.round(cy);
+      ctx.save();
+      for (let i = 0; i < 8; i++) {
+        const a = rot + (i * Math.PI) / 4;
+        const tx = Math.round(x + Math.cos(a) * (r + 2));
+        const ty = Math.round(y + Math.sin(a) * (r + 2));
+        ctx.fillStyle = "#100c09";
+        ctx.fillRect(tx - 2, ty - 2, 5, 5);
+        ctx.fillStyle = fill;
+        ctx.fillRect(tx - 1, ty - 1, 3, 3);
+      }
+      ctx.fillStyle = "#100c09";
+      ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = fill;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hi || "#fef08a";
+      ctx.fillRect(x - Math.max(1, Math.round(r * 0.45)), y - Math.max(1, Math.round(r * 0.45)), Math.max(2, Math.round(r * 0.8)), 2);
+      ctx.fillStyle = "#100c09";
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+      ctx.restore();
+    },
+
+    drawBelt(ctx, x1, x2, cy, t, isEra2, active) {
+      const lx = Math.round(x1), rx = Math.round(x2), y = Math.round(cy);
+      const bw = Math.max(24, rx - lx);
+      const bh = 24;
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.fillRect(lx, y + 11, bw, 7);
+      // 2.5D Outer steel frame + extruded front wall
+      ctx.fillStyle = "#0b0908";
+      ctx.fillRect(lx - 1, y - 13, bw + 2, bh + 9);
+      ctx.fillStyle = isEra2 ? "#152340" : "#261c14";
+      ctx.fillRect(lx, y + 10, bw, 5);
+      ctx.fillStyle = isEra2 ? "#253a66" : "#443628";
+      ctx.fillRect(lx, y - 12, bw, bh);
+      // Top bevel rail
+      ctx.fillStyle = isEra2 ? "#5987cc" : "#7d6448";
+      ctx.fillRect(lx, y - 12, bw, 2);
+      // Recessed dark rubber tread track
+      ctx.fillStyle = "#11131a";
+      ctx.fillRect(lx + 3, y - 8, bw - 6, 16);
+      // Scrolling ribbed belt slats (strictly left -> right)
+      const spd = active ? 56 : 20;
+      const shift = Math.floor((t * spd) % 14);
+      ctx.fillStyle = isEra2 ? (active ? "#38bdf8" : "#2b4a7a") : (active ? "#b89660" : "#6b5a47");
+      for (let sx = lx + 5 + shift; sx < rx - 5; sx += 14) {
+        ctx.fillRect(sx, y - 6, 4, 12);
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(sx, y - 6, 1, 12);
+        ctx.fillStyle = isEra2 ? (active ? "#38bdf8" : "#2b4a7a") : (active ? "#b89660" : "#6b5a47");
+      }
+      // Left & right turning 8-tooth drive rollers
+      const rot = t * (active ? 6.5 : 2.0);
+      this.drawGear(ctx, lx + 4, y, 5, rot, isEra2 ? "#38bdf8" : "#d4a246", "#ffffff");
+      this.drawGear(ctx, rx - 4, y, 5, rot, isEra2 ? "#38bdf8" : "#d4a246", "#ffffff");
+    },
+
+    drawMicroBar(ctx, x, y, w, h, frac, fillCol, text) {
+      const rx = Math.round(x), ry = Math.round(y), rw = Math.round(w), rh = Math.round(h);
+      ctx.fillStyle = "rgba(8,10,14,0.88)";
+      ctx.fillRect(rx - 1, ry - 1, rw + 2, rh + 2);
+      ctx.fillStyle = "#1d2430";
+      ctx.fillRect(rx, ry, rw, rh);
+      const fw = Math.max(0, Math.min(rw, Math.round(rw * Math.max(0, Math.min(1, frac)))));
+      if (fw > 0) {
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(rx, ry, fw, rh);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(rx, ry, fw, Math.max(1, Math.floor(rh * 0.35)));
+      }
+      if (text) {
+        ctx.font = '700 10px "Consolas", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#080a0f";
+        ctx.fillText(text, rx + rw * 0.5 + 1, ry + rh * 0.5 + 1);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(text, rx + rw * 0.5, ry + rh * 0.5);
+      }
+    },
+
+    drawPillTag(ctx, cx, cy, text, bg, border, txtCol) {
+      ctx.font = '700 11px "Microsoft YaHei", "Consolas", sans-serif';
+      const tw = Math.ceil(ctx.measureText(text).width);
+      const pw = tw + 14;
+      const ph = 19;
+      const rx = Math.round(cx - pw * 0.5);
+      const ry = Math.round(cy - ph * 0.5);
+      ctx.fillStyle = bg || "rgba(15,12,9,0.9)";
+      ctx.fillRect(rx, ry, pw, ph);
+      ctx.strokeStyle = border || "#5e4b35";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx + 0.5, ry + 0.5, pw - 1, ph - 1);
+      ctx.fillStyle = txtCol || "#f3ede2";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, Math.round(cx), Math.round(cy) + 0.5);
+      return { x: rx, y: ry, w: pw, h: ph };
+    },
+
+    drawSpriteCentered(ctx, img, cx, cy, size, alpha) {
+      if (!img) return;
+      ctx.save();
+      if (alpha != null) ctx.globalAlpha = alpha;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, Math.round(cx - size * 0.5), Math.round(cy - size * 0.5), Math.round(size), Math.round(size));
+      ctx.restore();
+    },
+
+    drawStonePatches(ctx, cx, cy, stoneSz, seedKey, patchCount, openedPatches, showOutlineHint, activePatchIdx) {
+      const radius = Math.max(10, stoneSz * 0.41);
+      const cells = getStonePatchCells(seedKey || "stone", patchCount || 10, radius);
+      const openedMap = new Map();
+      if (Array.isArray(openedPatches)) {
+        for (let i = 0; i < openedPatches.length; i++) {
+          const p = openedPatches[i];
+          if (p && p.patchIdx != null) openedMap.set(p.patchIdx, p);
+        }
+      }
+
+      ctx.save();
+      for (let i = 0; i < cells.length; i++) {
+        const cell = cells[i];
+        if (!cell || cell.poly.length < 3) continue;
+        const rev = openedMap.get(i);
+        if (!rev && !showOutlineHint) continue;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + cell.poly[0].x, cy + cell.poly[0].y);
+        for (let k = 1; k < cell.poly.length; k++) {
+          ctx.lineTo(cx + cell.poly[k].x, cy + cell.poly[k].y);
+        }
+        ctx.closePath();
+
+        if (rev) {
+          ctx.fillStyle = rev.color || "#34d399";
+          ctx.globalAlpha = 0.88;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "rgba(8, 12, 10, 0.82)";
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          // Crystalline jade specular highlight inside the irregular peeled patch
+          ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+          ctx.beginPath();
+          ctx.arc(cx + cell.cx - 1.5, cy + cell.cy - 1.5, Math.max(1.2, radius * 0.085), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (showOutlineHint) {
+          ctx.strokeStyle = i === activePatchIdx ? "rgba(253, 224, 71, 0.52)" : "rgba(255, 255, 255, 0.13)";
+          ctx.lineWidth = i === activePatchIdx ? 1.2 : 0.75;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      const targetCell = cells[Math.max(0, Math.min(cells.length - 1, activePatchIdx || 0))];
+      return targetCell ? { x: cx + targetCell.cx, y: cy + targetCell.cy } : { x: cx, y: cy };
+    },
+
+    updateAndDraw(dt, state, stats) {
+      if (!this.ctx || !this.wrapEl || !state) return;
+      if (UI.bossActive || UI.activeSysModal) return;
+
+      // Auto-sync canvas size if container height changed (e.g. trays toggled or sidebar collapsed)
+      const wr = this.wrapEl.getBoundingClientRect();
+      if (Math.abs(wr.width - this.w) > 2 || Math.abs(wr.height - this.h) > 2) {
+        this.resize();
+      }
+
+      const ctx = this.ctx;
+      const W = this.w;
+      const H = this.h;
+      this.t += dt;
+      const t = this.t;
+      const isEra2 = (state.era || 1) >= 2;
+      const isEra3 = (state.era || 1) >= 3;
+      const redEyeOn = !!(state.redEye && state.redEye.active);
+      const canXray = hasSpaceGem(state);
+      const isXrayMode = canXray && UI.windowMode === "xray";
+
+      this.hitBoxes = [];
+      this.stationCoords = { 1: [], 2: [], 3: [] };
+
+      // 1. 2.5D WORKSHOP TABLETOP / TITANIUM SPACE DECK BACKGROUND
+      ctx.clearRect(0, 0, W, H);
+      if (isEra2) {
+        const bgImg = SpriteCache.get("Art/v3/bg_space_station");
+        ctx.fillStyle = "#090f1f";
+        ctx.fillRect(0, 0, W, H);
+        if (bgImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.24;
+          ctx.drawImage(bgImg, 0, 0, W, H);
+          ctx.restore();
+        }
+        // Subtle 2.5D titanium deck panel lines + blueprint grid
+        ctx.strokeStyle = "rgba(56,189,248,0.08)";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 36) {
+          ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, H); ctx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 36) {
+          ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(W, gy + 0.5); ctx.stroke();
+        }
+      } else {
+        // Warm dark ebony timber workbench planks + subtle bg_workbench texture
+        ctx.fillStyle = "#1d140d";
+        ctx.fillRect(0, 0, W, H);
+        for (let py = 0; py < H; py += 28) {
+          ctx.fillStyle = (py / 28) % 2 === 0 ? "#231810" : "#1c130c";
+          ctx.fillRect(0, py, W, 27);
+          ctx.fillStyle = "#120c07";
+          ctx.fillRect(0, py + 27, W, 1);
+        }
+        const bgImg = SpriteCache.get("Art/Backgrounds/bg_workbench");
+        if (bgImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.16;
+          ctx.drawImage(bgImg, 0, 0, W, H);
+          ctx.restore();
+        }
+        // Warm overhead workshop lantern spotlight pool
+        const lg = ctx.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.44, Math.max(W, H) * 0.62);
+        lg.addColorStop(0, "rgba(252,211,77,0.12)");
+        lg.addColorStop(0.6, "rgba(0,0,0,0.06)");
+        lg.addColorStop(1, "rgba(0,0,0,0.44)");
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Overhead brass/titanium rail beam for the Mechanical Gantry Claw (spanning Raw Tray -> Station 3)
+      const railY = 14;
+      ctx.fillStyle = isEra2 ? "#14203b" : "#2c2015";
+      ctx.fillRect(16, railY - 4, W - 32, 8);
+      ctx.fillStyle = isEra2 ? "#476ea8" : "#80623c";
+      ctx.fillRect(16, railY - 4, W - 32, 2);
+      ctx.fillStyle = "#0a0806";
+      ctx.fillRect(16, railY + 4, W - 32, 2);
+
+      // Compute 1..3 parallel 2.5D lanes
+      const activeWin = stats.activeWindowSlots || 1;
+      const activeCut = stats.activeCutSlots || 1;
+      const polishTierLv = (state.techLevels && state.techLevels.tech_polish_tier) || 0;
+      const activePol = polishTierLv > 0 ? (stats.activePolishSlots || 1) : 0;
+      const laneCount = Math.max(1, Math.min(3, Math.max(activeWin, activeCut, activePol)));
+
+      const X1 = Math.round(W * 0.17);
+      const X2 = Math.round(W * 0.50);
+      const X3 = Math.round(W * 0.83);
+      const padTop = 34;
+      const padBot = 26;
+      const availH = Math.max(140, H - padTop - padBot);
+      const laneStep = availH / laneCount;
+      const machSize = Math.max(82, Math.min(138, Math.floor(Math.min(laneStep * 0.84, W * 0.155))));
+      const halfM = machSize * 0.5;
+
+      const cutterTier = Math.min(5, 1 + ((state.techLevels && state.techLevels.tech_cutter_tier) || 0));
+      const cutterSpr = SpriteCache.get(`Art/v3/mech_st2_lv${cutterTier}`);
+      const st1Spr = SpriteCache.get(isXrayMode ? "Art/v3/mech_st1_xray" : "Art/v3/mech_st1_grinder");
+      const st3Spr = polishTierLv > 0 ? SpriteCache.get(`Art/v3/mech_st3_lv${Math.min(4, polishTierLv)}`) : null;
+      const selStone = stoneById(state.selectedStoneId);
+      const selPrice = selStone && typeof getEngine().getStoneDiscountedPrice === "function"
+        ? getEngine().getStoneDiscountedPrice(selStone.id)
+        : (selStone ? selStone.price : 5);
+
+      const hasBelt1Transit = (state.cutSlots || []).some((c) => c && c.stoneId && (c.transitRemaining || 0) > 0);
+      const hasBelt2Transit =
+        (state.polishSlots || []).some((p) => p && p.rawItem && (p.transitRemaining || 0) > 0 && p.transitKind === "belt2") ||
+        (Array.isArray(state.inTransitRaw) && state.inTransitRaw.length > 0);
+      const belt1Active = hasBelt1Transit || (state.windowSlots || []).some(Boolean);
+      const belt2Active = hasBelt2Transit || (state.polishSlots || []).some(Boolean);
+
+      // 2. DRAW EACH 2.5D ASSEMBLY LANE
+      for (let i = 0; i < laneCount; i++) {
+        const ly = Math.round(padTop + laneStep * (i + 0.5) - 4);
+        const bedY = Math.round(ly + machSize * 0.11); // exact stone/jade resting center inside 128px machine sprites!
+
+        this.stationCoords[1][i] = { x: X1, y: bedY };
+        this.stationCoords[2][i] = { x: X2, y: bedY };
+        this.stationCoords[3][i] = { x: X3, y: bedY };
+
+        // Conveyors A & B behind the machines
+        if (i < activeWin || i < activeCut) {
+          this.drawBelt(ctx, X1 + halfM * 0.72, X2 - halfM * 0.72, bedY + 2, t, isEra2, belt1Active);
+        }
+        if (i < activeCut || i < activePol) {
+          this.drawBelt(ctx, X2 + halfM * 0.72, X3 - halfM * 0.72, bedY + 2, t, isEra2, belt2Active);
+        }
+
+        // ---- STATION 1: GRINDING WHEEL WINDOW BENCH / X-RAY ARCH ----
+        if (i < activeWin) {
+          const ws = state.windowSlots && state.windowSlots[i];
+          const isHover1 = this.hoverKey === `st1:${i}`;
+          const isSelected1 = UI.selectedSt1Slot === i;
+
+          // Grounded 2.5D shadow under machine
+          ctx.fillStyle = "rgba(0,0,0,0.42)";
+          ctx.fillRect(Math.round(X1 - halfM * 0.8), Math.round(ly + halfM * 0.72), Math.round(machSize * 0.8), 10);
+
+          if (isSelected1 || isHover1) {
+            ctx.save();
+            ctx.strokeStyle = isSelected1 ? "#fde047" : "rgba(252,211,77,0.55)";
+            ctx.lineWidth = isSelected1 ? 2 : 1.5;
+            ctx.strokeRect(Math.round(X1 - halfM), Math.round(ly - halfM * 0.85), Math.round(machSize), Math.round(machSize * 0.92));
+            ctx.restore();
+          }
+
+          this.drawSpriteCentered(ctx, st1Spr, X1, ly, machSize);
+
+          if (!ws) {
+            // Empty stone clamp bed: click right on machine to buy!
+            const canBuy = (state.cash || 0) >= selPrice;
+            const pulse = 0.55 + 0.35 * Math.sin(t * 4 + i);
+            ctx.save();
+            ctx.globalAlpha = canBuy ? pulse : 0.35;
+            ctx.strokeStyle = canBuy ? "#fbbf24" : "#64748b";
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(Math.round(X1 - 22), Math.round(bedY - 16), 44, 30);
+            ctx.restore();
+            this.drawPillTag(
+              ctx,
+              X1,
+              ly + halfM * 0.72,
+              canBuy ? `+ 进货 T${selStone ? selStone.tier : 1} (${fmtCash(selPrice)})` : "现金不足",
+              "rgba(18,14,10,0.92)",
+              canBuy ? "#d97706" : "#475569",
+              canBuy ? "#fef08a" : "#94a3b8"
+            );
+          } else {
+            const stCfg = stoneById(ws.stoneId);
+            const stImg = SpriteCache.get(stoneSprite(stCfg, 0));
+            const stSz = Math.round(machSize * 0.44);
+            this.drawSpriteCentered(ctx, stImg, X1 - 2, bedY - 2, stSz);
+
+            const slotXray = canXray && (ws.mode === "xray" || isXrayMode);
+            let grindTarget = { x: X1 - 2, y: bedY - 2 };
+
+            // Irregular multi-patch Voronoi window regions matching required window count!
+            if (!slotXray && !ws.xrayDone) {
+              const pCount = ws.patchCount || Math.max(2, Math.ceil(100 / Math.max(5, stats.windowInfoStep || 10)));
+              let patches = Array.isArray(ws.openedPatches) ? ws.openedPatches : [];
+              // Backward compat for old saves opened before v5.1 patch tracking
+              if (!patches.length && (ws.windowsOpened || 0) > 0 && Array.isArray(ws.clues) && ws.clues.length) {
+                patches = ws.clues.slice(0, pCount).map((c, idxP) => ({ patchIdx: idxP, color: c.color || "#34d399" }));
+              }
+              const showHint = isHover1 || isSelected1 || ws.working || patches.length > 0;
+              grindTarget = this.drawStonePatches(
+                ctx,
+                X1 - 2,
+                bedY - 2,
+                stSz,
+                ws.uid || ws.stoneId,
+                pCount,
+                patches,
+                showHint,
+                ws.activePatchIdx != null ? ws.activePatchIdx : patches.length
+              );
+            }
+
+            // Live animated grinding wheel targeting the EXACT next irregular patch OR X-ray scan curtain!
+            if (ws.working) {
+              if (slotXray) {
+                const scanY = bedY - 16 + Math.sin(t * 7) * 14;
+                ctx.fillStyle = "rgba(56,189,248,0.28)";
+                ctx.fillRect(Math.round(X1 - halfM * 0.62), Math.round(scanY - 5), Math.round(machSize * 0.62), 10);
+                ctx.fillStyle = "#e0f2fe";
+                ctx.fillRect(Math.round(X1 - halfM * 0.62), Math.round(scanY), Math.round(machSize * 0.62), 2);
+              } else {
+                const gx = grindTarget.x + Math.sin(t * 26) * 3.5;
+                const gy = grindTarget.y - 4 + Math.cos(t * 20) * 2.2;
+                this.drawGear(ctx, gx, gy, 7, t * 24, "#cbd5e1", "#ffffff");
+                ctx.fillStyle = "#fde047";
+                ctx.fillRect(Math.round(gx - 2), Math.round(gy + 5), 5, 2);
+              }
+            }
+
+            if (ws.gemIntercepted) {
+              const rPulse = 22 + Math.sin(t * 9) * 4;
+              ctx.strokeStyle = "#f472b6";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(X1, bedY - 2, rPulse, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            // Micro progress bar & status tag below machine
+            const barW = Math.round(machSize * 0.88);
+            const prog = ws.working ? (ws.progress || 0) : ((ws.infoPct || 0) / 100);
+            const barCol = ws.gemIntercepted ? "#f472b6" : (slotXray ? "#38bdf8" : "#eab308");
+            const barTxt = ws.gemIntercepted
+              ? "★ 捕获太初圣玉!"
+              : (ws.working ? (slotXray ? `透视 ${Math.round(prog * 100)}%` : `砂轮擦窗 ${Math.round(prog * 100)}%`) : `探明 ${Math.round(ws.infoPct || 0)}% · 点此操作`);
+            this.drawMicroBar(ctx, X1 - barW * 0.5, ly + halfM * 0.60, barW, 14, prog, barCol, barTxt);
+
+            if (ws.xrayDone || (ws.windowsOpened || 0) > 0) {
+              const tagTxt = ws.gemIntercepted
+                ? "点击送切亲手开箱!"
+                : `半明 ${fmtCash(ws.semiOffer || 0)}${ws.lockedManual ? " 🔒" : ""}`;
+              this.drawPillTag(ctx, X1, ly + halfM * 0.82, tagTxt, "rgba(14,18,26,0.92)", ws.gemIntercepted ? "#f472b6" : "#34d399", ws.gemIntercepted ? "#fbcfe8" : "#6ee7b7");
+            }
+          }
+
+          this.hitBoxes.push({ type: "st1", idx: i, x: X1 - halfM, y: ly - halfM * 0.9, w: machSize, h: machSize * 1.15 });
+        }
+
+        // ---- STATION 2: 5-TIER DISTINCT CUTTER MACHINE (STRICTLY WAITS UNTIL BELT A ARRIVES!) ----
+        if (i < activeCut) {
+          const cs = state.cutSlots && state.cutSlots[i];
+          const inBelt1 = !!(cs && cs.stoneId && (cs.transitRemaining || 0) > 0);
+          const arrived = !!(cs && cs.stoneId && !inBelt1);
+          const jammed = !!(cs && ((cs.durability || 0) <= 0 || cs.repairing));
+          const holding = arrived && !jammed && (UI.heldCutterSlots.has(i) || (cs.manualBoostPulseSec || 0) > 0);
+          const isHover2 = this.hoverKey === `st2:${i}`;
+
+          ctx.fillStyle = "rgba(0,0,0,0.44)";
+          ctx.fillRect(Math.round(X2 - halfM * 0.82), Math.round(ly + halfM * 0.72), Math.round(machSize * 0.82), 10);
+
+          if (holding) {
+            ctx.save();
+            ctx.strokeStyle = redEyeOn ? "#ef4444" : "#fde047";
+            ctx.lineWidth = 3;
+            ctx.shadowColor = redEyeOn ? "#ef4444" : "#f59e0b";
+            ctx.shadowBlur = 14;
+            ctx.strokeRect(Math.round(X2 - halfM - 2), Math.round(ly - halfM * 0.85), Math.round(machSize + 4), Math.round(machSize * 0.96));
+            ctx.restore();
+          } else if (isHover2 && (arrived || jammed)) {
+            ctx.strokeStyle = "rgba(252,211,77,0.5)";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(Math.round(X2 - halfM), Math.round(ly - halfM * 0.85), Math.round(machSize), Math.round(machSize * 0.92));
+          }
+
+          this.drawSpriteCentered(ctx, cutterSpr, X2, ly, machSize);
+
+          if (arrived) {
+            const hpMax = Math.max(1, cs.hpMax || 1);
+            const hpCur = Math.max(0, cs.hpCur || 0);
+            const cutProg = 1 - hpCur / hpMax;
+            const dmgStage = Math.min(4, Math.max(0, Math.floor(cutProg * 5)));
+            const stCfg = stoneById(cs.stoneId);
+            const stImg = SpriteCache.get(stoneSprite(stCfg, dmgStage));
+            const stSz = Math.round(machSize * 0.44);
+            const vibX = !jammed ? Math.sin(t * (holding ? 62 : 28) + i) * (holding ? 1.8 : 0.7) : 0;
+            this.drawSpriteCentered(ctx, stImg, X2 + vibX, bedY - 2, stSz);
+
+            if (!jammed) {
+              const spd = holding ? 2.6 : 1.0;
+              const bladeY = Math.round(bedY - stSz * 0.34 + stSz * 0.68 * cutProg);
+              if (cutterTier === 1) {
+                const stroke = Math.sin(t * 16 * spd) * 10;
+                ctx.fillStyle = "#100c08";
+                ctx.fillRect(Math.round(X2 - halfM * 0.62 + stroke), bladeY - 2, Math.round(machSize * 0.62), 5);
+                ctx.fillStyle = holding ? "#fde047" : "#e2e8f0";
+                ctx.fillRect(Math.round(X2 - halfM * 0.6 + stroke), bladeY - 1, Math.round(machSize * 0.6), 2);
+              } else if (cutterTier === 2) {
+                this.drawGear(ctx, X2 + Math.sin(t * 7 * spd) * 4, bladeY, 12, t * 20 * spd, "#e2e8f0", "#ffffff");
+              } else if (cutterTier === 3) {
+                const wy = bladeY + Math.sin(t * 48) * 1;
+                ctx.fillStyle = holding ? "#fde047" : "#7dd3fc";
+                ctx.fillRect(Math.round(X2 - halfM * 0.74), Math.round(wy), Math.round(machSize * 0.74), 2);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(Math.round(X2 - 12), Math.round(wy), 24, 1);
+              } else if (cutterTier === 4) {
+                for (let w = -1; w <= 1; w++) {
+                  const wy = bladeY + w * 6 + Math.sin(t * 44 + w) * 0.8;
+                  ctx.fillStyle = holding ? "#fde047" : "#38bdf8";
+                  ctx.fillRect(Math.round(X2 - halfM * 0.76), Math.round(wy), Math.round(machSize * 0.76), 2);
+                }
+              } else {
+                const aimX = X2 + Math.sin(t * 12 * spd) * 9;
+                const aimY = bladeY;
+                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = holding ? 3.5 : 2.2;
+                ctx.beginPath(); ctx.moveTo(X2 - halfM * 0.54, ly - halfM * 0.42); ctx.lineTo(aimX, aimY); ctx.stroke();
+                ctx.strokeStyle = "#e879f9"; ctx.lineWidth = holding ? 3.5 : 2.2;
+                ctx.beginPath(); ctx.moveTo(X2 + halfM * 0.54, ly - halfM * 0.42); ctx.lineTo(aimX, aimY); ctx.stroke();
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath(); ctx.arc(aimX, aimY, holding ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+
+            const barW = Math.round(machSize * 0.90);
+            this.drawMicroBar(
+              ctx,
+              X2 - barW * 0.5,
+              ly + halfM * 0.56,
+              barW,
+              14,
+              cutProg,
+              holding ? (redEyeOn ? "#ef4444" : "#fbbf24") : "#f97316",
+              holding ? "⚡ 加速切割 ×2.5!" : `${fmtNum(hpCur)} / ${fmtNum(hpMax)}`
+            );
+            const durFrac = (cs.durability || 0) / Math.max(1, cs.maxDurability || 1);
+            this.drawMicroBar(
+              ctx,
+              X2 - barW * 0.5,
+              ly + halfM * 0.74,
+              barW,
+              8,
+              cs.repairing ? (cs.repairProg || 0) : durFrac,
+              cs.repairing ? "#38bdf8" : (durFrac <= 0.25 ? "#ef4444" : "#22d3ee"),
+              ""
+            );
+          }
+
+          if (jammed) {
+            if (this.steams.length < 28 && Math.random() < 0.3) {
+              this.steams.push({
+                x: X2 + (Math.random() - 0.5) * 34,
+                y: ly - 6,
+                vy: -24 - Math.random() * 16,
+                sz: Math.random() < 0.5 ? 6 : 4,
+                life: 0.75 + Math.random() * 0.4,
+              });
+            }
+            this.drawPillTag(
+              ctx,
+              X2,
+              ly - halfM * 0.55,
+              `⚡ 点此瞬间冷却 (${Math.round(((cs && cs.repairProg) || 0) * 100)}%)`,
+              "rgba(120,53,15,0.94)",
+              "#fbbf24",
+              "#fef08a"
+            );
+          } else if (inBelt1) {
+            this.drawPillTag(ctx, X2, ly + halfM * 0.68, `传送入料中...`, "rgba(18,22,30,0.88)", "#d97706", "#fde68a");
+          } else if (!arrived) {
+            this.drawPillTag(ctx, X2, ly + halfM * 0.68, `线切工位 #${i + 1} · 待机`, "rgba(15,12,9,0.82)", "#475569", "#94a3b8");
+          }
+
+          this.hitBoxes.push({ type: "st2", idx: i, x: X2 - halfM, y: ly - halfM * 0.9, w: machSize, h: machSize * 1.15 });
+        }
+
+        // ---- STATION 3: 4-TIER DISTINCT CARVING / POLISHING LATHE (STRICTLY WAITS UNTIL BELT/CLAW ARRIVES!) ----
+        if (polishTierLv <= 0 && i === 0) {
+          const bw = Math.round(machSize * 1.15);
+          const bh = Math.round(machSize * 0.92);
+          ctx.save();
+          ctx.fillStyle = "rgba(14,18,28,0.68)";
+          ctx.fillRect(Math.round(X3 - bw * 0.5), Math.round(ly - bh * 0.5), bw, bh);
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(Math.round(X3 - bw * 0.5), Math.round(ly - bh * 0.5), bw, bh);
+          ctx.restore();
+          this.drawPillTag(ctx, X3, ly - 10, "🛠️ 加工机床施工位", "rgba(24,18,12,0.92)", "#92400e", "#fcd34d");
+          this.drawPillTag(ctx, X3, ly + 16, "点击前往科技树解锁 ➔", "rgba(180,83,9,0.92)", "#fbbf24", "#ffffff");
+          this.hitBoxes.push({ type: "st3Locked", idx: 0, x: X3 - bw * 0.5, y: ly - bh * 0.5, w: bw, h: bh });
+        } else if (polishTierLv > 0 && i < activePol) {
+          const ps = state.polishSlots && state.polishSlots[i];
+          const inPolTransit = !!(ps && ps.rawItem && (ps.transitRemaining || 0) > 0);
+          const polArrived = !!(ps && ps.rawItem && !inPolTransit);
+          const slotModes = Array.isArray(state.polishSlotModes) ? state.polishSlotModes : ["master", "master", "master"];
+          const slotMode = slotModes[i] === "fast" ? "fast" : "master";
+
+          ctx.fillStyle = "rgba(0,0,0,0.42)";
+          ctx.fillRect(Math.round(X3 - halfM * 0.8), Math.round(ly + halfM * 0.72), Math.round(machSize * 0.8), 10);
+
+          this.drawSpriteCentered(ctx, st3Spr, X3, ly, machSize);
+
+          if (polArrived) {
+            const prog = Math.max(0, Math.min(1, ps.progress || 0));
+            const rawImg = SpriteCache.get(ps.rawItem.sprite || "Art/Jades/drop_imperial");
+            const craftT = ps.targetPolishTier || polishTierLv || 1;
+            const craftImg = SpriteCache.get(getProductSprite(craftT, ps.rawItem.sprite));
+            const itemSz = Math.round(machSize * 0.42);
+            const bob = polishTierLv >= 4 ? Math.sin(t * 4.5) * 4 - 8 : 0;
+
+            const craftAlpha = Math.max(0, Math.min(1, (prog - 0.1) / 0.55));
+            this.drawSpriteCentered(ctx, rawImg, X3, bedY - 2 + bob, itemSz, Math.max(0.05, 1 - craftAlpha * 0.95));
+            if (craftAlpha > 0.02) {
+              this.drawSpriteCentered(ctx, craftImg, X3, bedY - 2 + bob, itemSz, craftAlpha);
+            }
+
+            if (polishTierLv === 1) {
+              this.drawGear(ctx, X3 - halfM * 0.25, bedY - 6, 10, t * 14, "#cbd5e1", "#ffffff");
+            } else if (polishTierLv === 2) {
+              this.drawGear(ctx, X3 - halfM * 0.34, bedY - 2, 7, t * 18, "#e2e8f0", "#ffffff");
+            } else if (polishTierLv === 3) {
+              const spX = X3 + Math.cos(t * 10) * 14;
+              const spY = bedY - 12 + Math.sin(t * 14) * 5;
+              ctx.fillStyle = "#fde047";
+              ctx.beginPath(); ctx.arc(spX, spY, 3.5, 0, Math.PI * 2); ctx.fill();
+            } else {
+              const pylons = [[X3 - halfM * 0.6, ly - halfM * 0.3], [X3 + halfM * 0.6, ly - halfM * 0.3], [X3, ly - halfM * 0.62]];
+              ctx.strokeStyle = "rgba(232,121,249,0.75)"; ctx.lineWidth = 2;
+              pylons.forEach(([px, py]) => {
+                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(X3, bedY - 2 + bob); ctx.stroke();
+              });
+            }
+
+            const barW = Math.round(machSize * 0.88);
+            const rem = Math.max(0, (1 - prog) * (ps.durationSec || 0));
+            this.drawMicroBar(ctx, X3 - barW * 0.5, ly + halfM * 0.58, barW, 14, prog, "#10b981", `${Math.round(prog * 100)}% · ${rem.toFixed(1)}s`);
+          } else if (inPolTransit) {
+            this.drawPillTag(ctx, X3, ly + halfM * 0.60, ps.transitKind === "clawLift" ? "机械爪吊装中..." : "传送进料中...", "rgba(14,24,20,0.88)", "#10b981", "#a7f3d0");
+          }
+
+          const mBox = this.drawPillTag(
+            ctx,
+            X3,
+            ly + halfM * 0.82,
+            slotMode === "fast" ? "⚡ 快抛 (点切换)" : "✨ 精雕 (点切换)",
+            slotMode === "fast" ? "rgba(12,74,110,0.9)" : "rgba(6,78,59,0.92)",
+            slotMode === "fast" ? "#38bdf8" : "#34d399",
+            slotMode === "fast" ? "#bae6fd" : "#a7f3d0"
+          );
+          this.hitBoxes.push({ type: "st3Mode", idx: i, x: mBox.x, y: mBox.y, w: mBox.w, h: mBox.h });
+        }
+      }
+
+      // 3. STATE-LOCKED 1.0s CONVEYOR TRANSITS + OVERHEAD MECHANICAL GANTRY CLAW + CHUTE DROPS!
+      // Driven 100% by authoritative engine remaining timers -> ZERO duplicate ghost stones ever!
+      const clawImg = SpriteCache.get("Art/v3/mech_gantry_claw");
+
+      // 3a. Belt A: Stones physically riding from Station 1 -> Station 2 (1.0s)
+      for (let i = 0; i < activeCut; i++) {
+        const cs = state.cutSlots && state.cutSlots[i];
+        if (!cs || !cs.stoneId || (cs.transitRemaining || 0) <= 0) continue;
+        const p = Math.max(0, Math.min(1, 1 - cs.transitRemaining / Math.max(0.1, cs.transitDuration || 1.0)));
+        const a = this.stationCoords[1][Math.min(laneCount - 1, cs.transitFromLane || 0)] || { x: X1, y: H * 0.5 };
+        const b = this.stationCoords[2][Math.min(laneCount - 1, i)] || { x: X2, y: H * 0.5 };
+        const sx = a.x + halfM * 0.65;
+        const ex = b.x - halfM * 0.65;
+        const px = sx + (ex - sx) * p;
+        const py = a.y + (b.y - a.y) * p - 4;
+        const stCfg = stoneById(cs.stoneId);
+        const stImg = SpriteCache.get(stoneSprite(stCfg, 0));
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath(); ctx.ellipse(px, py + 14, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+        this.drawSpriteCentered(ctx, stImg, px, py, 42);
+        if (Array.isArray(cs.transitOpenedPatches) && cs.transitOpenedPatches.length > 0 && !cs.transitXrayDone) {
+          this.drawStonePatches(ctx, px, py, 42, cs.uid || cs.stoneId, cs.transitPatchCount || 10, cs.transitOpenedPatches, false, -1);
+        }
+      }
+
+      // 3b. Belt B & Overhead Gantry Claw: Raw Jades physically entering Station 3
+      for (let i = 0; i < activePol; i++) {
+        const ps = state.polishSlots && state.polishSlots[i];
+        if (!ps || !ps.rawItem || (ps.transitRemaining || 0) <= 0) continue;
+        const p = Math.max(0, Math.min(1, 1 - ps.transitRemaining / Math.max(0.1, ps.transitDuration || 1.0)));
+        const jadeImg = SpriteCache.get(ps.rawItem.sprite || "Art/Jades/drop_imperial");
+        const dest = this.stationCoords[3][Math.min(laneCount - 1, i)] || { x: X3, y: H * 0.45 };
+
+        if (ps.transitKind === "belt2") {
+          const a = this.stationCoords[2][Math.min(laneCount - 1, ps.transitFromLane || 0)] || { x: X2, y: H * 0.5 };
+          const sx = a.x + halfM * 0.65;
+          const ex = dest.x - halfM * 0.65;
+          const px = sx + (ex - sx) * p;
+          const py = a.y + (dest.y - a.y) * p - 4;
+          ctx.save();
+          ctx.fillStyle = ps.rawItem.color || "#34d399";
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath(); ctx.arc(px, py, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          this.drawSpriteCentered(ctx, jadeImg, px, py, 36);
+        } else {
+          // OVERHEAD 2.5D MECHANICAL GANTRY CLAW hoisting raw jade from Bottom Wooden Tray -> Station 3!
+          const startX = ps.transitFromX != null
+            ? ps.transitFromX
+            : Math.round((0.06 + 0.40 * hashUidFloat(ps.transitFromUid || ps.rawItem.uid || "jade", 17)) * W);
+          const startY = H - 10;
+          const hoistY = Math.min(dest.y - 46, H * 0.25);
+          let cx, cy;
+          if (p < 0.28) {
+            const u = p / 0.28;
+            cx = startX;
+            cy = startY + (hoistY - startY) * (1 - Math.pow(1 - u, 2));
+          } else if (p < 0.78) {
+            const u = (p - 0.28) / 0.50;
+            const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
+            cx = startX + (dest.x - startX) * ease;
+            cy = hoistY;
+          } else {
+            const u = (p - 0.78) / 0.22;
+            cx = dest.x;
+            cy = hoistY + (dest.y - 4 - hoistY) * (u * u);
+          }
+          ctx.fillStyle = isEra2 ? "#38bdf8" : "#d4a246";
+          ctx.fillRect(Math.round(cx - 12), railY - 6, 24, 12);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx, railY + 6); ctx.lineTo(cx, cy - 20); ctx.stroke();
+          this.drawSpriteCentered(ctx, jadeImg, cx, cy + 4, 34);
+          this.drawSpriteCentered(ctx, clawImg, cx, cy - 12, 48);
+        }
+      }
+
+      // 3c. Belt B -> Bottom Raw Wooden Tray (or Auto-Sell off Belt B after exact 1.0s ride!)
+      const inTrRaw = Array.isArray(state.inTransitRaw) ? state.inTransitRaw : [];
+      for (let i = 0; i < Math.min(18, inTrRaw.length); i++) {
+        const tr = inTrRaw[i];
+        if (!tr || !tr.item) continue;
+        const p = Math.max(0, Math.min(1, 1 - (tr.remaining || 0) / Math.max(0.1, tr.duration || 1.0)));
+        const a = this.stationCoords[2][Math.min(laneCount - 1, tr.fromLane || 0)] || { x: X2, y: H * 0.5 };
+        const startX = a.x + halfM * 0.58;
+        const midX = X2 + (X3 - X2) * 0.46;
+        let px, py;
+        if (p < 0.56) {
+          const u = p / 0.56;
+          px = startX + (midX - startX) * u;
+          py = a.y - 4;
+        } else {
+          const u = (p - 0.56) / 0.44;
+          const targetX = tr.dest === "sell" ? midX + 18 : Math.round((0.12 + 0.32 * hashUidFloat(tr.uid || "raw", 17)) * W);
+          px = midX + (targetX - midX) * u;
+          py = a.y - 4 + (H - 8 - (a.y - 4)) * (u * u);
+        }
+        const jadeImg = SpriteCache.get(tr.item.sprite || "Art/Jades/drop_imperial");
+        ctx.save();
+        ctx.fillStyle = tr.item.color || "#34d399";
+        ctx.globalAlpha = 0.25;
+        ctx.beginPath(); ctx.arc(px, py, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        this.drawSpriteCentered(ctx, jadeImg, px, py, 36);
+        if (tr.dest === "sell") {
+          this.drawPillTag(ctx, px, py - 20, `自动卖 R${tr.item.rarityRank || 1}`, "rgba(24,18,8,0.88)", "#fbbf24", "#fde047");
+        }
+      }
+
+      // 3d. Right Chute -> Bottom Velvet Showcase Box (0.65s glide!)
+      const inTrSc = Array.isArray(state.inTransitShowcase) ? state.inTransitShowcase : [];
+      for (let i = 0; i < Math.min(18, inTrSc.length); i++) {
+        const tr = inTrSc[i];
+        if (!tr) continue;
+        const p = Math.max(0, Math.min(1, 1 - (tr.remaining || 0) / Math.max(0.1, tr.duration || 0.65)));
+        const src = this.stationCoords[3][Math.min(laneCount - 1, tr.fromLane || 0)] || { x: X3, y: H * 0.45 };
+        const endX = W * 0.76;
+        const endY = H - 8;
+        const px = src.x + (endX - src.x) * p;
+        const py = src.y + (endY - src.y) * (p * p) - Math.sin(p * Math.PI) * 26;
+        const craftImg = SpriteCache.get(tr.sprite || getProductSprite(tr.craftTier || 1));
+        ctx.save();
+        ctx.fillStyle = "#fde047";
+        ctx.globalAlpha = 0.26;
+        ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        this.drawSpriteCentered(ctx, craftImg, px, py, 40);
+      }
+
+      // 4. RISING COOLING STEAM PUFFS
+      for (let i = this.steams.length - 1; i >= 0; i--) {
+        const s = this.steams[i];
+        s.y += s.vy * dt;
+        s.x += Math.sin(t * 4 + i) * 5 * dt;
+        s.life -= dt;
+        if (s.life <= 0) {
+          this.steams.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(0.8, s.life * 0.85);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.sz, s.sz);
       }
       ctx.globalAlpha = 1;
     },
@@ -1384,6 +2464,12 @@
   const UI = {
     activeTab: "stones",
     activeTechBranch: "windowing",
+    sidebarCollapsed: false,
+    activeSysModal: null, // null | "tech" | "empire" | "codex"
+    lastSysModalKey: "",
+    techMapView: "earth", // "earth" | "cosmic"
+    selectedTechId: "lic_t2",
+    isPointerInModal: false,
     windowMode: "window",
     devModeUnlocked: false,
     devOpen: false,
@@ -1434,25 +2520,243 @@
       }
     },
 
-    pulseConveyor(which) {
-      const el = which === 1 ? this.refs.conveyor12 : this.refs.conveyor23;
-      if (!el) return;
-      el.classList.add("surge");
-      if (which === 1) {
-        if (this._convTimer1) clearTimeout(this._convTimer1);
-        this._convTimer1 = setTimeout(() => el.classList.remove("surge"), 950);
+    flashRawTray() {
+      const trayEl = document.getElementById("raw-tray-25d");
+      if (!trayEl) return;
+      trayEl.classList.add("tray-flash");
+      if (this._trayFlashTimer) clearTimeout(this._trayFlashTimer);
+      this._trayFlashTimer = setTimeout(() => trayEl.classList.remove("tray-flash"), 420);
+    },
+
+    toggleTrays25d(forceHidden) {
+      const R = this.refs;
+      const next = forceHidden !== undefined ? !!forceHidden : !this.traysHidden25d;
+      this.traysHidden25d = next;
+      try { localStorage.setItem("lyks_v5_trays_hidden", next ? "1" : "0"); } catch (_) {}
+      if (R.trays25d) R.trays25d.classList.toggle("hidden-trays", next);
+      if (R.btnToggleTrays25d) {
+        R.btnToggleTrays25d.textContent = next ? "📦 展开托盘" : "📦 收起托盘";
+        R.btnToggleTrays25d.classList.toggle("on", !next);
+      }
+      if (next) {
+        this.selectedTrayItem = null;
+        if (R.trayItemPop) R.trayItemPop.classList.remove("open");
       } else {
-        if (this._convTimer2) clearTimeout(this._convTimer2);
-        this._convTimer2 = setTimeout(() => el.classList.remove("surge"), 950);
+        this.lastRawScatterKey = "";
+        this.lastFinScatterKey = "";
+      }
+      requestAnimationFrame(() => {
+        Stage25D.resize();
+        FX.resize();
+      });
+      setTimeout(() => {
+        Stage25D.resize();
+        FX.resize();
+      }, 220);
+      this.requestRender();
+    },
+
+    closeStagePops() {
+      const R = this.refs;
+      this.selectedSt1Slot = -1;
+      this.selectedTrayItem = null;
+      this._lastSt1PopSig = "";
+      this._lastTrayPopSig = "";
+      if (R.st1ActionPop) R.st1ActionPop.classList.remove("open");
+      if (R.trayItemPop) R.trayItemPop.classList.remove("open");
+      if (this.smartFilterOpen) {
+        this.smartFilterOpen = false;
+        if (R.smartFilterDrawer) R.smartFilterDrawer.classList.remove("open");
       }
     },
 
-    flashRawTray() {
-      const drawer = this.refs.rawTrayDrawer;
-      if (!drawer) return;
-      drawer.classList.add("tray-flash");
-      if (this._trayFlashTimer) clearTimeout(this._trayFlashTimer);
-      this._trayFlashTimer = setTimeout(() => drawer.classList.remove("tray-flash"), 420);
+    renderSt1ActionPop(state, stats) {
+      const R = this.refs;
+      const pop = R.st1ActionPop;
+      if (!pop) return;
+      const idx = this.selectedSt1Slot;
+      const wSlots = state.windowSlots || [];
+      const sl = idx >= 0 ? wSlots[idx] : null;
+      if (!sl) {
+        if (idx >= 0) this.selectedSt1Slot = -1;
+        this._lastSt1PopSig = "";
+        pop.classList.remove("open");
+        return;
+      }
+
+      const stone = stoneById(sl.stoneId);
+      const canXray = hasSpaceGem(state);
+      const slotXray = canXray && (sl.mode === "xray" || this.windowMode === "xray");
+      const infoPct = Math.max(0, Math.min(100, Math.round(sl.infoPct || 0)));
+      const cutMax = stats.activeCutSlots || 1;
+      const cutFull = (state.cutSlots || []).slice(0, cutMax).filter((s) => s && s.stoneId).length >= cutMax;
+      const offer = sl.semiOffer || 0;
+      const profit = offer > (sl.buyPrice || 0);
+      const showDmgWarn = (sl.windowsOpened || 0) >= 5 && (sl.weightPenalty || 1) < 0.999;
+      const isHighCosmicRub = !slotXray && (sl.tier || (stone && stone.tier) || 1) >= 9;
+
+      // Anchor popover right next to the clicked Station 1 machine inside #stage25d-floor
+      const coord = (Stage25D.stationCoords[1] && Stage25D.stationCoords[1][idx]) || { x: Stage25D.w * 0.17, y: Stage25D.h * 0.45 };
+      const floorW = Stage25D.w || 900;
+      const floorH = Stage25D.h || 380;
+      const popX = Math.max(16, Math.min(floorW - 284, coord.x + 68));
+      const popY = Math.max(10, Math.min(floorH - 196, coord.y - 78));
+      pop.style.left = Math.round(popX) + "px";
+      pop.style.top = Math.round(popY) + "px";
+      pop.classList.add("open");
+
+      const sig = `${idx}|${sl.stoneId}|${sl.working ? 1 : 0}|${infoPct}|${sl.xrayDone ? 1 : 0}|${sl.xrayResult || ""}|${sl.gemIntercepted ? 1 : 0}|${sl.lockedManual ? 1 : 0}|${Math.round(offer)}|${cutFull ? 1 : 0}|${slotXray ? 1 : 0}|${(sl.clues || []).length}`;
+      if (this._lastSt1PopSig === sig) return;
+      this._lastSt1PopSig = sig;
+
+      const cluesHtml = (sl.clues && sl.clues.length)
+        ? sl.clues.map((c) => `<span class="clue-chip"><span class="clue-dot" style="background:${esc(c.color || "#94a3b8")}"></span>${esc(c.label || "未知")}</span>`).join("")
+        : `<span class="pop-muted">全蒙头料 · 尚未开窗（双击机台可直接送切）</span>`;
+
+      const rubDisabled = slotXray ? (!!sl.working || !!sl.xrayDone) : (!!sl.working || infoPct >= 100);
+      const rubLabel = slotXray
+        ? (sl.xrayDone ? "透视完成" : (sl.working ? "扫描中..." : "📡 X光透视"))
+        : (sl.working ? "砂轮擦窗中..." : (infoPct >= 100 ? "已全探明" : `⚙️ 擦窗 +${stats.windowInfoStep}%`));
+
+      pop.innerHTML = `
+        <div class="pop-head">
+          <span class="pop-title">T${sl.tier || (stone && stone.tier) || 1} ${esc(stone ? stone.name : sl.stoneId)}</span>
+          <span class="pop-head-acts">
+            <button type="button" class="pop-mini-btn ${sl.lockedManual ? "locked" : ""}" data-st1-act="winLock" data-idx="${idx}" title="锁定工位不受自动分选影响">${sl.lockedManual ? "🔒" : "🔓"}</button>
+            <button type="button" class="pop-mini-btn" data-st1-act="closePop" title="关闭">✕</button>
+          </span>
+        </div>
+        ${sl.gemIntercepted
+          ? `<button type="button" class="gem-intercept-btn" data-st1-act="winCut" data-idx="${idx}" style="display:block;margin-bottom:4px;">✨ 捕获太初圣玉！送切亲手开箱！</button>`
+          : ""}
+        <div class="pop-meta-row">
+          <span>进价 <b class="mono">${fmtCash(sl.buyPrice || 0)}</b></span>
+          <span>${slotXray ? (sl.xrayDone ? "已透视 100%" : "待透视") : `探明 ${infoPct}%`}</span>
+        </div>
+        <div class="pop-clues">${cluesHtml}</div>
+        <div class="pop-meta-row">
+          <span style="color:var(--gold-hi);">估 ${fmtCash(sl.estMin || 0)}~${fmtCash(sl.estMax || 0)}</span>
+          ${showDmgWarn ? `<span style="color:#fca5a5;">⚠️伤肉 ×${(sl.weightPenalty || 1).toFixed(2)}</span>` : (isHighCosmicRub ? `<span style="color:#fbbf24;">⚠️高维硬壳建议切X光</span>` : "")}
+        </div>
+        <div class="pop-acts-grid">
+          <button type="button" class="px-btn sm ${slotXray ? "cyan" : "gold"}" data-st1-act="winRub" data-idx="${idx}" ${rubDisabled ? "disabled" : ""}>${rubLabel}</button>
+          <button type="button" class="px-btn sm ${profit ? "jade" : "amber-muted"}" data-st1-act="winSell" data-idx="${idx}">卖半明 ${fmtCash(offer)}</button>
+          <button type="button" class="px-btn sm jade" data-st1-act="winCut" data-idx="${idx}" ${cutFull ? "disabled" : ""}>${cutFull ? "线切已满" : "送入线切 ➔"}</button>
+        </div>
+      `;
+    },
+
+    renderTrayItemPop(state, stats) {
+      const E = getEngine();
+      const R = this.refs;
+      const pop = R.trayItemPop;
+      if (!pop) return;
+      const sel = this.selectedTrayItem;
+      if (!sel || this.traysHidden25d) {
+        this._lastTrayPopSig = "";
+        pop.classList.remove("open");
+        return;
+      }
+
+      const floorW = Stage25D.w || 900;
+      const anchorX = sel.anchorX != null ? sel.anchorX : (sel.kind === "raw" ? floorW * 0.25 : floorW * 0.75);
+      const popX = Math.max(12, Math.min(floorW - 296, anchorX - 142));
+      pop.style.left = Math.round(popX) + "px";
+      pop.style.bottom = "8px";
+      pop.style.top = "auto";
+
+      if (sel.kind === "raw") {
+        const it = (state.rawTray || []).find((x) => String(x.uid) === String(sel.uid));
+        if (!it) {
+          this.selectedTrayItem = null;
+          this._lastTrayPopSig = "";
+          pop.classList.remove("open");
+          return;
+        }
+        pop.classList.add("open");
+        const val = typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0);
+        const polishUnlocked = (stats.maxPolishTier || 0) >= 1;
+        const activePolSlots = stats.activePolishSlots || 0;
+        const polishFull = activePolSlots <= 0 || (state.polishSlots || []).slice(0, activePolSlots).filter(Boolean).length >= activePolSlots;
+        const col = it.color || rarityColor(it.rarityRank);
+        const sig = `raw|${it.uid}|${Math.round(val)}|${polishUnlocked ? 1 : 0}|${polishFull ? 1 : 0}`;
+        if (this._lastTrayPopSig === sig) return;
+        this._lastTrayPopSig = sig;
+
+        pop.innerHTML = `
+          <div class="pop-head">
+            <span class="pop-title" style="color:${esc(col)}">${esc(it.name)}</span>
+            <button type="button" class="pop-mini-btn" data-tray-act="closePop" title="关闭">✕</button>
+          </div>
+          <div class="pop-item-hero">
+            <div class="pop-item-pic" style="border-color:${esc(col)}"><img src="${asset(it.sprite || "Art/Jades/drop_agate")}" alt="jade" /></div>
+            <div class="pop-item-info">
+              <div>T${it.tier || 1} · <b style="color:${esc(col)}">R${it.rarityRank || 0} ${rarityName(it.rarityRank)}</b> · ${(Number(it.kg) || 0).toFixed(2)}kg</div>
+              <div>毛料估价 <b class="mono" style="color:var(--gold-hi);">${fmtCash(val)}</b></div>
+              <div class="pop-muted">${polishUnlocked ? "送加工后上方行车机械爪将自动吊装入机床" : "在科技蓝图解锁加工机床可进一步雕琢增值"}</div>
+            </div>
+          </div>
+          <div class="pop-acts-grid">
+            ${polishUnlocked
+              ? `<button type="button" class="px-btn sm cyan" data-tray-act="polishFast" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""}>⚡ 快抛</button>
+                 <button type="button" class="px-btn sm jade" data-tray-act="polishMaster" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""}>✨ 精雕</button>`
+              : ""}
+            <button type="button" class="px-btn sm gold" data-tray-act="sellRaw" data-uid="${esc(it.uid)}">💰 单卖 ${fmtCash(val)}</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Finished relic in velvet display box
+      const it = (state.showcase || []).find((x) => String(x.uid) === String(sel.uid));
+      if (!it) {
+        this.selectedTrayItem = null;
+        this._lastTrayPopSig = "";
+        pop.classList.remove("open");
+        return;
+      }
+      pop.classList.add("open");
+      const val = typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
+      const col = it.color || rarityColor(it.rarityRank);
+      const craftTier = it.craftTier || it.polishTier || 1;
+      let matchOrdIdx = -1;
+      let matchOrdPayout = 0;
+      if (stats.ordersUnlocked && Array.isArray(state.orders)) {
+        for (let oi = 0; oi < state.orders.length; oi++) {
+          const matches = this.getOrderMatches(state.orders[oi], state);
+          if (matches.some((m) => String(m.uid) === String(it.uid))) {
+            matchOrdIdx = oi;
+            matchOrdPayout = Number(state.orders[oi].rewardCash || state.orders[oi].payout || 0);
+            break;
+          }
+        }
+      }
+
+      const sig = `fin|${it.uid}|${Math.round(val)}|${it.locked ? 1 : 0}|${matchOrdIdx}|${craftTier}`;
+      if (this._lastTrayPopSig === sig) return;
+      this._lastTrayPopSig = sig;
+
+      pop.innerHTML = `
+        <div class="pop-head">
+          <span class="pop-title" style="color:${esc(col)}">${it.isCrit ? "✨" : ""}${esc(it.productName || it.name)}</span>
+          <button type="button" class="pop-mini-btn" data-tray-act="closePop" title="关闭">✕</button>
+        </div>
+        <div class="pop-item-hero">
+          <div class="pop-item-pic velvet-pic" style="border-color:${esc(col)}"><img src="${getProductSprite(craftTier, it.sprite)}" alt="artifact" /></div>
+          <div class="pop-item-info">
+            <div>T${it.tier || 1} ${esc(it.name || "")} · <b style="color:${esc(col)}">R${it.rarityRank || 0} ${rarityName(it.rarityRank)}</b></div>
+            <div>净重 ${(Number(it.kg) || 0).toFixed(2)}kg · 售价 <b class="mono" style="color:var(--jade);">${fmtCash(val)}</b></div>
+            <div class="pop-muted">${it.isCrit ? "🌟 大师完美雕工暴击成品！" : (it.locked ? "🔒 已锁定，不会被一键或自动卖出" : "可高价直卖或交付高额收藏家悬赏")}</div>
+          </div>
+        </div>
+        <div class="pop-acts-grid">
+          ${matchOrdIdx >= 0
+            ? `<button type="button" class="px-btn sm gold" data-tray-act="deliverOrder" data-ord-idx="${matchOrdIdx}">📜 交悬赏${matchOrdPayout ? " " + fmtCash(matchOrdPayout) : ""}</button>`
+            : ""}
+          <button type="button" class="px-btn sm ${it.locked ? "gold" : ""}" data-tray-act="lockFin" data-uid="${esc(it.uid)}">${it.locked ? "🔒 已锁" : "🔓 锁定"}</button>
+          <button type="button" class="px-btn sm jade" data-tray-act="sellFin" data-uid="${esc(it.uid)}" ${it.locked ? "disabled" : ""}>💰 售卖 ${fmtCash(val)}</button>
+        </div>
+      `;
     },
 
     showToast(msg, isWarn) {
@@ -1688,7 +2992,7 @@
             <div class="sc-group-card ${it.isCrit ? "is-crit" : ""}" style="border-left:3px solid ${esc(col)}">
               <div class="sc-group-main">
                 <div class="craft-thumb-wrap" style="--rarity-col:${esc(col)}" title="${esc(it.productName || it.name)} · ${rarityName(it.rarityRank)}">
-                  <img src="${getProductSprite(it.polishTier, it.sprite)}" alt="finished" />
+                  <img src="${getProductSprite(it.craftTier || it.polishTier, it.sprite)}" alt="finished" />
                   <span class="craft-rarity-dot"></span>
                 </div>
                 <div class="tray-meta">
@@ -1720,10 +3024,18 @@
       try {
         this.rawDrawerCollapsed = localStorage.getItem("lyks_v3_raw_collapsed") === "1";
         this.scDrawerCollapsed = localStorage.getItem("lyks_v3_sc_collapsed") === "1";
+        this.sidebarCollapsed = localStorage.getItem("lyks_v3_sidebar_collapsed") === "1";
+        this.traysHidden25d = localStorage.getItem("lyks_v5_trays_hidden") === "1";
       } catch (_) {
         this.rawDrawerCollapsed = false;
         this.scDrawerCollapsed = false;
+        this.sidebarCollapsed = false;
+        this.traysHidden25d = false;
       }
+      this.selectedSt1Slot = -1;
+      this.selectedTrayItem = null; // { kind: "raw"|"fin", uid }
+      this.lastRawScatterKey = "";
+      this.lastFinScatterKey = "";
       SoundFX.init();
       this.mountApp();
       this.initBossScreen();
@@ -1750,6 +3062,7 @@
             }
           } else {
             this.updateFastBars(st);
+            Stage25D.updateAndDraw(dt, st, getStats());
             FX.updateAndDraw(dt, st, this.refs.cutViewports || [], this.refs.winViewports || []);
 
             if ((this.dirtyFull && now - this.lastSlowRenderTs >= 90) || now - this.lastSlowRenderTs >= 240) {
@@ -1790,11 +3103,11 @@
           <div id="stage-bg-era2" class="stage-bg-layer" ${bgEra2 ? `style="background-image:url('${bgEra2}')"` : ""}></div>
           <canvas id="fx-canvas"></canvas>
 
-          <!-- TOP HUD BAR -->
+          <!-- TOP HUD BAR (SINGLE-ROW COMMAND STRIP) -->
           <header id="top-hud">
             <div class="hud-left">
               <div class="brand-pill">
-                <span id="brand-title-trigger" class="brand-title">灵玉开山 v3.5</span>
+                <span id="brand-title-trigger" class="brand-title">灵玉开山 v5.0</span>
                 <span id="hud-era-badge" class="era-badge">第一幕 · 街边解石摊</span>
               </div>
               <div id="hud-cash-pill" class="cash-pill">
@@ -1802,20 +3115,17 @@
                 <span id="hud-cash-val" class="cash-val">¥0</span>
                 <span class="debt-tag">背债中</span>
               </div>
-              <div id="hud-earth-hq" class="hud-badge earth-hq hidden">
-                🌍 地球总部 <span id="hud-earth-hq-val" class="mono">+¥0/s</span>
-              </div>
-              <div id="hud-space-hq" class="hud-badge space-hq hidden" title="三周目宇宙空间站总署：后台持续产金">
-                🌌 宇宙总署 <span id="hud-space-hq-val" class="mono">+¥0/s</span>
-              </div>
-              <div id="hud-bank-yield" class="hud-badge bank-yield hidden" title="已控股中央银行：对外放贷持续产生被动利息分红，点击前往银行财团总部">
-                🏦 银行放贷 <span id="hud-bank-yield-val" class="mono">+¥0/s</span>
+              <div id="hud-passive-pill" class="hud-badge passive-pill hidden" title="点击打开银行帝国与总署详情">
+                <span class="passive-dot"></span>
+                <span>总秒产</span>
+                <span id="hud-passive-val" class="mono">+¥0/s</span>
+                <div id="hud-passive-tip" class="passive-tooltip"></div>
               </div>
             </div>
             <div class="hud-right">
               <div id="hud-loan-badge" class="hud-badge loan-badge hidden" title="点击前往银行还款"></div>
               <div id="hud-redeye-badge" class="hud-badge redeye-idle" title="${RED_EYE_TOOLTIP}">🔥 红眼 0/3</div>
-              <button id="btn-mute" class="hud-icon-btn" title="音效开关">🔊 音效</button>
+              <button id="btn-mute" class="hud-icon-btn" title="音效开关">🔊</button>
               <button id="btn-boss-key" class="hud-boss-btn" title="一键伪装为协同周报表格（自动静音并冻结银行还款倒计时；支持 Esc / F2 秒切）"><span class="kbd">Esc</span> 老板键</button>
               <div id="hud-king-welcome" class="hud-king-welcome hidden" title="点击打开通关曲线并修改您的传奇赌石之王尊名">👑 恭迎 <span id="hud-king-name" class="king-name-hl">王者</span> 王者归来</div>
             </div>
@@ -1824,253 +3134,221 @@
           <!-- ERA 3 ACTIVE PARALLEL UNIVERSE BANNER (STRICTLY HIDDEN IN ERA 1 & 2) -->
           <div id="mv-universe-bar" aria-live="polite"></div>
 
-          <!-- 3 HORIZONTAL PIPELINE STATIONS -->
-          <main id="pipeline-wrap">
-            <div id="pipeline-grid">
-              <!-- STATION 1: WINDOWING / X-RAY -->
-              <section id="station-1" class="station-col station-1">
-                <div class="station-header">
-                  <div class="station-title-row">
-                    <div class="station-title">
-                      <span class="st-num">1</span>
-                      <span id="st1-xray-badge" class="machine-badge xray-badge-icon" title="量子X光透视扫描仪"><img src="${xrayIcon}" alt="X-Ray Scanner" /></span>
-                      <span id="st1-title">开窗台</span>
+          <!-- UNIFIED 2.5D PHYSICAL WORKSHOP STAGE (ZERO WIREFRAME COLUMN BOXES!) -->
+          <main id="pipeline-wrap" class="stage-25d-wrap">
+            <!-- Compact Floating Station Telemetry & Controls Ribbon -->
+            <div id="stage25d-ribbon" class="stage25d-ribbon">
+              <div class="rib-zone rib-st1" id="station-1">
+                <span class="st-num">1</span>
+                <span id="st1-title" class="rib-title">砂轮开窗台</span>
+                <span id="st1-count" class="slot-counter">0/1</span>
+                <div id="st1-mode-switch" class="mode-switch mini" style="display:none;">
+                  <button type="button" data-wmode="window" class="active">砂轮</button>
+                  <button type="button" data-wmode="xray">X光</button>
+                </div>
+                <span id="st1-step-chip" class="station-meta-chip">单窗 <b>+10%</b></span>
+                <button id="btn-auto-buy" type="button" class="chip-toggle hidden" title="开窗台有空位且现金充足时自动购入选定原石">自动进货: 关</button>
+                <button id="btn-smart-filter" type="button" class="chip-toggle hidden" title="展开配置自动开窗、送切、快抛/精雕与自动售卖分流规则">智能分选 ▾</button>
+              </div>
+
+              <div class="rib-zone rib-st2">
+                <span class="st-num st2-c">2</span>
+                <span id="st2-machine" class="rib-title">自动手锯</span>
+                <span id="st2-count" class="slot-counter">0/1</span>
+                <span id="st2-dps-chip" class="station-meta-chip">切力 <b>3.5/s</b></span>
+                <span id="st2-auto-chip" class="rib-hint">按住机台 ×2.5</span>
+              </div>
+
+              <div class="rib-zone rib-st3">
+                <span class="st-num st3-c">3</span>
+                <span id="st3-title" class="rib-title">加工机床</span>
+                <span id="st3-count" class="slot-counter">待装修</span>
+                <div id="st3-sub-row" style="display:none;align-items:center;gap:5px;">
+                  <span id="st3-craft-chip" class="station-meta-chip">粗磨 ×1.18</span>
+                  <div id="st3-mode-switch" class="mode-switch mini" title="一键批量切换所有加工槽位模式">
+                    <button type="button" data-pmode="fast">全快抛</button>
+                    <button type="button" data-pmode="master" class="active jade-active">全精雕</button>
+                  </div>
+                </div>
+                <button id="btn-toggle-trays-25d" type="button" class="chip-toggle" title="收起或展开桌面下方毛料木盘与成品丝绒展盒">${this.traysHidden25d ? "📦 展开托盘" : "📦 收起托盘"}</button>
+              </div>
+
+              <!-- Floating Smart Filter Rule Popover (anchored cleanly under top-left ribbon!) -->
+              <div id="smart-filter-drawer" class="smart-filter-drawer floating-sf-pop">
+                <div class="sf-r-guide">
+                  <div class="sf-r-guide-head">🏷️ 品阶 R 级对照（越往右越稀有）</div>
+                  <div class="sf-r-pills">
+                    ${[0, 1, 2, 3, 4, 5].map((r) => `<span class="sf-r-pill" style="color:${rarityColor(r)};border-color:${rarityColor(r)};">R${r} ${rarityName(r)}</span>`).join("")}
+                  </div>
+                  <div class="sf-r-where">📍 <b>在哪看 R 级？</b>下方木盘/展盒每件玉石右下角都标有 <b>R1~R5</b>，点开详情浮卡、左站开窗线索、右侧【⛏️ 进货】或底部【📖 图鉴档案】均可直接查看！</div>
+                </div>
+                <div id="sf-smart-section" style="display:flex;flex-direction:column;gap:5px;">
+                  <div class="sf-section-title">
+                    <span>⚙️ 智能擦窗与送切</span>
+                    <button id="sf-enable-btn" type="button" class="sf-opt">关</button>
+                  </div>
+                  <div class="sf-row">
+                    <div class="sf-label-wrap">
+                      <span class="sf-lbl">自动开窗次数</span>
+                      <span class="sf-help">开满指定窗数后自动判定（≥5窗伤肉）</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:5px;">
-                      <div id="st1-mode-switch" class="mode-switch" style="display:none;">
-                        <button type="button" data-wmode="window" class="active">擦窗</button>
-                        <button type="button" data-wmode="xray">X光透视</button>
-                      </div>
-                      <span id="st1-count" class="slot-counter">0/1</span>
+                    <div class="sf-btn-group" id="sf-win-count">
+                      <button type="button" class="sf-opt" data-sf-win="1">1窗</button>
+                      <button type="button" class="sf-opt" data-sf-win="2">2窗</button>
+                      <button type="button" class="sf-opt" data-sf-win="3">3窗</button>
+                      <button type="button" class="sf-opt" data-sf-win="4">4窗</button>
                     </div>
                   </div>
-                  <div class="station-sub-row">
-                    <span id="st1-step-chip" class="station-meta-chip">单窗 <b>+10%</b></span>
-                    <div style="display:flex;gap:4px;align-items:center;">
-                      <button id="btn-auto-buy" type="button" class="chip-toggle hidden" title="开窗台有空位且现金充足时自动购入选定原石">自动进货: 关</button>
-                      <button id="btn-smart-filter" type="button" class="chip-toggle hidden" title="展开配置自动开窗、送切、快抛/精雕与自动售卖分流规则">智能分选 ▾</button>
+                  <div class="sf-row">
+                    <div class="sf-label-wrap">
+                      <span class="sf-lbl">送切半明比</span>
+                      <span class="sf-help">半明报价/进价 ≥ 阈值送切，否则止损</span>
+                    </div>
+                    <div class="sf-btn-group" id="sf-semi-ratio">
+                      <button type="button" class="sf-opt" data-sf-ratio="0.6">60%</button>
+                      <button type="button" class="sf-opt" data-sf-ratio="0.72">72%</button>
+                      <button type="button" class="sf-opt" data-sf-ratio="0.88">88%</button>
+                      <button type="button" class="sf-opt" data-sf-ratio="1.05">105%</button>
                     </div>
                   </div>
-                  <div id="smart-filter-drawer" class="smart-filter-drawer">
-                    <div id="sf-smart-section" style="display:flex;flex-direction:column;gap:5px;">
-                      <div class="sf-section-title">
-                        <span>⚙️ 智能擦窗与送切</span>
-                        <button id="sf-enable-btn" type="button" class="sf-opt" title="总开关：自动执行擦窗、半明止损与送切（手动🔒锁单不受影响）">关</button>
-                      </div>
-                      <div class="sf-row" title="擦窗模式下，自动擦开几扇窗后再决定卖半明料或送切（第5窗起伤肉减重）">
-                        <div class="sf-label-wrap">
-                          <span class="sf-lbl">自动开窗次数</span>
-                          <span class="sf-help">开满指定窗数后自动判定（≥5窗伤肉）</span>
-                        </div>
-                        <div class="sf-btn-group" id="sf-win-count">
-                          <button type="button" class="sf-opt" data-sf-win="1">1窗</button>
-                          <button type="button" class="sf-opt" data-sf-win="2">2窗</button>
-                          <button type="button" class="sf-opt" data-sf-win="3">3窗</button>
-                          <button type="button" class="sf-opt" data-sf-win="4">4窗</button>
-                        </div>
-                      </div>
-                      <div class="sf-row" title="开窗后【半明报价 ÷ 原石进价】达到该比例才自动送切，低于则直接卖半明料止损">
-                        <div class="sf-label-wrap">
-                          <span class="sf-lbl">送切半明比</span>
-                          <span class="sf-help">半明报价/进价 ≥ 此阈值才送切，否则止损</span>
-                        </div>
-                        <div class="sf-btn-group" id="sf-semi-ratio">
-                          <button type="button" class="sf-opt" data-sf-ratio="0.6">60%</button>
-                          <button type="button" class="sf-opt" data-sf-ratio="0.72">72%</button>
-                          <button type="button" class="sf-opt" data-sf-ratio="0.88">88%</button>
-                          <button type="button" class="sf-opt" data-sf-ratio="1.05">105%</button>
-                        </div>
-                      </div>
-                    </div>
+                </div>
 
-                    <div id="sf-autopolish-section" style="display:flex;flex-direction:column;gap:5px;">
-                      <div class="sf-section-title">
-                        <span>✨ 自动送加工</span>
-                        <button id="sf-autopolish-btn" type="button" class="sf-opt" title="独立开关：开启后自动按品阶动态分配【快抛 / 精雕】送入任意空闲加工槽（无需槽位预先匹配模式）">已关闭</button>
-                      </div>
-                      <div class="sf-help" style="color:#94a3b8;padding:0 1px;">
-                        开启后自动按品阶动态分配【快抛 / 精雕】送入任意空闲加工槽（无需槽位预先匹配模式）
-                      </div>
-                      <div class="sf-row" title="切出达到该品阶（且低于精雕阈值）的毛料，自动以【快抛】模式送入任意空闲加工槽">
-                        <div class="sf-label-wrap">
-                          <span class="sf-lbl">快抛品阶</span>
-                          <span class="sf-help">达到此品阶自动【快抛】走量</span>
-                        </div>
-                        <div class="sf-btn-group" id="sf-fast-rank">
-                          <button type="button" class="sf-opt" data-sf-fast="0">关</button>
-                          <button type="button" class="sf-opt" data-sf-fast="1">R1+</button>
-                          <button type="button" class="sf-opt" data-sf-fast="2">R2+</button>
-                          <button type="button" class="sf-opt" data-sf-fast="3">R3+</button>
-                          <button type="button" class="sf-opt" data-sf-fast="4">R4+</button>
-                        </div>
-                      </div>
-                      <div class="sf-row" title="切出达到该品阶的高价值毛料，优先自动以【精雕】模式送入任意空闲加工槽赚取高倍率">
-                        <div class="sf-label-wrap">
-                          <span class="sf-lbl">精雕品阶</span>
-                          <span class="sf-help">达到此品阶优先【精雕】冲高价</span>
-                        </div>
-                        <div class="sf-btn-group" id="sf-master-rank">
-                          <button type="button" class="sf-opt" data-sf-master="2">R2+</button>
-                          <button type="button" class="sf-opt" data-sf-master="3">R3+</button>
-                          <button type="button" class="sf-opt" data-sf-master="4">R4+</button>
-                          <button type="button" class="sf-opt" data-sf-master="5">R5</button>
-                          <button type="button" class="sf-opt" data-sf-master="6">关</button>
-                        </div>
-                      </div>
+                <div id="sf-autopolish-section" style="display:flex;flex-direction:column;gap:5px;">
+                  <div class="sf-section-title">
+                    <span>✨ 自动送加工</span>
+                    <button id="sf-autopolish-btn" type="button" class="sf-opt">已关闭</button>
+                  </div>
+                  <div class="sf-row">
+                    <div class="sf-label-wrap"><span class="sf-lbl">快抛品阶</span></div>
+                    <div class="sf-btn-group" id="sf-fast-rank">
+                      <button type="button" class="sf-opt" data-sf-fast="0">关</button>
+                      <button type="button" class="sf-opt" data-sf-fast="1">R1+</button>
+                      <button type="button" class="sf-opt" data-sf-fast="2">R2+</button>
+                      <button type="button" class="sf-opt" data-sf-fast="3">R3+</button>
+                      <button type="button" class="sf-opt" data-sf-fast="4">R4+</button>
                     </div>
+                  </div>
+                  <div class="sf-row">
+                    <div class="sf-label-wrap"><span class="sf-lbl">精雕品阶</span></div>
+                    <div class="sf-btn-group" id="sf-master-rank">
+                      <button type="button" class="sf-opt" data-sf-master="2">R2+</button>
+                      <button type="button" class="sf-opt" data-sf-master="3">R3+</button>
+                      <button type="button" class="sf-opt" data-sf-master="4">R4+</button>
+                      <button type="button" class="sf-opt" data-sf-master="5">R5</button>
+                      <button type="button" class="sf-opt" data-sf-master="6">关</button>
+                    </div>
+                  </div>
+                </div>
 
-                    <div id="sf-autosell-section" style="display:flex;flex-direction:column;gap:5px;">
-                      <div class="sf-section-title"><span>💰 自动变现规则</span></div>
-                      <div class="sf-row" title="切出低于指定品阶的毛料直接变现，省去手动清托盘">
-                        <div class="sf-label-wrap">
-                          <span class="sf-lbl">自动卖毛料</span>
-                          <span class="sf-help">低于阈值的低阶毛料切出后直接卖掉</span>
-                        </div>
-                        <div class="sf-btn-group" id="sf-sell-raw">
-                          <button type="button" class="sf-opt" data-sf-sellraw="1" title="不自动卖任何毛料">不卖</button>
-                          <button type="button" class="sf-opt" data-sf-sellraw="2" title="自动卖掉 R1 废料">R1</button>
-                          <button type="button" class="sf-opt" data-sf-sellraw="3" title="自动卖掉 R1~R2">≤R2</button>
-                          <button type="button" class="sf-opt" data-sf-sellraw="4" title="自动卖掉 R1~R3">≤R3</button>
-                          <button type="button" class="sf-opt" data-sf-sellraw="5" title="自动卖掉 R1~R4">≤R4</button>
-                        </div>
-                      </div>
-                      <div id="sf-showcase-autosell-wrap" style="display:none;flex-direction:column;gap:4px;">
-                        <div class="sf-row" title="开启后，展柜中所有未锁定成品将自动出售变现">
-                          <div class="sf-label-wrap">
-                            <span class="sf-lbl">自动售成品</span>
-                            <span class="sf-help">自动清仓未锁定展柜成品</span>
+                <div id="sf-autosell-section" style="display:flex;flex-direction:column;gap:5px;">
+                  <div class="sf-section-title"><span>💰 自动变现规则</span></div>
+                  <div class="sf-row">
+                    <div class="sf-label-wrap"><span class="sf-lbl">自动卖毛料</span></div>
+                    <div class="sf-btn-group" id="sf-sell-raw">
+                      <button type="button" class="sf-opt" data-sf-sellraw="1">不卖</button>
+                      <button type="button" class="sf-opt" data-sf-sellraw="2">R1</button>
+                      <button type="button" class="sf-opt" data-sf-sellraw="3">≤R2</button>
+                      <button type="button" class="sf-opt" data-sf-sellraw="4">≤R3</button>
+                      <button type="button" class="sf-opt" data-sf-sellraw="5">≤R4</button>
+                      <button type="button" class="sf-opt" data-sf-sellraw="6">全卖</button>
+                    </div>
+                  </div>
+                  <div id="sf-showcase-autosell-wrap" style="display:none;flex-direction:column;gap:4px;">
+                    <div class="sf-row">
+                      <div class="sf-label-wrap"><span class="sf-lbl">自动售成品</span></div>
+                      <button id="sf-autosell-btn" type="button" class="sf-opt">关</button>
+                    </div>
+                    <div class="sf-row">
+                      <div class="sf-label-wrap"><span class="sf-lbl">保留悬赏所需</span></div>
+                      <button id="sf-keepord-btn" type="button" class="sf-opt">开</button>
+                    </div>
+                    <div id="sf-autoorder-row" class="sf-row" style="display:none;">
+                      <div class="sf-label-wrap"><span class="sf-lbl">自动先交悬赏</span></div>
+                      <button id="sf-autoorder-btn" type="button" class="sf-opt">开</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sf-xray-section" style="display:none;flex-direction:column;gap:4px;">
+                  <div class="sf-section-title xray-sec">
+                    <span>📡 X光逐档分流表</span>
+                    <button id="sf-xray-btn" type="button" class="sf-opt" style="display:none;">自动巡检:关</button>
+                  </div>
+                  <div class="sf-xray-table" id="sf-xray-table">
+                    ${[1, 2, 3, 4, 5]
+                      .map(
+                        (r) => `
+                        <div class="sf-xray-row">
+                          <span class="sf-xray-rank" style="color:${rarityColor(r)};">R${r} ${rarityName(r)}</span>
+                          <div class="sf-btn-group">
+                            <button type="button" class="sf-opt" data-xray-rank="${r}" data-xray-act="sell">卖半明</button>
+                            <button type="button" class="sf-opt" data-xray-rank="${r}" data-xray-act="cut">送切</button>
+                            <button type="button" class="sf-opt" data-xray-rank="${r}" data-xray-act="manual">手操</button>
                           </div>
-                          <button id="sf-autosell-btn" type="button" class="sf-opt">关</button>
-                        </div>
-                        <div class="sf-row" title="开启后，满足当前悬赏订单条件的成品不会被自动售出">
-                          <div class="sf-label-wrap">
-                            <span class="sf-lbl">保留悬赏所需</span>
-                            <span class="sf-help">自动保护符合悬赏要求的成品</span>
-                          </div>
-                          <button id="sf-keepord-btn" type="button" class="sf-opt">开</button>
-                        </div>
-                        <div id="sf-autoorder-row" class="sf-row" style="display:none;" title="银行A级科技解锁：展柜成品优先自动交付悬赏订单，其余再交由自动售卖">
-                          <div class="sf-label-wrap">
-                            <span class="sf-lbl">自动先交悬赏</span>
-                            <span class="sf-help">优先自动交单赚溢价、信用与材料</span>
-                          </div>
-                          <button id="sf-autoorder-btn" type="button" class="sf-opt">开</button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div id="sf-xray-section" style="display:none;flex-direction:column;gap:4px;">
-                      <div class="sf-section-title xray-sec">
-                        <span>📡 X光逐档分流表</span>
-                        <button id="sf-xray-btn" type="button" class="sf-opt" style="display:none;" title="开启后自动扫描并按下方品阶表分流">自动巡检:关</button>
-                      </div>
-                      <div class="sf-xray-table" id="sf-xray-table">
-                        ${[1, 2, 3, 4, 5]
-                          .map(
-                            (r) => `
-                            <div class="sf-xray-row">
-                              <span class="sf-xray-rank" style="color:${rarityColor(r)};">R${r} ${rarityName(r)}</span>
-                              <div class="sf-btn-group">
-                                <button type="button" class="sf-opt" data-xray-rank="${r}" data-xray-act="sell" title="透视出 R${r} 后自动卖半明料">卖半明</button>
-                                <button type="button" class="sf-opt" data-xray-rank="${r}" data-xray-act="cut" title="透视出 R${r} 后自动送入线切">送切</button>
-                                <button type="button" class="sf-opt" data-xray-rank="${r}" data-xray-act="manual" title="透视出 R${r} 后留在台面等手动决策">手操</button>
-                              </div>
-                            </div>`
-                          )
-                          .join("")}
-                      </div>
-                      <div class="sf-gem-note">✨ 圣玉信号永远强制报警拦截，留给玩家亲手开箱！</div>
-                    </div>
+                        </div>`
+                      )
+                      .join("")}
                   </div>
+                  <div class="sf-gem-note">✨ 圣玉信号永远强制报警拦截，留给玩家亲手开箱！</div>
                 </div>
-                <div id="st1-slots" class="station-slots"></div>
-              </section>
+              </div>
+            </div>
 
-              <div id="conveyor-1-2" class="conveyor-rail" aria-hidden="true">${conveyorInner}</div>
+            <!-- Unified 2.5D Living Assembly Floor Canvas -->
+            <div id="stage25d-floor" class="stage25d-floor">
+              <canvas id="stage25d-canvas" class="stage25d-canvas"></canvas>
 
-              <!-- STATION 2: WIRE CUTTER + RAW TRAY -->
-              <section id="station-2" class="station-col station-2">
-                <div class="station-header">
-                  <div class="station-title-row">
-                    <div class="station-title">
-                      <span class="st-num">2</span>
-                      <span id="st2-machine-badge" class="machine-badge cutter-badge tier-1" title="当前线切机设备"><img id="st2-machine-img" src="${cutter1Icon}" alt="cutter" /></span>
-                      <span id="st2-machine">手工手锯</span>
-                    </div>
-                    <span id="st2-count" class="slot-counter">0/1</span>
-                  </div>
-                  <div class="station-sub-row">
-                    <span id="st2-dps-chip" class="station-meta-chip">切力 <b>2.0/s</b></span>
-                    <span id="st2-auto-chip" class="station-meta-chip">按住石块/按钮加速</span>
-                  </div>
-                </div>
-                <div id="st2-slots" class="station-slots"></div>
-                <div id="raw-tray-drawer" class="station-drawer ${this.rawDrawerCollapsed ? "collapsed" : ""}">
-                  <div class="drawer-header">
-                    <span id="raw-tray-title" class="drawer-title collapsible" title="点击收起或展开毛料托盘（自动流转时收起可避免列表闪烁）">毛料暂存托盘 <span id="raw-tray-count" class="mono">0/12</span></span>
-                    <div style="display:flex;align-items:center;gap:4px;">
-                      <button id="btn-raw-autosell" type="button" class="chip-toggle hidden" title="点击切换自动卖低阶毛料阈值（由自动出货科技提供）">自动卖:关</button>
-                      <button id="btn-sell-all-raw" type="button" class="px-btn sm gold">一键全卖毛料</button>
-                      <button id="btn-toggle-raw-drawer" type="button" class="drawer-collapse-btn" title="收起或展开毛料列表">${this.rawDrawerCollapsed ? "展开▾" : "收起▴"}</button>
-                    </div>
-                  </div>
-                  <div id="raw-tray-list" class="drawer-list"></div>
-                </div>
-              </section>
+              <!-- On-Machine Station 1 Floating Action Card -->
+              <div id="st1-action-pop" class="stage-pop st1-action-pop"></div>
 
-              <div id="conveyor-2-3" class="conveyor-rail" aria-hidden="true">${conveyorInner}</div>
+              <!-- On-Tray Scattered Item Floating Detail & Action Card -->
+              <div id="tray-item-pop" class="stage-pop tray-item-pop"></div>
+            </div>
 
-              <!-- STATION 3: POLISH STATION + QUICK SHOWCASE -->
-              <section id="station-3" class="station-col station-3">
-                <div class="station-header">
-                  <div class="station-title-row">
-                    <div class="station-title">
-                      <span class="st-num">3</span>
-                      <span id="st3-title">加工抛光台</span>
-                    </div>
-                    <span id="st3-count" class="slot-counter">未解锁</span>
-                  </div>
-                  <div id="st3-sub-row" class="station-sub-row" style="display:none;">
-                    <span id="st3-craft-chip" class="station-meta-chip">粗磨 ×1.18</span>
-                    <div id="st3-mode-switch" class="mode-switch" title="一键批量切换所有加工槽位模式（也可在每个槽位独立切换）">
-                      <button type="button" data-pmode="fast">全槽快抛</button>
-                      <button type="button" data-pmode="master" class="active jade-active">全槽精雕</button>
+            <!-- Desktop Bottom Open Physical Trays (Freeform Scattered Raw Jades & Finished Relics, Hideable!) -->
+            <div id="trays-25d" class="trays-25d ${this.traysHidden25d ? "hidden-trays" : ""}">
+              <div id="trays-collapsed-bar" class="trays-collapsed-bar">
+                <span id="trays-collapsed-summary">📦 底部托盘已收起（毛料 0 件 · 成品 0 件）</span>
+                <button id="btn-expand-trays-25d" type="button" class="px-btn sm gold">展开托盘 ▴</button>
+              </div>
+              <div class="trays-25d-grid">
+                <!-- Left Bottom Physical Wooden Tray: Raw Jades -->
+                <section id="raw-tray-25d" class="phys-tray raw-phys-tray">
+                  <div class="phys-tray-head">
+                    <span class="phys-tray-title">🪵 毛料散放木盘 <span id="raw-tray-count" class="mono">0/12</span></span>
+                    <div class="phys-tray-acts">
+                      <button id="btn-raw-autosell" type="button" class="chip-toggle hidden">自动卖:关</button>
+                      <button id="btn-sell-all-raw" type="button" class="px-btn sm gold">全卖毛料</button>
                     </div>
                   </div>
-                </div>
+                  <div id="raw-tray-scatter" class="phys-tray-bed"></div>
+                </section>
 
-                <!-- Locked Blueprint View (tech_polish_tier === 0) -->
-                <div id="st3-locked-view" class="polish-locked-card">
-                  <div class="polish-locked-icon">🛠️</div>
-                  <div class="polish-locked-title">待装修工位 · 加工抛光台</div>
-                  <div class="polish-locked-desc">
-                    突破瓶颈①解锁加工台（毛料精雕增值多件出货），同时开放收藏家高倍悬赏订单！
-                  </div>
-                  <button id="btn-goto-polish-tech" type="button" class="px-btn gold">前往科技解锁 ➔</button>
-                </div>
-
-                <!-- Unlocked Active Polish Slots + Quick Showcase -->
-                <div id="st3-slots" class="station-slots" style="display:none;"></div>
-                <div id="st3-showcase-drawer" class="station-drawer ${this.scDrawerCollapsed ? "collapsed" : ""}" style="display:none;">
-                  <div class="drawer-header">
-                    <span id="showcase-quick-title" class="drawer-title collapsible" title="点击收起或展开成品展柜（开启自动交单/售卖时收起可避免列表闪烁）">成品展柜 <span id="showcase-quick-count" class="mono">0/12</span></span>
-                    <div style="display:flex;align-items:center;gap:4px;">
-                      <button id="btn-sell-all-showcase" type="button" class="px-btn sm jade">一键卖未锁</button>
-                      <button id="btn-toggle-sc-drawer" type="button" class="drawer-collapse-btn" title="收起或展开成品列表">${this.scDrawerCollapsed ? "展开▾" : "收起▴"}</button>
+                <!-- Right Bottom Physical Velvet Display Box: Finished Relics -->
+                <section id="fin-tray-25d" class="phys-tray fin-phys-tray">
+                  <div class="phys-tray-head">
+                    <span class="phys-tray-title">💎 成品丝绒展盒 <span id="showcase-quick-count" class="mono">0/12</span></span>
+                    <div class="phys-tray-acts">
+                      <button id="btn-sc-autoorder" type="button" class="chip-toggle on" style="display:none;">自动交单:开</button>
+                      <button id="btn-sc-autosell" type="button" class="chip-toggle" style="display:none;">自动卖:关</button>
+                      <button id="btn-sc-keepord" type="button" class="chip-toggle on" style="display:none;">留悬赏:开</button>
+                      <button id="btn-sell-all-showcase" type="button" class="px-btn sm jade">卖未锁</button>
                     </div>
                   </div>
-                  <div id="st3-autosell-bar" class="showcase-auto-bar" style="display:none;">
-                    <button id="btn-sc-autoorder" type="button" class="chip-toggle on" style="display:none;" title="优先将展柜成品自动交付给收藏家悬赏，非悬赏品再自动售卖">自动交悬赏: 开</button>
-                    <button id="btn-sc-autosell" type="button" class="chip-toggle" title="开启后自动售出未锁定的成品">自动售成品: 关</button>
-                    <button id="btn-sc-keepord" type="button" class="chip-toggle on" title="开启后自动跳过满足当前悬赏订单条件的成品">保留悬赏所需: 开</button>
-                  </div>
-                  <div id="showcase-quick-list" class="drawer-list"></div>
-                </div>
-              </section>
+                  <div id="fin-tray-scatter" class="phys-tray-bed velvet-bed"></div>
+                </section>
+              </div>
             </div>
           </main>
 
-          <!-- BOTTOM ACTION STRIP -->
+          <!-- COLLAPSED SIDEBAR EDGE REOPEN TAB -->
+          <button id="sidebar-expand-tab" type="button" class="sidebar-expand-tab ${this.sidebarCollapsed ? "show" : ""}" title="展开右侧「进货 / 悬赏」快捷栏">
+            <span class="expand-arrow">◀</span>
+            <span class="expand-lbl">进货/悬赏</span>
+            <span id="badge-market-mini" class="tab-badge"></span>
+          </button>
+
+          <!-- BOTTOM SYSTEM COMMAND DOCK -->
           <footer id="bottom-bar">
             <div class="bottom-left">
               <button id="btn-junkyard" type="button" class="junkyard-btn">
@@ -2080,56 +3358,93 @@
                   <span id="junk-wage-txt" class="junk-sub">+¥0.5 / 次</span>
                 </span>
               </button>
-              <button id="btn-open-chart" type="button" class="chart-open-btn">📈 红线曲线</button>
             </div>
 
             <div id="feed-box" class="feed-box">
-              <div class="feed-line">欢迎来到《灵玉开山》v3.5 —— 选原石 ➔ 开窗博弈 ➔ 线切暴富！（按 Esc 秒切老板键）</div>
-              <div class="feed-line older">提示：破产或背债时可随时点击左侧垃圾场打工翻盘。</div>
+              <div class="feed-line">欢迎来到《灵玉开山》v5.0 —— 2.5D 物理工坊实装！点击左站砂轮开窗 · 按住中站机台加速切 · 点击下方托盘原玉/成品交互！</div>
+              <div class="feed-line older">提示：上方行车机械爪可将下方毛料木盘中的原玉吊装进机床；右上角可一键收起托盘与右侧栏。</div>
             </div>
 
-            <div id="dev-wrap" class="dev-wrap ${this.devModeUnlocked ? "" : "dev-hidden"}">
-              <button id="btn-dev-toggle" type="button" class="dev-pill-btn">
-                ⚙️ 开发测速 <span id="dev-speed-lbl" class="mono">1×</span>
+            <div class="bottom-dock" id="bottom-dock">
+              <button id="dock-tech" type="button" class="dock-btn dock-tech" data-open-modal="tech" title="打开可视化连线科技树蓝图（快捷键 T）">
+                <span class="dock-ico">🌳</span>
+                <span class="dock-txt">科技蓝图</span>
+                <span class="dock-kbd">T</span>
+                <span id="badge-tech" class="tab-badge"></span>
               </button>
-              <div id="dev-popover" class="dev-popover">
-                <div class="dev-sec-title">时间倍率</div>
-                <div class="dev-btn-row">
-                  <button type="button" class="dev-btn active" data-dev-speed="1">1×</button>
-                  <button type="button" class="dev-btn" data-dev-speed="5">5×</button>
-                  <button type="button" class="dev-btn" data-dev-speed="20">20×</button>
-                </div>
-                <div class="dev-sec-title">快速跳关验收</div>
-                <div class="dev-btn-row">
-                  <button type="button" class="dev-btn" data-dev-jump="b1">跳瓶颈①</button>
-                  <button type="button" class="dev-btn" data-dev-jump="b2">跳瓶颈②</button>
-                  <button type="button" class="dev-btn" data-dev-jump="b3">跳瓶颈③</button>
-                  <button type="button" class="dev-btn" data-dev-jump="end1">跳一周目末(装饰品)</button>
-                  <button type="button" class="dev-btn" style="border-color:var(--violet);color:#e9d5ff;" data-dev-jump="era2">🚀 跳二周目(T9)</button>
-                  <button type="button" class="dev-btn" style="border-color:#f472b6;color:#fbcfe8;" data-dev-jump="era3">🌌 跳三周目(多元)</button>
-                </div>
-                <div class="dev-sec-title">特效与存档测试</div>
-                <div class="dev-btn-row">
-                  <button type="button" class="dev-btn danger" data-dev-act="redeye">🔥 测红眼</button>
-                  <button type="button" class="dev-btn" data-dev-act="funds">+测试金</button>
-                  <button type="button" class="dev-btn danger" data-dev-act="reset">重开存档</button>
+              <button id="dock-empire" type="button" class="dock-btn dock-empire" data-open-modal="empire" title="打开银行信贷、里程碑与宇宙征服大厅（快捷键 B）">
+                <span class="dock-ico">🏦</span>
+                <span class="dock-txt">银行帝国</span>
+                <span class="dock-kbd">B</span>
+                <span id="badge-empire" class="tab-badge"></span>
+              </button>
+              <button id="dock-codex" type="button" class="dock-btn dock-codex" data-open-modal="codex" title="打开灵玉图鉴画廊与资产红线曲线（快捷键 C）">
+                <span class="dock-ico">📖</span>
+                <span class="dock-txt">图鉴档案</span>
+                <span class="dock-kbd">C</span>
+              </button>
+              <div id="dev-wrap" class="dev-wrap ${this.devModeUnlocked ? "" : "dev-hidden"}">
+                <button id="btn-dev-toggle" type="button" class="dev-pill-btn">
+                  ⚙️ 测速 <span id="dev-speed-lbl" class="mono">1×</span>
+                </button>
+                <div id="dev-popover" class="dev-popover">
+                  <div class="dev-sec-title">时间倍率</div>
+                  <div class="dev-btn-row">
+                    <button type="button" class="dev-btn active" data-dev-speed="1">1×</button>
+                    <button type="button" class="dev-btn" data-dev-speed="5">5×</button>
+                    <button type="button" class="dev-btn" data-dev-speed="20">20×</button>
+                  </div>
+                  <div class="dev-sec-title">快速跳关验收</div>
+                  <div class="dev-btn-row">
+                    <button type="button" class="dev-btn" data-dev-jump="b1">跳瓶颈①</button>
+                    <button type="button" class="dev-btn" data-dev-jump="b2">跳瓶颈②</button>
+                    <button type="button" class="dev-btn" data-dev-jump="b3">跳瓶颈③</button>
+                    <button type="button" class="dev-btn" data-dev-jump="end1">跳一周目末(装饰品)</button>
+                    <button type="button" class="dev-btn" style="border-color:var(--violet);color:#e9d5ff;" data-dev-jump="era2">🚀 跳二周目(T9)</button>
+                    <button type="button" class="dev-btn" style="border-color:#f472b6;color:#fbcfe8;" data-dev-jump="era3">🌌 跳三周目(多元)</button>
+                  </div>
+                  <div class="dev-sec-title">特效与存档测试</div>
+                  <div class="dev-btn-row">
+                    <button type="button" class="dev-btn danger" data-dev-act="redeye">🔥 测红眼</button>
+                    <button type="button" class="dev-btn" data-dev-act="funds">+测试金</button>
+                    <button type="button" class="dev-btn danger" data-dev-act="reset">重开存档</button>
+                  </div>
                 </div>
               </div>
             </div>
           </footer>
         </div>
 
-        <!-- RIGHT DOCKED SIDEBAR (380px, 5 TABS) -->
-        <aside id="sidebar">
+        <!-- SLIM COLLAPSIBLE RIGHT DOCK (268px, HIGH-FREQUENCY STONES + ORDERS ONLY) -->
+        <aside id="sidebar" class="${this.sidebarCollapsed ? "collapsed" : ""}">
           <nav class="side-tabs" id="side-tabs">
-            <button type="button" class="side-tab-btn active" data-tab="stones">进货</button>
-            <button type="button" class="side-tab-btn" data-tab="tech">科技<span id="badge-tech" class="tab-badge"></span></button>
-            <button type="button" class="side-tab-btn" data-tab="market">悬赏展柜<span id="badge-market" class="tab-badge"></span></button>
-            <button type="button" class="side-tab-btn" data-tab="empire">银行帝国<span id="badge-empire" class="tab-badge"></span></button>
-            <button type="button" class="side-tab-btn" data-tab="codex">图鉴曲线</button>
+            <button type="button" class="side-tab-btn active" data-tab="stones">⛏️ 进货</button>
+            <button type="button" class="side-tab-btn" data-tab="market">📜 悬赏<span id="badge-market" class="tab-badge"></span></button>
+            <button id="btn-sidebar-collapse" type="button" class="side-collapse-btn" title="收起右侧栏，释放 100% 全宽三站工作台">▶</button>
           </nav>
           <div id="sidebar-body"></div>
         </aside>
+
+        <!-- UNIFIED WIDE SYSTEM MODAL (TECH BLUEPRINT / BANK EMPIRE / CODEX ARCHIVE) -->
+        <div id="sys-modal" class="modal-backdrop sys-modal-backdrop">
+          <div class="modal-box sys-modal-box">
+            <div class="sys-modal-head">
+              <div class="sys-modal-tabs" id="sys-modal-tabs">
+                <button type="button" class="sys-tab-btn" data-sys-tab="tech">🌳 科技蓝图 <span class="dock-kbd">T</span><span id="sys-badge-tech" class="tab-badge"></span></button>
+                <button type="button" class="sys-tab-btn" data-sys-tab="empire">🏦 银行帝国 <span class="dock-kbd">B</span><span id="sys-badge-empire" class="tab-badge"></span></button>
+                <button type="button" class="sys-tab-btn" data-sys-tab="codex">📖 图鉴档案 <span class="dock-kbd">C</span></button>
+              </div>
+              <div class="sys-modal-right">
+                <div class="sys-cash-chip">
+                  <img src="${cashIcon}" alt="cash" />
+                  <span id="sys-modal-cash" class="mono">¥0</span>
+                </div>
+                <button id="btn-close-sys-modal" type="button" class="px-btn sm">✕ 关闭</button>
+              </div>
+            </div>
+            <div id="sys-modal-body" class="sys-modal-body"></div>
+          </div>
+        </div>
 
         <!-- RED-LINE GROWTH MODAL -->
         <div id="chart-modal" class="modal-backdrop">
@@ -2182,16 +3497,24 @@
         stageBgEra2: $("stage-bg-era2"),
         brandTitleTrigger: $("brand-title-trigger"),
         fxCanvas: $("fx-canvas"),
+        stage25dFloor: $("stage25d-floor"),
+        stage25dCanvas: $("stage25d-canvas"),
+        st1ActionPop: $("st1-action-pop"),
+        trayItemPop: $("tray-item-pop"),
+        trays25d: $("trays-25d"),
+        traysCollapsedBar: $("trays-collapsed-bar"),
+        traysCollapsedSummary: $("trays-collapsed-summary"),
+        btnToggleTrays25d: $("btn-toggle-trays-25d"),
+        btnExpandTrays25d: $("btn-expand-trays-25d"),
+        rawTrayScatter: $("raw-tray-scatter"),
+        finTrayScatter: $("fin-tray-scatter"),
         toast: $("ui-toast"),
         eraBadge: $("hud-era-badge"),
         cashPill: $("hud-cash-pill"),
         cashVal: $("hud-cash-val"),
-        earthHq: $("hud-earth-hq"),
-        earthHqVal: $("hud-earth-hq-val"),
-        spaceHq: $("hud-space-hq"),
-        spaceHqVal: $("hud-space-hq-val"),
-        bankYield: $("hud-bank-yield"),
-        bankYieldVal: $("hud-bank-yield-val"),
+        passivePill: $("hud-passive-pill"),
+        passiveVal: $("hud-passive-val"),
+        passiveTip: $("hud-passive-tip"),
         loanBadge: $("hud-loan-badge"),
         redeyeBadge: $("hud-redeye-badge"),
         btnMute: $("btn-mute"),
@@ -2200,11 +3523,7 @@
         hudKingName: $("hud-king-name"),
         mvUniverseBar: $("mv-universe-bar"),
 
-        conveyor12: $("conveyor-1-2"),
-        conveyor23: $("conveyor-2-3"),
-
         station1: $("station-1"),
-        st1XrayBadge: $("st1-xray-badge"),
         st1Title: $("st1-title"),
         st1Count: $("st1-count"),
         st1ModeSwitch: $("st1-mode-switch"),
@@ -2225,39 +3544,24 @@
         sfXraySection: $("sf-xray-section"),
         sfXrayBtn: $("sf-xray-btn"),
         sfXrayTable: $("sf-xray-table"),
-        st1Slots: $("st1-slots"),
 
-        st2MachineBadge: $("st2-machine-badge"),
-        st2MachineImg: $("st2-machine-img"),
         st2Machine: $("st2-machine"),
         st2Count: $("st2-count"),
         st2DpsChip: $("st2-dps-chip"),
         st2AutoChip: $("st2-auto-chip"),
-        st2Slots: $("st2-slots"),
-        rawTrayDrawer: $("raw-tray-drawer"),
-        rawTrayTitle: $("raw-tray-title"),
         rawTrayCount: $("raw-tray-count"),
         btnRawAutoSell: $("btn-raw-autosell"),
         btnSellAllRaw: $("btn-sell-all-raw"),
-        btnToggleRawDrawer: $("btn-toggle-raw-drawer"),
-        rawTrayList: $("raw-tray-list"),
 
         st3Count: $("st3-count"),
         st3SubRow: $("st3-sub-row"),
         st3CraftChip: $("st3-craft-chip"),
         st3ModeSwitch: $("st3-mode-switch"),
-        st3LockedView: $("st3-locked-view"),
-        st3Slots: $("st3-slots"),
-        st3ShowcaseDrawer: $("st3-showcase-drawer"),
-        showcaseQuickTitle: $("showcase-quick-title"),
-        st3AutoSellBar: $("st3-autosell-bar"),
         btnScAutoOrder: $("btn-sc-autoorder"),
         btnScAutoSell: $("btn-sc-autosell"),
         btnScKeepOrd: $("btn-sc-keepord"),
         showcaseQuickCount: $("showcase-quick-count"),
         btnSellAllShowcase: $("btn-sell-all-showcase"),
-        btnToggleScDrawer: $("btn-toggle-sc-drawer"),
-        showcaseQuickList: $("showcase-quick-list"),
 
         btnJunkyard: $("btn-junkyard"),
         junkWageTxt: $("junk-wage-txt"),
@@ -2267,11 +3571,23 @@
         devSpeedLbl: $("dev-speed-lbl"),
         devPopover: $("dev-popover"),
 
+        sidebar: $("sidebar"),
+        btnSidebarCollapse: $("btn-sidebar-collapse"),
+        sidebarExpandTab: $("sidebar-expand-tab"),
         sideTabs: $("side-tabs"),
         sidebarBody: $("sidebar-body"),
+        bottomDock: $("bottom-dock"),
         badgeTech: $("badge-tech"),
         badgeMarket: $("badge-market"),
+        badgeMarketMini: $("badge-market-mini"),
         badgeEmpire: $("badge-empire"),
+        sysModal: $("sys-modal"),
+        sysModalTabs: $("sys-modal-tabs"),
+        sysModalCash: $("sys-modal-cash"),
+        sysModalBody: $("sys-modal-body"),
+        sysBadgeTech: $("sys-badge-tech"),
+        sysBadgeEmpire: $("sys-badge-empire"),
+        btnCloseSysModal: $("btn-close-sys-modal"),
 
         chartModal: $("chart-modal"),
         finaleKingCard: $("finale-king-card"),
@@ -2285,396 +3601,12 @@
         gemModal: $("gem-modal"),
         gemModalTitle: $("gem-modal-title"),
         gemModalBody: $("gem-modal-body"),
-
-        winSlotNodes: [],
-        winViewports: [],
-        cutSlotNodes: [],
-        cutViewports: [],
-        polSlotNodes: [],
       };
 
-      this.buildPersistentStationSlots();
       this.syncDevWrapVisibility();
+      Stage25D.attach(this.refs.stage25dCanvas, this.refs.stage25dFloor, this.refs.mainStage);
       FX.attach(this.refs.fxCanvas, this.refs.mainStage);
       this.updateMuteBtn();
-    },
-
-    // Create persistent slot DOM elements ONCE so buttons & holds NEVER flicker or drop!
-    buildPersistentStationSlots() {
-      const E = getEngine();
-      const pedestalSrc = asset("Art/v3/station_pedestal");
-
-      // ---- 3 Persistent Station 1 Slots ----
-      for (let i = 0; i < 3; i++) {
-        const card = document.createElement("div");
-        card.className = "slot-card";
-        card.innerHTML = `
-          <div class="st1-locked-face" style="display:none;width:100%;display:flex;justify-content:space-between;align-items:center;">
-            <span>🔒 工位 #${i + 1} 未扩建</span>
-            <span class="mono">需科技【扩建开窗台】</span>
-          </div>
-          <div class="st1-empty-face" style="display:none;width:100%;">
-            <div class="empty-hint-title">+ 点击进货至开窗台 #${i + 1}</div>
-            <div class="empty-hint-sub"></div>
-          </div>
-          <div class="st1-occ-face" style="display:none;flex-direction:column;gap:5px;">
-            <button type="button" class="gem-intercept-btn" style="display:none;">✨ 捕获疑似太初圣玉！亲手切开！</button>
-            <div class="slot-top">
-              <div class="stone-viewport">
-                <img class="pedestal-img" src="${pedestalSrc}" alt="" aria-hidden="true" />
-                <div class="pedestal-shadow"></div>
-                <img class="stone-img" alt="stone" />
-                <div class="crust-grid">
-                  ${Array.from({ length: 10 }, (_, c) => `<div class="crust-cell" data-cell="${c}"></div>`).join("")}
-                </div>
-                <div class="xray-overlay">
-                  <div class="xray-singularity-aura"></div>
-                  <div class="xray-scanline"></div>
-                  <div class="xray-badge"></div>
-                </div>
-                <button type="button" class="slot-lock-btn" title="锁定防止自动规则处理">🔓</button>
-              </div>
-              <div class="slot-info">
-                <div class="slot-name-row">
-                  <span class="slot-name"></span>
-                  <span class="slot-cost"></span>
-                </div>
-                <div class="px-bar">
-                  <div class="px-bar-fill info"></div>
-                  <div class="px-bar-label">
-                    <span class="bar-left-lbl">探明度</span>
-                    <span class="bar-right-lbl">0%</span>
-                  </div>
-                </div>
-                <div class="px-bar thin work-bar" style="display:none;">
-                  <div class="px-bar-fill work"></div>
-                  <div class="px-bar-label"><span>处理中...</span><span class="work-pct">0%</span></div>
-                </div>
-                <div class="clue-row"></div>
-                <div class="est-row">
-                  <span class="est-range">估价 --</span>
-                  <span class="dmg-warn">⚠️伤肉</span>
-                </div>
-              </div>
-            </div>
-            <div class="slot-actions">
-              <button type="button" class="px-btn gold btn-rub">擦窗 +10%</button>
-              <button type="button" class="px-btn btn-semi">卖半明料</button>
-              <button type="button" class="px-btn jade btn-send-cut">送入线切 ➔</button>
-            </div>
-          </div>
-        `;
-        this.refs.st1Slots.appendChild(card);
-
-        const node = {
-          card,
-          lockedFace: card.querySelector(".st1-locked-face"),
-          emptyFace: card.querySelector(".st1-empty-face"),
-          emptySub: card.querySelector(".empty-hint-sub"),
-          occFace: card.querySelector(".st1-occ-face"),
-          gemBtn: card.querySelector(".gem-intercept-btn"),
-          viewport: card.querySelector(".stone-viewport"),
-          stoneImg: card.querySelector(".stone-img"),
-          crustGrid: card.querySelector(".crust-grid"),
-          crustCells: Array.from(card.querySelectorAll(".crust-cell")),
-          xrayOverlay: card.querySelector(".xray-overlay"),
-          xrayBadge: card.querySelector(".xray-badge"),
-          lockBtn: card.querySelector(".slot-lock-btn"),
-          nameEl: card.querySelector(".slot-name"),
-          costEl: card.querySelector(".slot-cost"),
-          infoFill: card.querySelector(".px-bar-fill.info"),
-          barLeftLbl: card.querySelector(".bar-left-lbl"),
-          barRightLbl: card.querySelector(".bar-right-lbl"),
-          workBar: card.querySelector(".work-bar"),
-          workFill: card.querySelector(".px-bar-fill.work"),
-          workPct: card.querySelector(".work-pct"),
-          clueRow: card.querySelector(".clue-row"),
-          estRange: card.querySelector(".est-range"),
-          dmgWarn: card.querySelector(".dmg-warn"),
-          btnRub: card.querySelector(".btn-rub"),
-          btnSemi: card.querySelector(".btn-semi"),
-          btnCut: card.querySelector(".btn-send-cut"),
-          lastClueSig: "",
-        };
-
-        card.addEventListener("click", (ev) => {
-          if (card.classList.contains("empty") && card.classList.contains("buyable")) {
-            const st = E.state;
-            if (!st) return;
-            const ok = typeof E.buyStoneToWindow === "function" && E.buyStoneToWindow(st.selectedStoneId);
-            if (ok) {
-              SoundFX.play("click");
-              this.requestRender();
-            }
-          }
-        });
-
-        node.lockBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (typeof E.toggleLockWindowSlot === "function") E.toggleLockWindowSlot(i);
-          SoundFX.play("click");
-          this.requestRender();
-        });
-
-        node.btnRub.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (typeof E.startWindowOpen === "function") E.startWindowOpen(i);
-          SoundFX.play("window");
-          const p = FX.centerOf(node.viewport);
-          FX.spawnSparks(p.x, p.y, 6, false);
-          this.requestRender();
-        });
-
-        node.btnSemi.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          const sl = E.state && E.state.windowSlots && E.state.windowSlots[i];
-          const offer = sl ? sl.semiOffer || 0 : 0;
-          if (typeof E.sellSemiOpen === "function") E.sellSemiOpen(i);
-          SoundFX.play("cash");
-          const p = FX.centerOf(node.viewport);
-          FX.spawnFloat(p.x, p.y - 8, "+" + fmtCash(offer), "#34d399", false);
-          this.requestRender();
-        });
-
-        node.btnCut.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (typeof E.sendWindowToCutter === "function") E.sendWindowToCutter(i);
-          this.pulseConveyor(1);
-          SoundFX.play("click");
-          this.requestRender();
-        });
-
-        node.gemBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (typeof E.sendWindowToCutter === "function") E.sendWindowToCutter(i);
-          this.pulseConveyor(1);
-          SoundFX.play("rare");
-          const p = FX.centerOf(node.viewport);
-          FX.spawnRainbowNova(p.x, p.y);
-          this.requestRender();
-        });
-
-        this.refs.winSlotNodes.push(node);
-        this.refs.winViewports.push(node.viewport);
-      }
-
-      // ---- 3 Persistent Station 2 Cutter Slots ----
-      for (let i = 0; i < 3; i++) {
-        const card = document.createElement("div");
-        card.className = "slot-card";
-        card.innerHTML = `
-          <div class="st2-locked-face" style="display:none;width:100%;justify-content:space-between;align-items:center;">
-            <span>🔒 切台 #${i + 1} 未扩建</span>
-            <span class="mono">需科技【扩建线切机】</span>
-          </div>
-          <div class="st2-empty-face" style="display:none;width:100%;">
-            <div class="empty-hint-title" style="color:var(--muted);">线切机 #${i + 1} 空闲</div>
-            <div class="empty-hint-sub st2-empty-sub">从开窗台点击【送入线切】开始切割</div>
-            <button type="button" class="px-btn crimson btn-empty-repair" style="display:none;margin-top:6px;">🔧 锯丝耗尽 · 免费手修</button>
-          </div>
-          <div class="st2-occ-face" style="display:none;flex-direction:column;gap:5px;">
-            <div class="slot-top">
-              <div class="stone-viewport cut-viewport" title="按住此处也可加速切割">
-                <img class="pedestal-img" src="${pedestalSrc}" alt="" aria-hidden="true" />
-                <div class="pedestal-shadow"></div>
-                <img class="stone-img" alt="cutting stone" />
-                <div class="stone-crack-overlay" data-dmg="0"></div>
-                <div class="cut-fx-layer">
-                  <div class="cut-beam beam-steel"></div>
-                  <div class="cut-beam beam-diamond"></div>
-                  <div class="cut-beam beam-multi">
-                    <span class="mw-wire"></span>
-                    <span class="mw-wire"></span>
-                    <span class="mw-wire"></span>
-                  </div>
-                  <div class="cut-beam beam-plasma"></div>
-                  <div class="cut-beam beam-plasma-core"></div>
-                </div>
-              </div>
-              <div class="slot-info">
-                <div class="slot-name-row">
-                  <span class="slot-name"></span>
-                  <span class="slot-cost cut-state-tag"></span>
-                </div>
-                <div class="px-bar">
-                  <div class="px-bar-fill hp"></div>
-                  <div class="px-bar-label">
-                    <span>剩余硬度</span>
-                    <span class="hp-txt">0 / 0</span>
-                  </div>
-                </div>
-                <div class="px-bar thin">
-                  <div class="px-bar-fill dur"></div>
-                  <div class="px-bar-label">
-                    <span>锯丝/水冷</span>
-                    <span class="dur-txt">100%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="cut-action-row">
-              <button type="button" class="px-btn gold btn-hold-boost">⚡ 按住加速切</button>
-              <button type="button" class="px-btn crimson btn-repair-glow" style="display:none;">🔧 免费手修锯丝</button>
-            </div>
-          </div>
-        `;
-        this.refs.st2Slots.appendChild(card);
-
-        const node = {
-          card,
-          lockedFace: card.querySelector(".st2-locked-face"),
-          emptyFace: card.querySelector(".st2-empty-face"),
-          emptySub: card.querySelector(".st2-empty-sub"),
-          btnEmptyRepair: card.querySelector(".btn-empty-repair"),
-          occFace: card.querySelector(".st2-occ-face"),
-          viewport: card.querySelector(".cut-viewport"),
-          stoneImg: card.querySelector(".stone-img"),
-          crackOverlay: card.querySelector(".stone-crack-overlay"),
-          nameEl: card.querySelector(".slot-name"),
-          stateTag: card.querySelector(".cut-state-tag"),
-          hpFill: card.querySelector(".px-bar-fill.hp"),
-          hpTxt: card.querySelector(".hp-txt"),
-          durFill: card.querySelector(".px-bar-fill.dur"),
-          durTxt: card.querySelector(".dur-txt"),
-          btnHold: card.querySelector(".btn-hold-boost"),
-          btnRepair: card.querySelector(".btn-repair-glow"),
-          lastDmgKey: "",
-        };
-
-        const bindHold = (el) => {
-          const startHold = (ev) => {
-            ev.preventDefault();
-            if (el.setPointerCapture && ev.pointerId != null) {
-              try { el.setPointerCapture(ev.pointerId); } catch (_) {}
-            }
-            this.heldCutterSlots.add(i);
-            if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(i, true);
-            SoundFX.play("cut");
-            const p = FX.centerOf(node.viewport);
-            FX.spawnSparks(p.x, p.y, 7, true);
-            node.card.classList.add("is-holding");
-            if (!node.card.classList.contains("jammed")) node.card.classList.add("cutting");
-            node.btnHold.classList.add("holding");
-          };
-          const stopHold = () => {
-            if (!this.heldCutterSlots.has(i)) return;
-            this.heldCutterSlots.delete(i);
-            if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(i, false);
-            node.card.classList.remove("is-holding");
-            node.btnHold.classList.remove("holding");
-            this.requestRender();
-          };
-          el.addEventListener("pointerdown", startHold);
-          el.addEventListener("pointerup", stopHold);
-          el.addEventListener("pointercancel", stopHold);
-          el.addEventListener("lostpointercapture", stopHold);
-        };
-
-        bindHold(node.btnHold);
-        bindHold(node.viewport);
-
-        node.btnRepair.addEventListener("click", () => {
-          if (typeof E.manualRepairCutter === "function") E.manualRepairCutter(i);
-          SoundFX.play("repair");
-          this.requestRender();
-        });
-
-        node.btnEmptyRepair.addEventListener("click", () => {
-          if (typeof E.manualRepairCutter === "function") E.manualRepairCutter(i);
-          SoundFX.play("repair");
-          this.requestRender();
-        });
-
-        this.refs.cutSlotNodes.push(node);
-        this.refs.cutViewports.push(node.viewport);
-      }
-
-      // ---- 3 Persistent Station 3 Polish Slots ----
-      for (let i = 0; i < 3; i++) {
-        const card = document.createElement("div");
-        card.className = "slot-card";
-        card.innerHTML = `
-          <div class="st3-locked-face" style="display:none;width:100%;justify-content:space-between;align-items:center;">
-            <span>🔒 抛光台 #${i + 1} 未扩建</span>
-            <span class="mono">需科技【扩建加工台】</span>
-          </div>
-          <div class="st3-slot-bar" style="display:none;">
-            <span class="st3-slot-label">加工槽 #${i + 1}</span>
-            <div class="mode-switch mini st3-slot-mode-switch">
-              <button type="button" data-slot-pmode="fast" title="快抛：工时短、适合走量（单料出1~2件）">快抛</button>
-              <button type="button" data-slot-pmode="master" class="active jade-active" title="精雕：更高倍率与暴击、大料多出（单料出1~4件）">精雕</button>
-            </div>
-          </div>
-          <div class="st3-empty-face" style="display:none;width:100%;">
-            <div class="empty-hint-title" style="color:var(--muted);">加工槽 #${i + 1} 空闲</div>
-            <div class="empty-hint-sub">从毛料托盘点击【快抛】或【精雕】开始雕琢增值</div>
-          </div>
-          <div class="st3-occ-face" style="display:none;flex-direction:column;gap:5px;">
-            <div class="slot-top">
-              <div class="stone-viewport polish-viewport">
-                <img class="pedestal-img" src="${pedestalSrc}" alt="" aria-hidden="true" />
-                <div class="pedestal-shadow"></div>
-                <div class="polish-aura"></div>
-                <img class="jade-raw-img" alt="polishing jade" />
-                <img class="craft-preview-img" alt="craft preview" />
-                <span class="rarity-pip"></span>
-                <div class="polish-shimmer"></div>
-              </div>
-              <div class="slot-info">
-                <div class="slot-name-row">
-                  <span class="slot-name"></span>
-                  <span class="slot-cost pol-mode-tag"></span>
-                </div>
-                <div class="px-bar">
-                  <div class="px-bar-fill polish"></div>
-                  <div class="px-bar-label">
-                    <span class="pol-tier-lbl">雕琢中</span>
-                    <span class="pol-pct-lbl">0%</span>
-                  </div>
-                </div>
-                <div class="est-row" style="font-size:10px;color:var(--jade);">
-                  <span class="pol-est-val"></span>
-                  <span class="pol-rem-sec"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        this.refs.st3Slots.appendChild(card);
-
-        const slotModeSwitch = card.querySelector(".st3-slot-mode-switch");
-        slotModeSwitch.addEventListener("click", (ev) => {
-          const btn = ev.target.closest("button[data-slot-pmode]");
-          if (!btn) return;
-          ev.stopPropagation();
-          const mode = btn.getAttribute("data-slot-pmode");
-          this.setPolishSlotModeSafe(i, mode);
-          SoundFX.play("click");
-          this.requestRender();
-        });
-
-        this.refs.polSlotNodes.push({
-          card,
-          lockedFace: card.querySelector(".st3-locked-face"),
-          slotBar: card.querySelector(".st3-slot-bar"),
-          slotModeSwitch,
-          emptyFace: card.querySelector(".st3-empty-face"),
-          occFace: card.querySelector(".st3-occ-face"),
-          viewport: card.querySelector(".polish-viewport"),
-          jadeRawImg: card.querySelector(".jade-raw-img"),
-          craftPreviewImg: card.querySelector(".craft-preview-img"),
-          rarityPip: card.querySelector(".rarity-pip"),
-          nameEl: card.querySelector(".slot-name"),
-          modeTag: card.querySelector(".pol-mode-tag"),
-          polFill: card.querySelector(".px-bar-fill.polish"),
-          tierLbl: card.querySelector(".pol-tier-lbl"),
-          pctLbl: card.querySelector(".pol-pct-lbl"),
-          estVal: card.querySelector(".pol-est-val"),
-          remSec: card.querySelector(".pol-rem-sec"),
-          lastSpriteKey: "",
-          lastCraftKey: "",
-        });
-      }
     },
 
     // ----------------------------------------------------------------------
@@ -2698,17 +3630,12 @@
       window.addEventListener("pointerdown", pingInteraction, { passive: true });
       window.addEventListener("keydown", pingInteraction, { passive: true });
 
-      // Global release helper so holding a cutter can NEVER get stuck after a stone finishes or pointer leaves!
+      // Global release helper so holding a cutter on the 2.5D floor can NEVER get stuck!
       this.releaseAllCutterHolds = () => {
         if (!this.heldCutterSlots.size) return;
         for (const idx of Array.from(this.heldCutterSlots)) {
           this.heldCutterSlots.delete(idx);
           if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(idx, false);
-          const n = R.cutSlotNodes[idx];
-          if (n) {
-            n.card.classList.remove("is-holding");
-            n.btnHold.classList.remove("holding");
-          }
         }
         this.requestRender();
       };
@@ -2837,8 +3764,8 @@
         this.switchTab("empire");
         SoundFX.play("click");
       });
-      if (R.bankYield) {
-        R.bankYield.addEventListener("click", () => {
+      if (R.passivePill) {
+        R.passivePill.addEventListener("click", () => {
           this.switchTab("empire");
           SoundFX.play("click");
         });
@@ -2929,107 +3856,305 @@
         this.requestRender();
       });
 
-      // Collapsible Raw Tray & Quick Showcase drawer toggles
-      const toggleRawDrawer = () => {
-        this.rawDrawerCollapsed = !this.rawDrawerCollapsed;
-        try { localStorage.setItem("lyks_v3_raw_collapsed", this.rawDrawerCollapsed ? "1" : "0"); } catch (_) {}
-        if (R.rawTrayDrawer) R.rawTrayDrawer.classList.toggle("collapsed", this.rawDrawerCollapsed);
-        if (R.btnToggleRawDrawer) R.btnToggleRawDrawer.textContent = this.rawDrawerCollapsed ? "展开▾" : "收起▴";
-        if (!this.rawDrawerCollapsed) this.lastRawTrayKey = "";
-        SoundFX.play("click");
-        this.requestRender();
-      };
-      if (R.btnToggleRawDrawer) R.btnToggleRawDrawer.addEventListener("click", toggleRawDrawer);
-      if (R.rawTrayTitle) R.rawTrayTitle.addEventListener("click", toggleRawDrawer);
-
-      const toggleScDrawer = () => {
-        this.scDrawerCollapsed = !this.scDrawerCollapsed;
-        try { localStorage.setItem("lyks_v3_sc_collapsed", this.scDrawerCollapsed ? "1" : "0"); } catch (_) {}
-        if (R.st3ShowcaseDrawer) R.st3ShowcaseDrawer.classList.toggle("collapsed", this.scDrawerCollapsed);
-        if (R.btnToggleScDrawer) R.btnToggleScDrawer.textContent = this.scDrawerCollapsed ? "展开▾" : "收起▴";
-        if (!this.scDrawerCollapsed) this.lastShowcaseQuickKey = "";
-        SoundFX.play("click");
-        this.requestRender();
-      };
-      if (R.btnToggleScDrawer) R.btnToggleScDrawer.addEventListener("click", toggleScDrawer);
-      if (R.showcaseQuickTitle) R.showcaseQuickTitle.addEventListener("click", toggleScDrawer);
-
-      // Station 2: Raw Tray delegation + Early Auto-Sell quick toggle
-      R.btnRawAutoSell.addEventListener("click", () => {
-        const st = E.state;
-        if (!st || !st.autoRules) return;
-        const cur = st.autoRules.autoSellRawBelowRank != null
-          ? Number(st.autoRules.autoSellRawBelowRank)
-          : (st.autoRules.autoSellBelowRank != null ? Number(st.autoRules.autoSellBelowRank) : 1);
-        const cycle = [1, 2, 3, 4];
-        const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
-        this.setRuleSafe("autoSellRawBelowRank", next);
-        if ("autoSellBelowRank" in st.autoRules) {
-          this.setRuleSafe("autoSellBelowRank", next);
-        }
-        SoundFX.play("click");
-        this.requestRender();
-      });
-
-      R.btnSellAllRaw.addEventListener("click", () => {
-        const st = E.state;
-        const getVal = (it) => (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0));
-        const total = (st && st.rawTray || []).reduce((s, it) => s + getVal(it), 0);
-        if (typeof E.sellAllRawTray === "function") E.sellAllRawTray();
-        if (total > 0) {
-          SoundFX.play("cash");
-          const p = FX.centerOf(R.btnSellAllRaw);
-          FX.spawnFloat(p.x, p.y - 10, "+" + fmtCash(total), "#34d399", false);
-        }
-        this.requestRender();
-      });
-
-      R.rawTrayList.addEventListener("click", (ev) => {
-        const btn = ev.target.closest("button[data-raw-act]");
-        if (!btn) return;
-        const act = btn.getAttribute("data-raw-act");
-        const uid = btn.getAttribute("data-uid");
-        if (act === "sell") {
-          const it = (E.state.rawTray || []).find((x) => String(x.uid) === uid);
-          const val = it ? (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0)) : 0;
-          if (typeof E.sellRawTrayItem === "function") E.sellRawTrayItem(it ? it.uid : uid);
-          SoundFX.play("cash");
-          if (it) {
-            const p = FX.centerOf(btn);
-            FX.spawnFloat(p.x, p.y - 8, "+" + fmtCash(val), "#34d399", false);
-          }
-        } else if (act === "polishFast" || act === "polishMaster" || act === "polish") {
-          const it = (E.state.rawTray || []).find((x) => String(x.uid) === uid);
-          const targetUid = it ? it.uid : uid;
-          if (typeof E.sendRawToPolish === "function") {
-            if (act === "polishFast") E.sendRawToPolish(targetUid, "fast");
-            else if (act === "polishMaster") E.sendRawToPolish(targetUid, "master");
-            else E.sendRawToPolish(targetUid);
-          }
-          this.pulseConveyor(2);
+      // 2.5D Bottom Freeform Trays Hide/Show Toggle
+      if (R.btnToggleTrays25d) {
+        R.btnToggleTrays25d.addEventListener("click", () => {
+          this.toggleTrays25d();
           SoundFX.play("click");
-        }
-        this.requestRender();
-      });
+        });
+      }
+      if (R.btnExpandTrays25d) {
+        R.btnExpandTrays25d.addEventListener("click", () => {
+          this.toggleTrays25d(false);
+          SoundFX.play("click");
+        });
+      }
 
-      // Station 3: Locked jump + All-Slots Polish shortcut + Showcase Auto-Sell + Grouped Showcase delegation
-      document.getElementById("btn-goto-polish-tech").addEventListener("click", () => {
-        this.activeTechBranch = "processing";
-        this.switchTab("tech");
-        SoundFX.play("click");
-      });
+      // 2.5D LIVING WORKBENCH CANVAS INTERACTIONS (Click, DblClick, Hold-Boost!)
+      if (R.stage25dCanvas) {
+        R.stage25dCanvas.addEventListener("pointermove", (ev) => {
+          const hit = Stage25D.hitTest(ev.clientX, ev.clientY);
+          Stage25D.hoverKey = hit ? `${hit.type}:${hit.idx}` : "";
+          R.stage25dCanvas.style.cursor = hit ? "pointer" : "default";
+        });
+        R.stage25dCanvas.addEventListener("pointerleave", () => {
+          Stage25D.hoverKey = "";
+          R.stage25dCanvas.style.cursor = "default";
+        });
 
-      R.st3ModeSwitch.addEventListener("click", (ev) => {
-        const btn = ev.target.closest("button[data-pmode]");
-        if (!btn) return;
-        const mode = btn.getAttribute("data-pmode");
-        for (let s = 0; s < 3; s++) {
-          this.setPolishSlotModeSafe(s, mode);
+        R.stage25dCanvas.addEventListener("pointerdown", (ev) => {
+          const hit = Stage25D.hitTest(ev.clientX, ev.clientY);
+          const st = E.state;
+          if (!hit || !st) return;
+          if (hit.type === "st2") {
+            const cs = st.cutSlots && st.cutSlots[hit.idx];
+            if (cs && cs.stoneId && (cs.transitRemaining || 0) <= 0 && (cs.durability || 0) > 0 && !cs.repairing) {
+              ev.preventDefault();
+              this.heldCutterSlots.add(hit.idx);
+              if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(hit.idx, true);
+              SoundFX.play("cut");
+              const p = Stage25D.getStationStagePos(2, hit.idx);
+              if (p) FX.spawnSparks(p.x, p.y, 8, true);
+              this.requestRender();
+            }
+          }
+        });
+
+        R.stage25dCanvas.addEventListener("click", (ev) => {
+          const hit = Stage25D.hitTest(ev.clientX, ev.clientY);
+          const st = E.state;
+          if (!st) return;
+          if (!hit) {
+            this.closeStagePops();
+            this.requestRender();
+            return;
+          }
+
+          if (hit.type === "st1") {
+            this.selectedTrayItem = null;
+            if (R.trayItemPop) R.trayItemPop.classList.remove("open");
+            const ws = st.windowSlots && st.windowSlots[hit.idx];
+            if (!ws) {
+              const ok = typeof E.buyStoneToWindow === "function" && E.buyStoneToWindow(st.selectedStoneId);
+              if (ok) {
+                SoundFX.play("click");
+                this.selectedSt1Slot = hit.idx;
+                this._lastSt1PopSig = "";
+              } else {
+                this.showToast("现金不足，可先左下角打工或售出库存！", true);
+              }
+            } else {
+              this.selectedSt1Slot = this.selectedSt1Slot === hit.idx ? -1 : hit.idx;
+              this._lastSt1PopSig = "";
+              SoundFX.play("click");
+            }
+            this.requestRender();
+          } else if (hit.type === "st2") {
+            const cs = st.cutSlots && st.cutSlots[hit.idx];
+            if (cs && ((cs.durability || 0) <= 0 || cs.repairing)) {
+              if (typeof E.manualRepairCutter === "function") E.manualRepairCutter(hit.idx);
+              SoundFX.play("repair");
+              const p = Stage25D.getStationStagePos(2, hit.idx);
+              if (p) FX.spawnFloat(p.x, p.y - 18, "⚡ 瞬间冷却恢复!", "#38bdf8", false);
+              this.requestRender();
+            }
+          } else if (hit.type === "st3Locked") {
+            this.techMapView = "earth";
+            this.selectedTechId = "tech_polish_tier";
+            this.openSysModal("tech");
+            SoundFX.play("click");
+          } else if (hit.type === "st3Mode") {
+            const modes = Array.isArray(st.polishSlotModes) ? st.polishSlotModes : ["master", "master", "master"];
+            const nextMode = modes[hit.idx] === "fast" ? "master" : "fast";
+            this.setPolishSlotModeSafe(hit.idx, nextMode);
+            SoundFX.play("click");
+            this.requestRender();
+          }
+        });
+
+        R.stage25dCanvas.addEventListener("dblclick", (ev) => {
+          const hit = Stage25D.hitTest(ev.clientX, ev.clientY);
+          const st = E.state;
+          if (!hit || !st || hit.type !== "st1") return;
+          const ws = st.windowSlots && st.windowSlots[hit.idx];
+          if (ws && !ws.working) {
+            if (typeof E.sendWindowToCutter === "function" && E.sendWindowToCutter(hit.idx)) {
+              this.selectedSt1Slot = -1;
+              this._lastSt1PopSig = "";
+              if (R.st1ActionPop) R.st1ActionPop.classList.remove("open");
+              SoundFX.play(ws.gemIntercepted ? "rare" : "click");
+              this.requestRender();
+            }
+          }
+        });
+      }
+
+      // Station 1 Floating Action Popover Delegated Clicks
+      if (R.st1ActionPop) {
+        R.st1ActionPop.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-st1-act]");
+          if (!btn || btn.disabled) return;
+          ev.stopPropagation();
+          const act = btn.getAttribute("data-st1-act");
+          const idx = Number(btn.getAttribute("data-idx"));
+          if (act === "closePop") {
+            this.selectedSt1Slot = -1;
+            this._lastSt1PopSig = "";
+            R.st1ActionPop.classList.remove("open");
+            return;
+          }
+          const p = Stage25D.getStationStagePos(1, idx) || { x: FX.w * 0.17, y: FX.h * 0.42 };
+          if (act === "winLock") {
+            if (typeof E.toggleLockWindowSlot === "function") E.toggleLockWindowSlot(idx);
+            SoundFX.play("click");
+          } else if (act === "winRub") {
+            if (typeof E.startWindowOpen === "function") E.startWindowOpen(idx);
+            SoundFX.play("window");
+            FX.spawnSparks(p.x, p.y, 7, false);
+          } else if (act === "winSell") {
+            const sl = E.state && E.state.windowSlots && E.state.windowSlots[idx];
+            const offer = sl ? sl.semiOffer || 0 : 0;
+            if (typeof E.sellSemiOpen === "function") E.sellSemiOpen(idx);
+            SoundFX.play("cash");
+            FX.spawnFloat(p.x, p.y - 12, "+" + fmtCash(offer), "#34d399", false);
+            this.selectedSt1Slot = -1;
+            this._lastSt1PopSig = "";
+            R.st1ActionPop.classList.remove("open");
+          } else if (act === "winCut") {
+            const sl = E.state && E.state.windowSlots && E.state.windowSlots[idx];
+            const isGem = !!(sl && sl.gemIntercepted);
+            if (typeof E.sendWindowToCutter === "function" && E.sendWindowToCutter(idx)) {
+              SoundFX.play(isGem ? "rare" : "click");
+              if (isGem) FX.spawnRainbowNova(p.x, p.y);
+              this.selectedSt1Slot = -1;
+              this._lastSt1PopSig = "";
+              R.st1ActionPop.classList.remove("open");
+            }
+          }
+          this.requestRender();
+        });
+      }
+
+      // Freeform Scattered Raw & Finished Tray Token Click -> Detail & Action Popover!
+      const handleTrayTokenClick = (kind, ev) => {
+        const tok = ev.target.closest(".scatter-token[data-uid]");
+        if (!tok) return;
+        ev.stopPropagation();
+        const uid = tok.getAttribute("data-uid");
+        this.selectedSt1Slot = -1;
+        this._lastSt1PopSig = "";
+        if (R.st1ActionPop) R.st1ActionPop.classList.remove("open");
+        let anchorX = kind === "raw" ? Stage25D.w * 0.25 : Stage25D.w * 0.75;
+        if (R.stage25dFloor) {
+          const fr = R.stage25dFloor.getBoundingClientRect();
+          const tr = tok.getBoundingClientRect();
+          anchorX = (tr.left + tr.width * 0.5) - fr.left;
         }
-        if (typeof E.setPolishMode === "function") E.setPolishMode(mode);
+        if (this.selectedTrayItem && this.selectedTrayItem.kind === kind && String(this.selectedTrayItem.uid) === String(uid)) {
+          this.selectedTrayItem = null;
+          this._lastTrayPopSig = "";
+          if (R.trayItemPop) R.trayItemPop.classList.remove("open");
+        } else {
+          this.selectedTrayItem = { kind, uid, anchorX };
+          this._lastTrayPopSig = "";
+        }
         SoundFX.play("click");
         this.requestRender();
-      });
+      };
+      if (R.rawTrayScatter) R.rawTrayScatter.addEventListener("click", (ev) => handleTrayTokenClick("raw", ev));
+      if (R.finTrayScatter) R.finTrayScatter.addEventListener("click", (ev) => handleTrayTokenClick("fin", ev));
+
+      // Tray Item Detail Popover Actions (including exact Overhead Claw fromX!)
+      if (R.trayItemPop) {
+        R.trayItemPop.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-tray-act]");
+          if (!btn || btn.disabled) return;
+          ev.stopPropagation();
+          const act = btn.getAttribute("data-tray-act");
+          const uid = btn.getAttribute("data-uid");
+          if (act === "closePop") {
+            this.selectedTrayItem = null;
+            this._lastTrayPopSig = "";
+            R.trayItemPop.classList.remove("open");
+            return;
+          }
+          if (act === "polishFast" || act === "polishMaster") {
+            const it = (E.state.rawTray || []).find((x) => String(x.uid) === String(uid));
+            if (it && typeof E.sendRawToPolish === "function") {
+              const clawX = this.selectedTrayItem ? this.selectedTrayItem.anchorX : null;
+              E.sendRawToPolish(it.uid, act === "polishFast" ? "fast" : "master", clawX);
+              SoundFX.play("click");
+              this.selectedTrayItem = null;
+              this._lastTrayPopSig = "";
+              R.trayItemPop.classList.remove("open");
+            }
+          } else if (act === "sellRaw") {
+            const it = (E.state.rawTray || []).find((x) => String(x.uid) === String(uid));
+            const val = it ? (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0)) : 0;
+            if (it && typeof E.sellRawTrayItem === "function") E.sellRawTrayItem(it.uid);
+            SoundFX.play("cash");
+            const p = FX.centerOf(btn);
+            FX.spawnFloat(p.x, p.y - 12, "+" + fmtCash(val), "#34d399", false);
+            this.selectedTrayItem = null;
+            this._lastTrayPopSig = "";
+            R.trayItemPop.classList.remove("open");
+          } else if (act === "lockFin") {
+            const it = (E.state.showcase || []).find((x) => String(x.uid) === String(uid));
+            if (it && typeof E.toggleLockShowcase === "function") E.toggleLockShowcase(it.uid);
+            SoundFX.play("click");
+          } else if (act === "sellFin") {
+            const it = (E.state.showcase || []).find((x) => String(x.uid) === String(uid));
+            const val = it ? (typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0)) : 0;
+            if (it && typeof E.sellShowcaseItem === "function") E.sellShowcaseItem(it.uid);
+            SoundFX.play("cash");
+            const p = FX.centerOf(btn);
+            FX.spawnFloat(p.x, p.y - 12, "+" + fmtCash(val), "#34d399", false);
+            this.selectedTrayItem = null;
+            this._lastTrayPopSig = "";
+            R.trayItemPop.classList.remove("open");
+          } else if (act === "deliverOrder") {
+            const ordIdx = Number(btn.getAttribute("data-ord-idx"));
+            if (!Number.isNaN(ordIdx) && typeof E.deliverOrder === "function") {
+              E.deliverOrder(ordIdx);
+              this.selectedTrayItem = null;
+              this._lastTrayPopSig = "";
+              R.trayItemPop.classList.remove("open");
+            }
+          }
+          this.requestRender();
+        });
+      }
+
+      // Raw Tray quick bulk controls
+      if (R.btnRawAutoSell) {
+        R.btnRawAutoSell.addEventListener("click", () => {
+          const st = E.state;
+          if (!st || !st.autoRules) return;
+          const cur = st.autoRules.autoSellRawBelowRank != null
+            ? Number(st.autoRules.autoSellRawBelowRank)
+            : (st.autoRules.autoSellBelowRank != null ? Number(st.autoRules.autoSellBelowRank) : 1);
+          const cycle = [1, 2, 3, 4, 5, 6];
+          const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+          this.setRuleSafe("autoSellRawBelowRank", next);
+          if ("autoSellBelowRank" in st.autoRules) {
+            this.setRuleSafe("autoSellBelowRank", next);
+          }
+          SoundFX.play("click");
+          this.requestRender();
+        });
+      }
+
+      if (R.btnSellAllRaw) {
+        R.btnSellAllRaw.addEventListener("click", () => {
+          const st = E.state;
+          const getVal = (it) => (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0));
+          const total = (st && st.rawTray || []).reduce((s, it) => s + getVal(it), 0);
+          if (typeof E.sellAllRawTray === "function") E.sellAllRawTray();
+          if (total > 0) {
+            SoundFX.play("cash");
+            const p = FX.centerOf(R.btnSellAllRaw);
+            FX.spawnFloat(p.x, p.y - 10, "+" + fmtCash(total), "#34d399", false);
+          }
+          this.selectedTrayItem = null;
+          if (R.trayItemPop) R.trayItemPop.classList.remove("open");
+          this.requestRender();
+        });
+      }
+
+      // Station 3: All-Slots Polish shortcut + Showcase Auto-Sell controls
+      if (R.st3ModeSwitch) {
+        R.st3ModeSwitch.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-pmode]");
+          if (!btn) return;
+          const mode = btn.getAttribute("data-pmode");
+          for (let s = 0; s < 3; s++) {
+            this.setPolishSlotModeSafe(s, mode);
+          }
+          if (typeof E.setPolishMode === "function") E.setPolishMode(mode);
+          SoundFX.play("click");
+          this.requestRender();
+        });
+      }
 
       if (R.btnScAutoOrder) {
         R.btnScAutoOrder.addEventListener("click", () => {
@@ -3042,84 +4167,48 @@
         });
       }
 
-      R.btnScAutoSell.addEventListener("click", () => {
-        const st = E.state;
-        if (!st) return;
-        const cur = !!(st.autoRules && st.autoRules.autoSellShowcase);
-        this.setRuleSafe("autoSellShowcase", !cur);
-        SoundFX.play("click");
-        this.requestRender();
-      });
+      if (R.btnScAutoSell) {
+        R.btnScAutoSell.addEventListener("click", () => {
+          const st = E.state;
+          if (!st) return;
+          const cur = !!(st.autoRules && st.autoRules.autoSellShowcase);
+          this.setRuleSafe("autoSellShowcase", !cur);
+          SoundFX.play("click");
+          this.requestRender();
+        });
+      }
 
-      R.btnScKeepOrd.addEventListener("click", () => {
-        const st = E.state;
-        if (!st) return;
-        const cur = !st.autoRules || st.autoRules.autoSellKeepForOrders !== false;
-        this.setRuleSafe("autoSellKeepForOrders", !cur);
-        SoundFX.play("click");
-        this.requestRender();
-      });
+      if (R.btnScKeepOrd) {
+        R.btnScKeepOrd.addEventListener("click", () => {
+          const st = E.state;
+          if (!st) return;
+          const cur = !st.autoRules || st.autoRules.autoSellKeepForOrders !== false;
+          this.setRuleSafe("autoSellKeepForOrders", !cur);
+          SoundFX.play("click");
+          this.requestRender();
+        });
+      }
 
-      R.btnSellAllShowcase.addEventListener("click", () => {
-        const st = E.state;
-        let est = 0;
-        for (const it of (st && st.showcase) || []) {
-          if (!it.locked) {
-            est += typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
-          }
-        }
-        if (typeof E.sellAllUnlockedShowcase === "function") E.sellAllUnlockedShowcase();
-        if (est > 0) {
-          SoundFX.play("cash");
-          const p = FX.centerOf(R.btnSellAllShowcase);
-          FX.spawnFloat(p.x, p.y - 10, "+" + fmtCash(est), "#34d399", true);
-        }
-        this.requestRender();
-      });
-
-      R.showcaseQuickList.addEventListener("click", (ev) => {
-        const grpBtn = ev.target.closest("button[data-sc-grp-act]");
-        if (grpBtn) {
-          const act = grpBtn.getAttribute("data-sc-grp-act");
-          const gkey = grpBtn.getAttribute("data-gkey");
-          if (act === "toggle") {
-            if (this.expandedShowcaseGroupsQuick.has(gkey)) this.expandedShowcaseGroupsQuick.delete(gkey);
-            else this.expandedShowcaseGroupsQuick.add(gkey);
-            this.lastShowcaseQuickKey = "";
-            SoundFX.play("click");
-          } else if (act === "lock") {
-            this.lockShowcaseGroupSafe(gkey);
-            SoundFX.play("click");
-          } else if (act === "sell") {
-            const earned = this.sellShowcaseGroupSafe(gkey);
-            if (earned > 0) {
-              SoundFX.play("cash");
-              const p = FX.centerOf(grpBtn);
-              FX.spawnFloat(p.x, p.y - 8, "+" + fmtCash(earned), "#34d399", false);
+      if (R.btnSellAllShowcase) {
+        R.btnSellAllShowcase.addEventListener("click", () => {
+          const st = E.state;
+          let est = 0;
+          for (const it of (st && st.showcase) || []) {
+            if (!it.locked) {
+              est += typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
             }
           }
+          if (typeof E.sellAllUnlockedShowcase === "function") E.sellAllUnlockedShowcase();
+          if (est > 0) {
+            SoundFX.play("cash");
+            const p = FX.centerOf(R.btnSellAllShowcase);
+            FX.spawnFloat(p.x, p.y - 10, "+" + fmtCash(est), "#34d399", true);
+          }
+          this.selectedTrayItem = null;
+          if (R.trayItemPop) R.trayItemPop.classList.remove("open");
           this.requestRender();
-          return;
-        }
-
-        const btn = ev.target.closest("button[data-sc-act]");
-        if (!btn) return;
-        const act = btn.getAttribute("data-sc-act");
-        const uid = btn.getAttribute("data-uid");
-        const it = (E.state.showcase || []).find((x) => String(x.uid) === uid);
-        if (!it) return;
-        if (act === "sell") {
-          const val = typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
-          if (typeof E.sellShowcaseItem === "function") E.sellShowcaseItem(it.uid);
-          SoundFX.play("cash");
-          const p = FX.centerOf(btn);
-          FX.spawnFloat(p.x, p.y - 8, "+" + fmtCash(val), "#34d399", false);
-        } else if (act === "lock") {
-          if (typeof E.toggleLockShowcase === "function") E.toggleLockShowcase(it.uid);
-          SoundFX.play("click");
-        }
-        this.requestRender();
-      });
+        });
+      }
 
       // Bottom bar: Junkyard work
       R.btnJunkyard.addEventListener("click", () => {
@@ -3132,8 +4221,9 @@
         this.requestRender();
       });
 
-      // Bottom bar: Chart Modal open/close & Analytics Export / GitHub Issue Submit
-      document.getElementById("btn-open-chart").addEventListener("click", () => this.openChartModal(true));
+      // Chart Modal close & Analytics Export / GitHub Issue Submit
+      const btnOpenChart = document.getElementById("btn-open-chart");
+      if (btnOpenChart) btnOpenChart.addEventListener("click", () => this.openChartModal(true));
       document.getElementById("btn-close-chart").addEventListener("click", () => this.openChartModal(false));
       if (R.btnExportAnalytics) {
         R.btnExportAnalytics.addEventListener("click", () => this.copyAnalyticsReport());
@@ -3144,6 +4234,64 @@
       R.chartModal.addEventListener("click", (ev) => {
         if (ev.target === R.chartModal) this.openChartModal(false);
       });
+
+      // Bottom Command Dock -> Large System Modals (Tech Blueprint / Bank Empire / Codex Archive)
+      if (R.bottomDock) {
+        R.bottomDock.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-open-modal]");
+          if (!btn) return;
+          const m = btn.getAttribute("data-open-modal");
+          if (this.activeSysModal === m) this.closeSysModal();
+          else this.openSysModal(m);
+          SoundFX.play("click");
+        });
+      }
+
+      // Unified System Modal Header Tabs, Backdrop & Delegated Actions
+      if (R.sysModalTabs) {
+        R.sysModalTabs.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-sys-tab]");
+          if (!btn) return;
+          this.openSysModal(btn.getAttribute("data-sys-tab"));
+          SoundFX.play("click");
+        });
+      }
+      if (R.btnCloseSysModal) {
+        R.btnCloseSysModal.addEventListener("click", () => {
+          this.closeSysModal();
+          SoundFX.play("click");
+        });
+      }
+      if (R.sysModal) {
+        R.sysModal.addEventListener("click", (ev) => {
+          if (ev.target === R.sysModal) {
+            this.closeSysModal();
+            SoundFX.play("click");
+          }
+        });
+      }
+      if (R.sysModalBody) {
+        R.sysModalBody.addEventListener("pointerdown", () => {
+          this.isPointerInModal = true;
+        });
+        R.sysModalBody.addEventListener("click", (ev) => this.handleSysModalClick(ev));
+        R.sysModalBody.addEventListener("dblclick", (ev) => this.handleSysModalDblClick(ev));
+        R.sysModalBody.addEventListener("input", (ev) => this.handleSidebarInput(ev));
+      }
+
+      // Slim Right Sidebar Collapse / Reopen
+      if (R.btnSidebarCollapse) {
+        R.btnSidebarCollapse.addEventListener("click", () => {
+          this.toggleSidebarCollapsed(true);
+          SoundFX.play("click");
+        });
+      }
+      if (R.sidebarExpandTab) {
+        R.sidebarExpandTab.addEventListener("click", () => {
+          this.toggleSidebarCollapsed(false);
+          SoundFX.play("click");
+        });
+      }
 
       // Gem Modal close
       document.getElementById("btn-close-gem").addEventListener("click", () => this.closeGemModal());
@@ -3178,11 +4326,14 @@
         } else if (btn.dataset.devJump) {
           if (typeof E.devJumpToStage === "function") E.devJumpToStage(btn.dataset.devJump);
           SoundFX.play("rare");
+          this.closeStagePops();
+          Stage25D.transits = [];
           this.expandedShowcaseGroupsQuick.clear();
           this.expandedShowcaseGroupsTab.clear();
           this.lastSidebarKey = "";
-          this.lastRawTrayKey = "";
-          this.lastShowcaseQuickKey = "";
+          this.lastSysModalKey = "";
+          this.lastRawScatterKey = "";
+          this.lastFinScatterKey = "";
         } else if (btn.dataset.devAct === "redeye") {
           if (typeof E.devTriggerRedEye === "function") E.devTriggerRedEye();
           else this.triggerRedEyeVisual("开发测试：红眼狂怒模式！");
@@ -3190,15 +4341,17 @@
           if (typeof E.devGrantTestFunds === "function") E.devGrantTestFunds();
           SoundFX.play("cash");
         } else if (btn.dataset.devAct === "reset") {
-          if (window.confirm("确定清空存档并重新开始《灵玉开山》v3.5？")) {
+          if (window.confirm("确定清空存档并重新开始《灵玉开山》v5.0？")) {
             if (typeof E.resetSave === "function") E.resetSave();
             this.windowMode = "window";
             this.activeTechBranch = "windowing";
+            this.closeStagePops();
+            Stage25D.transits = [];
             this.expandedShowcaseGroupsQuick.clear();
             this.expandedShowcaseGroupsTab.clear();
             this.lastSidebarKey = "";
-            this.lastRawTrayKey = "";
-            this.lastShowcaseQuickKey = "";
+            this.lastRawScatterKey = "";
+            this.lastFinScatterKey = "";
             SoundFX.play("click");
           }
         }
@@ -3222,6 +4375,10 @@
           this.isPointerInSidebar = false;
           this.requestRender();
         }
+        if (this.isPointerInModal) {
+          this.isPointerInModal = false;
+          this.requestRender();
+        }
         if (this.isDraggingLoanSlider) {
           this.isDraggingLoanSlider = false;
           this.requestRender();
@@ -3232,7 +4389,7 @@
       R.sidebarBody.addEventListener("click", (ev) => this.handleSidebarClick(ev));
       R.sidebarBody.addEventListener("input", (ev) => this.handleSidebarInput(ev));
 
-      // Keyboard shortcuts (Esc / F2 instantly toggle Boss Key everywhere!)
+      // Keyboard shortcuts (Esc / F2 ALWAYS instant Boss Key; T/B/C toggle system modals)
       window.addEventListener("keydown", (ev) => {
         if (ev.key === "Escape" || ev.key === "F2") {
           ev.preventDefault();
@@ -3240,8 +4397,31 @@
           return;
         }
         if (this.bossActive) return;
+        if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA" || ev.target.tagName === "SELECT")) return;
+        const low = (ev.key || "").toLowerCase();
+        if (low === "t") {
+          ev.preventDefault();
+          if (this.activeSysModal === "tech") this.closeSysModal();
+          else this.openSysModal("tech");
+          SoundFX.play("click");
+          return;
+        }
+        if (low === "b") {
+          ev.preventDefault();
+          if (this.activeSysModal === "empire") this.closeSysModal();
+          else this.openSysModal("empire");
+          SoundFX.play("click");
+          return;
+        }
+        if (low === "c") {
+          ev.preventDefault();
+          if (this.activeSysModal === "codex") this.closeSysModal();
+          else this.openSysModal("codex");
+          SoundFX.play("click");
+          return;
+        }
         if (ev.key === "1" || ev.key === "2" || ev.key === "3") {
-          if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
+          if (this.activeSysModal || this.chartModalOpen || this.gemModalOpen) return;
           const idx = Number(ev.key) - 1;
           const sl = E.state && E.state.windowSlots && E.state.windowSlots[idx];
           if (sl && !sl.working && typeof E.startWindowOpen === "function") {
@@ -3866,7 +5046,7 @@
         }
         setTxt(r.detail, `设备耐久 ${durPct}%${pulsing ? ` · 已加急 (${cs.manualBoostPulseSec.toFixed(1)}s)` : ""}`);
         setDis(r.boost, !(cs && cs.stoneId && (cs.durability || 0) > 0));
-        setDis(r.repair, !cs || !!cs.repairing || durPct >= 100);
+        setDis(r.repair, !cs || durPct >= 100);
       }
 
       // Raw Tray Row
@@ -4039,16 +5219,18 @@
         this.requestRender();
       });
 
+      E.on("rawArrived", () => {
+        this.flashRawTray();
+        this.requestRender();
+      });
+
       E.on("windowDone", (payload) => {
         const idx = payload && payload.slotIdx != null ? payload.slotIdx : 0;
-        const node = this.refs.winSlotNodes[idx];
-        if (node) {
-          const p = FX.centerOf(node.viewport);
-          const color = (payload && payload.clue && payload.clue.color) || "#fbbf24";
-          FX.spawnBurst(p.x, p.y, color, 10);
-          if (payload && payload.clue && payload.clue.label) {
-            FX.spawnFloat(p.x, p.y - 12, payload.clue.label, color, false);
-          }
+        const p = Stage25D.getStationStagePos(1, idx) || { x: FX.w * 0.17, y: FX.h * 0.42 };
+        const color = (payload && payload.clue && payload.clue.color) || "#fbbf24";
+        FX.spawnBurst(p.x, p.y, color, 10);
+        if (payload && payload.clue && payload.clue.label) {
+          FX.spawnFloat(p.x, p.y - 16, payload.clue.label, color, false);
         }
         SoundFX.play("window");
         this.requestRender();
@@ -4059,15 +5241,9 @@
         if (this.heldCutterSlots.has(idx)) {
           this.heldCutterSlots.delete(idx);
           if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(idx, false);
-          const cn = this.refs.cutSlotNodes[idx];
-          if (cn) {
-            cn.card.classList.remove("is-holding");
-            cn.btnHold.classList.remove("holding");
-          }
         }
         if (!payload || payload.isGem) return;
-        const node = this.refs.cutSlotNodes[idx];
-        const p = node ? FX.centerOf(node.viewport) : { x: FX.w * 0.5, y: FX.h * 0.4 };
+        const p = Stage25D.getStationStagePos(2, idx) || { x: FX.w * 0.5, y: FX.h * 0.42 };
         const items = Array.isArray(payload.items) ? payload.items : [];
         const first = items[0] || payload.item || null;
         const rank = first ? (first.rarityRank || 0) : (payload.rarityRank || 0);
@@ -4076,34 +5252,29 @@
         const color = (first && first.color) || payload.color || rarityColor(rank);
 
         FX.spawnBurst(p.x, p.y, color, rank >= 4 ? 32 : (rank >= 2 ? 18 : 10));
-        if (!payload.isEmpty && (items.length > 0 || val > 0)) {
-          const trayTarget = FX.centerOf(this.refs.rawTrayList || this.refs.rawTrayDrawer);
-          FX.spawnJadeOrb(p.x, p.y, trayTarget.x, trayTarget.y, color, Math.min(4, Math.max(1, items.length)));
-          this.pulseConveyor(2);
-        }
         const multiTag = items.length > 1 ? `×${items.length} ` : "";
         const burstTag = (payload.crimsonBurstMult || 1) >= 2 ? `🎲×${payload.crimsonBurstMult} ` : "";
         const txt = val > 0 ? `${burstTag}${multiTag}${name} ${fmtCash(val)}` : name;
-        FX.spawnFloat(p.x, p.y - 14, txt, (payload.crimsonBurstMult || 1) >= 6 ? "#fde047" : color, rank >= 3 || items.length > 1 || (payload.crimsonBurstMult || 1) >= 3);
+        FX.spawnFloat(p.x, p.y - 20, txt, (payload.crimsonBurstMult || 1) >= 6 ? "#fde047" : color, rank >= 3 || items.length > 1 || (payload.crimsonBurstMult || 1) >= 3);
         SoundFX.play(rank >= 4 || (payload.crimsonBurstMult || 1) >= 6 ? "rare" : (rank >= 2 ? "jade" : "cut"));
         this.requestRender();
       });
 
       E.on("polishDone", (payload) => {
         const idx = payload && payload.slotIdx != null ? payload.slotIdx : 0;
-        const node = this.refs.polSlotNodes[idx];
-        const p = node ? FX.centerOf(node.viewport) : { x: FX.w * 0.8, y: FX.h * 0.4 };
+        const p = Stage25D.getStationStagePos(3, idx) || { x: FX.w * 0.82, y: FX.h * 0.42 };
         const items = Array.isArray(payload && payload.items) && payload.items.length
           ? payload.items
           : ((payload && payload.item) ? [payload.item] : (payload ? [payload] : []));
         const isCrit = !!(payload && payload.isCrit) || items.some((x) => x && x.isCrit);
         const totalVal = items.reduce((s, x) => s + (Number(x && x.value) || 0), 0);
         const multiTag = items.length > 1 ? `×${items.length} ` : "";
+        const lbl = items[0] && items[0].productLabel ? items[0].productLabel + " " : "成品 ";
         FX.spawnBurst(p.x, p.y, isCrit ? "#fde047" : "#34d399", isCrit ? 28 : 14);
         FX.spawnFloat(
           p.x,
-          p.y - 14,
-          (isCrit ? "✨完美雕工 " : "成品 ") + multiTag + fmtCash(totalVal),
+          p.y - 18,
+          (isCrit ? "✨完美雕工 " : lbl) + multiTag + fmtCash(totalVal),
           isCrit ? "#fde047" : "#34d399",
           isCrit || items.length > 1
         );
@@ -4113,10 +5284,9 @@
 
       E.on("gemIntercept", (payload) => {
         const idx = payload && payload.slotIdx != null ? payload.slotIdx : 0;
-        const node = this.refs.winSlotNodes[idx];
-        const p = node ? FX.centerOf(node.viewport) : { x: FX.w * 0.2, y: FX.h * 0.4 };
+        const p = Stage25D.getStationStagePos(1, idx) || { x: FX.w * 0.17, y: FX.h * 0.42 };
         FX.spawnRainbowNova(p.x, p.y);
-        FX.spawnFloat(p.x, p.y - 18, "✨ 捕获疑似太初圣玉！", "#fde047", true);
+        FX.spawnFloat(p.x, p.y - 20, "✨ 捕获疑似太初圣玉！", "#fde047", true);
         SoundFX.play("alarm");
         this.requestRender();
       });
@@ -4312,92 +5482,7 @@
 
     updateFastBars(state) {
       const R = this.refs;
-
-      // Station 1 working progress bars (X-Ray drives main bar cleanly without duplicate overlapping bar!)
-      const wSlots = state.windowSlots || [];
-      for (let i = 0; i < 3; i++) {
-        const sl = wSlots[i];
-        const node = R.winSlotNodes[i];
-        if (!sl || !node) continue;
-        if (sl.working) {
-          const pct = Math.max(0, Math.min(100, Math.round((sl.progress || 0) * 100)));
-          if (sl.mode === "xray") {
-            node.workBar.style.display = "none";
-            node.infoFill.style.width = pct + "%";
-            node.barRightLbl.textContent = `扫描中 ${pct}%`;
-          } else {
-            node.workBar.style.display = "block";
-            node.workFill.style.width = pct + "%";
-            node.workPct.textContent = pct + "%";
-          }
-        } else {
-          node.workBar.style.display = "none";
-        }
-      }
-
-      // Station 2 HP, durability, damage stage sprite _dmg0..4
-      const cSlots = state.cutSlots || [];
-      for (let i = 0; i < 3; i++) {
-        const sl = cSlots[i];
-        const node = R.cutSlotNodes[i];
-        if (!sl || !node || !sl.stoneId) continue;
-        const hpMax = Math.max(1, sl.hpMax || 1);
-        const hpCur = Math.max(0, sl.hpCur || 0);
-        const hpPct = (hpCur / hpMax) * 100;
-        node.hpFill.style.width = hpPct.toFixed(1) + "%";
-        node.hpTxt.textContent = `${fmtNum(hpCur)} / ${fmtNum(hpMax)}`;
-
-        const durMax = Math.max(1, sl.maxDurability || 100);
-        const durCur = Math.max(0, sl.durability || 0);
-        const durPct = (durCur / durMax) * 100;
-        node.durFill.style.width = durPct.toFixed(1) + "%";
-        node.durFill.classList.toggle("low", durPct <= 25);
-        node.durTxt.textContent = sl.repairing
-          ? `维修 ${Math.round((sl.repairProg || 0) * 100)}%`
-          : `${Math.round(durPct)}%`;
-
-        // Update stone sprite (customSprite for T9..T13 + CSS crack overlay, or _dmg0..4 for T1..T8)
-        const dmgStage = Math.min(4, Math.max(0, Math.floor((1 - hpCur / hpMax) * 5)));
-        const stone = stoneById(sl.stoneId);
-        const isCustom = hasCustomStoneSprite(stone);
-        const key = isCustom
-          ? `custom:${stone.customSprite}`
-          : `${(stone && stone.spritePrefix) || "Art/Stones/stone_t1"}_dmg${dmgStage}`;
-        if (node.lastDmgKey !== key) {
-          node.lastDmgKey = key;
-          node.stoneImg.src = stoneSprite(stone, dmgStage);
-        }
-        if (node.crackOverlay) {
-          if (isCustom) {
-            node.crackOverlay.setAttribute("data-dmg", String(dmgStage));
-            node.crackOverlay.style.setProperty("--crack-glow", (stone && stone.debrisColor) || "#e9d5ff");
-          } else {
-            node.crackOverlay.setAttribute("data-dmg", "0");
-          }
-        }
-      }
-
-      // Station 3 polish progress bars + smooth raw-to-craft icon morph
-      const pSlots = state.polishSlots || [];
-      for (let i = 0; i < 3; i++) {
-        const sl = pSlots[i];
-        const node = R.polSlotNodes[i];
-        if (!sl || !node) continue;
-        const prog = Math.max(0, Math.min(1, sl.progress || 0));
-        const pct = prog * 100;
-        node.polFill.style.width = pct.toFixed(1) + "%";
-        node.pctLbl.textContent = Math.round(pct) + "%";
-        const rem = Math.max(0, (1 - prog) * (sl.durationSec || 0));
-        node.remSec.textContent = rem.toFixed(1) + "s";
-        if (node.jadeRawImg && node.craftPreviewImg) {
-          const craftAlpha = Math.max(0, Math.min(1, (prog - 0.06) / 0.52));
-          const rawAlpha = Math.max(0.05, 1 - craftAlpha * 0.95);
-          node.jadeRawImg.style.opacity = rawAlpha.toFixed(2);
-          node.craftPreviewImg.style.opacity = craftAlpha.toFixed(2);
-        }
-      }
-
-      // Live Red-Eye countdown in HUD
+      // Live Red-Eye countdown in HUD (all machine progress bars render at 60 FPS inside Stage25D!)
       if (state.redEye && state.redEye.active) {
         const activeU = (state.era || 1) >= 3 && state.multiverse && state.multiverse.activeUniverseId;
         if (activeU === "univ_1" || activeU === "univ_6") {
@@ -4422,15 +5507,71 @@
 
     updateMuteBtn() {
       const m = SoundFX.muted;
-      this.refs.btnMute.textContent = m ? "🔇 静音" : "🔊 音效";
+      this.refs.btnMute.textContent = m ? "🔇" : "🔊";
+      this.refs.btnMute.title = m ? "音效已静音（点击开启）" : "音效已开启（点击静音）";
       this.refs.btnMute.classList.toggle("muted", m);
     },
 
+    toggleSidebarCollapsed(forceState) {
+      const next = forceState !== undefined ? !!forceState : !this.sidebarCollapsed;
+      this.sidebarCollapsed = next;
+      try {
+        localStorage.setItem("lyks_v3_sidebar_collapsed", next ? "1" : "0");
+      } catch (_) {}
+      if (this.refs.sidebar) this.refs.sidebar.classList.toggle("collapsed", next);
+      if (this.refs.sidebarExpandTab) this.refs.sidebarExpandTab.classList.toggle("show", next);
+      if (!next) {
+        this.lastSidebarKey = "";
+        this.renderSidebar(getEngine().state, getStats(), true);
+      }
+      // Resize FX & 2.5D Workbench canvases after layout flex transition settles
+      setTimeout(() => {
+        if (typeof FX !== "undefined" && FX.resize) FX.resize();
+        if (typeof Stage25D !== "undefined" && Stage25D.resize) Stage25D.resize();
+      }, 240);
+    },
+
+    openSysModal(mode) {
+      const valid = mode === "tech" || mode === "empire" || mode === "codex" ? mode : "tech";
+      this.activeSysModal = valid;
+      this.lastSysModalKey = "";
+      if (this.refs.sysModal) this.refs.sysModal.classList.add("open");
+      if (this.refs.sysModalTabs) {
+        this.refs.sysModalTabs.querySelectorAll(".sys-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-sys-tab") === valid);
+        });
+      }
+      if (this.refs.bottomDock) {
+        this.refs.bottomDock.querySelectorAll(".dock-btn[data-open-modal]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-open-modal") === valid);
+        });
+      }
+      this.renderSysModal(getEngine().state, getStats(), true);
+    },
+
+    closeSysModal() {
+      this.activeSysModal = null;
+      this.lastSysModalKey = "";
+      if (this.refs.sysModal) this.refs.sysModal.classList.remove("open");
+      if (this.refs.bottomDock) {
+        this.refs.bottomDock.querySelectorAll(".dock-btn[data-open-modal]").forEach((b) => b.classList.remove("active"));
+      }
+    },
+
     switchTab(tabId) {
-      this.activeTab = tabId;
+      // Route low-frequency heavy tabs directly to the Wide System Modal!
+      if (tabId === "tech" || tabId === "empire" || tabId === "codex") {
+        this.openSysModal(tabId);
+        return;
+      }
+      const next = tabId === "market" ? "market" : "stones";
+      this.activeTab = next;
       this.lastSidebarKey = "";
+      if (this.sidebarCollapsed) {
+        this.toggleSidebarCollapsed(false);
+      }
       const btns = this.refs.sideTabs.querySelectorAll(".side-tab-btn");
-      btns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === tabId));
+      btns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === next));
       this.refs.sidebarBody.scrollTop = 0;
       this.renderSidebar(getEngine().state, getStats(), true);
     },
@@ -4455,42 +5596,22 @@
       }
       this.setRedEyeOverlay(!!(state.redEye && state.redEye.active));
 
-      // Detect automatic or manual downstream transitions to pulse conveyor rails
-      const cutOccSig = (state.cutSlots || []).map((s) => (s && s.stoneId ? `${s.stoneId}:${s.hpMax}` : "")).join("|");
-      if (this.prevCutOccSig && cutOccSig !== this.prevCutOccSig) {
-        const prevCnt = this.prevCutOccSig.split("|").filter(Boolean).length;
-        const curCnt = cutOccSig.split("|").filter(Boolean).length;
-        if (curCnt >= prevCnt && curCnt > 0) this.pulseConveyor(1);
-      }
-      this.prevCutOccSig = cutOccSig;
-
-      const polOccSig = (state.polishSlots || []).map((s) => (s && s.rawItem ? String(s.rawItem.uid || s.rawItem.name) : "")).join("|");
-      if (this.prevPolOccSig && polOccSig !== this.prevPolOccSig) {
-        const prevCnt = this.prevPolOccSig.split("|").filter(Boolean).length;
-        const curCnt = polOccSig.split("|").filter(Boolean).length;
-        if (curCnt >= prevCnt && curCnt > 0) this.pulseConveyor(2);
-      }
-      this.prevPolOccSig = polOccSig;
-
-      if (this.refs.conveyor12) {
-        const st1Active = (state.windowSlots || []).some((s) => !!s) || (state.cutSlots || []).some((s) => s && s.stoneId);
-        this.refs.conveyor12.classList.toggle("active-flow", st1Active);
-      }
-      if (this.refs.conveyor23) {
-        const st2Active = (state.rawTray || []).length > 0 || (state.polishSlots || []).some((s) => !!s);
-        this.refs.conveyor23.classList.toggle("active-flow", st2Active);
-      }
-
       this.renderTopHud(state, stats);
       this.renderMultiverseBar(state, stats);
       this.renderStation1(state, stats);
       this.renderStation2(state, stats);
       this.renderStation3(state, stats);
+      this.renderSt1ActionPop(state, stats);
+      this.renderTrayItemPop(state, stats);
       this.renderBottomBar(state);
       this.renderTabBadges(state, stats);
 
       if (force || (!this.isPointerInSidebar && !this.isDraggingLoanSlider)) {
         this.renderSidebar(state, stats, force);
+      }
+
+      if (this.activeSysModal && (force || (!this.isPointerInModal && !this.isDraggingLoanSlider))) {
+        this.renderSysModal(state, stats, force);
       }
 
       if (this.chartModalOpen) {
@@ -4499,7 +5620,7 @@
     },
 
     // ----------------------------------------------------------------------
-    // TOP HUD
+    // TOP HUD (SINGLE-ROW COMMAND STRIP)
     // ----------------------------------------------------------------------
 
     renderTopHud(state, stats) {
@@ -4507,32 +5628,39 @@
       R.eraBadge.textContent = getEraActLabel(state, stats);
 
       const cash = state.cash || 0;
-      R.cashVal.textContent = fmtCash(cash);
+      const cashStr = fmtCash(cash);
+      R.cashVal.textContent = cashStr;
       R.cashPill.classList.toggle("in-debt", cash < 0);
+      if (R.sysModalCash && this.activeSysModal) {
+        R.sysModalCash.textContent = cashStr;
+      }
 
-      // STRICT SPOILER FOG: Earth HQ passive ¥/s ONLY shown in Era 2+!
+      // Unified Passive Income Pill (STRICT SPOILER FOG: only shows unlocked streams!)
       const isEra2 = (state.era || 1) >= 2;
       const isEra3 = (state.era || 1) >= 3;
-      R.earthHq.classList.toggle("hidden", !isEra2);
-      if (isEra2) {
-        R.earthHqVal.textContent = `+${fmtCash(state.earthHqPerSec || 0)}/s`;
-      }
-
-      // STRICT SPOILER FOG: Space Station passive ¥/s ONLY shown in Era 3!
-      if (R.spaceHq) {
-        R.spaceHq.classList.toggle("hidden", !isEra3);
-        if (isEra3 && R.spaceHqVal) {
-          R.spaceHqVal.textContent = `+${fmtCash(state.spaceStationPerSec || stats.spaceStationPerSec || 0)}/s`;
-        }
-      }
-
-      // Central Bank Acquisition passive lending yield badge (hidden unless stats.bankOwned)
       const bankOwned = !!stats.bankOwned;
-      const bankYield = Number(stats.bankYieldPerSec != null ? stats.bankYieldPerSec : (state.bankYieldPerSec || 0)) || 0;
-      if (R.bankYield) {
-        R.bankYield.classList.toggle("hidden", !bankOwned);
-        if (bankOwned && R.bankYieldVal) {
-          R.bankYieldVal.textContent = `+${fmtCash(bankYield)}/s`;
+      const earthSec = isEra2 ? (state.earthHqPerSec || 0) : 0;
+      const spaceSec = isEra3 ? (state.spaceStationPerSec || stats.spaceStationPerSec || 0) : 0;
+      const bankSec = bankOwned ? (Number(stats.bankYieldPerSec != null ? stats.bankYieldPerSec : (state.bankYieldPerSec || 0)) || 0) : 0;
+      const totalPassive = earthSec + spaceSec + bankSec;
+      const showPassive = isEra2 || bankOwned;
+
+      if (R.passivePill) {
+        R.passivePill.classList.toggle("hidden", !showPassive);
+        if (showPassive && R.passiveVal) {
+          R.passiveVal.textContent = `+${fmtCash(totalPassive)}/s`;
+        }
+        if (showPassive && R.passiveTip) {
+          const lines = [];
+          if (isEra2) lines.push(`<div class="pt-row"><span>🌍 地球控股总部</span><b class="mono">+${fmtCash(earthSec)}/s</b></div>`);
+          if (isEra3) lines.push(`<div class="pt-row"><span>🌌 宇宙空间站总署</span><b class="mono">+${fmtCash(spaceSec)}/s</b></div>`);
+          if (bankOwned) lines.push(`<div class="pt-row"><span>🏦 中央银行放贷</span><b class="mono">+${fmtCash(bankSec)}/s</b></div>`);
+          lines.push(`<div class="pt-foot">点击前往银行帝国查看详情</div>`);
+          const tipHtml = lines.join("");
+          if (this._lastPassiveTipHtml !== tipHtml) {
+            this._lastPassiveTipHtml = tipHtml;
+            R.passiveTip.innerHTML = tipHtml;
+          }
         }
       }
 
@@ -4802,370 +5930,109 @@
         R.smartFilterDrawer.classList.remove("open");
       }
 
-      // Update each of the 3 persistent window slots
-      const selStone = stoneById(state.selectedStoneId);
-      const selPrice = selStone && typeof E.getStoneDiscountedPrice === "function"
-        ? E.getStoneDiscountedPrice(selStone.id)
-        : (selStone ? selStone.price : 0);
-      const cutMax = stats.activeCutSlots || 1;
-      const cutFull = (state.cutSlots || []).slice(0, cutMax).filter((s) => s && s.stoneId).length >= cutMax;
-
-      for (let i = 0; i < 3; i++) {
-        const node = R.winSlotNodes[i];
-        const unlocked = i < maxSlots;
-        const sl = wSlots[i];
-
-        node.card.classList.toggle("locked-slot", !unlocked);
-        node.card.classList.toggle("empty", unlocked && !sl);
-        node.card.classList.toggle("buyable", unlocked && !sl && !!selStone && (state.cash || 0) >= selPrice);
-        node.card.classList.toggle("gem-intercept", !!(sl && sl.gemIntercepted));
-
-        if (!unlocked) {
-          node.lockedFace.style.display = "flex";
-          node.emptyFace.style.display = "none";
-          node.occFace.style.display = "none";
-          node.card.classList.remove("working-window", "xray-slot");
-          continue;
-        }
-        node.lockedFace.style.display = "none";
-
-        if (!sl) {
-          node.emptyFace.style.display = "block";
-          node.occFace.style.display = "none";
-          node.card.classList.remove("working-window", "xray-slot");
-          if (selStone) {
-            const canAfford = (state.cash || 0) >= selPrice;
-            node.emptySub.innerHTML = canAfford
-              ? `T${selStone.tier} ${esc(selStone.name)} · <b style="color:var(--jade)">${fmtCash(selPrice)}</b>`
-              : `T${selStone.tier} ${esc(selStone.name)} · <span style="color:var(--crimson-hi)">需 ${fmtCash(selPrice)}（现金不足）</span>`;
-          } else {
-            node.emptySub.textContent = "在右侧【进货】选择原石";
-          }
-          continue;
-        }
-
-        node.emptyFace.style.display = "none";
-        node.occFace.style.display = "flex";
-
-        const stone = stoneById(sl.stoneId);
-        const slotXray = canXray && sl.mode === "xray";
-        const isHighCosmicRub = !slotXray && (sl.tier || (stone && stone.tier) || 1) >= 9;
-        const spriteSrc = stoneSprite(stone, 0);
-        if (node.stoneImg.getAttribute("data-src") !== spriteSrc) {
-          node.stoneImg.setAttribute("data-src", spriteSrc);
-          node.stoneImg.src = spriteSrc;
-        }
-        node.stoneImg.className = stoneImgClass(stone);
-        if (stone && stone.debrisColor && hasCustomStoneSprite(stone)) {
-          node.stoneImg.style.setProperty("--stone-aura", stone.debrisColor);
-        } else {
-          node.stoneImg.style.removeProperty("--stone-aura");
-        }
-        node.card.classList.toggle("working-window", !slotXray && !!sl.working);
-        node.card.classList.toggle("xray-slot", !!slotXray);
-
-        // Gem intercept rainbow banner button!
-        node.gemBtn.style.display = sl.gemIntercepted ? "block" : "none";
-
-        // Lock button
-        node.lockBtn.classList.toggle("locked", !!sl.lockedManual);
-        node.lockBtn.textContent = sl.lockedManual ? "🔒" : "🔓";
-        node.lockBtn.title = sl.lockedManual ? "已锁单（不受自动分选影响）" : "点击锁单";
-
-        // 10-cell stone crust overlay vs X-Ray overlay
-        const infoPct = Math.max(0, Math.min(100, Math.round(sl.infoPct || 0)));
-        if (slotXray) {
-          node.crustGrid.style.display = "none";
-          node.xrayOverlay.classList.add("active");
-          node.xrayOverlay.classList.toggle("scanning", !!sl.working);
-          node.xrayOverlay.classList.toggle("singularity", !!(sl.gemIntercepted || sl.xrayResult === "gem_alert"));
-          if (sl.xrayDone) {
-            node.xrayBadge.className = "xray-badge show";
-            if (sl.xrayResult === "gem_alert" || sl.gemIntercepted) {
-              node.xrayBadge.classList.add("res-gem");
-              node.xrayBadge.textContent = "🌈 太初异常!";
-            } else if (sl.xrayResult === "junk") {
-              node.xrayBadge.classList.add("res-junk");
-              node.xrayBadge.textContent = "废渣空壳";
-            } else {
-              node.xrayBadge.classList.add("res-jade");
-              node.xrayBadge.textContent = "💎 内部有玉";
-            }
-          } else {
-            node.xrayBadge.className = "xray-badge";
-          }
-        } else {
-          node.crustGrid.style.display = "grid";
-          node.xrayOverlay.classList.remove("active", "scanning");
-          const clearedCount = Math.min(10, Math.floor(infoPct / 10));
-          const latestClueColor = (sl.clues && sl.clues.length)
-            ? sl.clues[sl.clues.length - 1].color
-            : "rgba(52, 211, 153, 0.45)";
-          for (let k = 0; k < 10; k++) {
-            const cellIdx = CRUST_REVEAL_ORDER[k];
-            const cellEl = node.crustCells[cellIdx];
-            const isCleared = k < clearedCount;
-            const isRubbing = !!sl.working && k === clearedCount;
-            cellEl.classList.toggle("cleared", isCleared);
-            cellEl.classList.toggle("rubbing", isRubbing);
-            if (isCleared) {
-              const clue = sl.clues && sl.clues[Math.min(sl.clues.length - 1, Math.floor(k / 2))];
-              cellEl.style.setProperty("--clue-tint", (clue && clue.color) || latestClueColor);
-            }
-          }
-        }
-
-        // Name & buyPrice
-        node.nameEl.textContent = `T${sl.tier || (stone && stone.tier) || 1} ${stone ? stone.name : sl.stoneId}`;
-        node.costEl.textContent = `进价 ${fmtCash(sl.buyPrice || 0)}`;
-
-        // Info bar (in X-ray mode while working, updateFastBars drives exact 0..100% smoothly!)
-        node.infoFill.className = `px-bar-fill ${slotXray ? "xray" : "info"}`;
-        if (slotXray && sl.working) {
-          const scanPct = Math.max(0, Math.min(100, Math.round((sl.progress || 0) * 100)));
-          node.infoFill.style.width = scanPct + "%";
-          node.barLeftLbl.textContent = "X光透视";
-          node.barRightLbl.textContent = `扫描中 ${scanPct}%`;
-        } else {
-          node.infoFill.style.width = (slotXray ? (sl.xrayDone ? 100 : 0) : infoPct) + "%";
-          node.barLeftLbl.textContent = slotXray ? "X光透视" : "探明度";
-          node.barRightLbl.textContent = slotXray ? (sl.xrayDone ? "已透视" : "待扫描") : `${infoPct}%`;
-        }
-
-        // Clues chips (only re-render when clues change)
-        const clueSig = JSON.stringify(sl.clues || []);
-        if (node.lastClueSig !== clueSig) {
-          node.lastClueSig = clueSig;
-          if (sl.clues && sl.clues.length) {
-            node.clueRow.innerHTML = sl.clues
-              .map(
-                (c) => `<span class="clue-chip"><span class="clue-dot" style="background:${esc(c.color || "#94a3b8")}"></span>${esc(c.label || "未知")}</span>`
-              )
-              .join("");
-          } else {
-            node.clueRow.innerHTML = `<span style="font-size:10px;color:var(--muted);">全蒙头料 · 尚未开窗</span>`;
-          }
-        }
-
-        // Estimate & weight damage / cosmic crust rubbing warning
-        node.estRange.textContent = `估 ${fmtCash(sl.estMin || 0)}~${fmtCash(sl.estMax || 0)}`;
-        const showDmgWarn = (sl.windowsOpened || 0) >= 5 && (sl.weightPenalty || 1) < 0.999;
-        node.dmgWarn.classList.toggle("show", showDmgWarn || isHighCosmicRub);
-        if (showDmgWarn) {
-          node.dmgWarn.textContent = `⚠️伤肉 ×${(sl.weightPenalty || 1).toFixed(2)}`;
-        } else if (isHighCosmicRub) {
-          node.dmgWarn.textContent = "⚠️高维硬壳·擦窗极慢(建议切X光)";
-        }
-
-        // Action 1: Rub Window / X-Ray
-        if (slotXray) {
-          node.btnRub.className = "px-btn cyan btn-rub";
-          node.btnRub.disabled = !!sl.working || !!sl.xrayDone;
-          node.btnRub.textContent = sl.xrayDone ? "透视完成" : (sl.working ? "扫描中..." : "X光透视");
-        } else {
-          node.btnRub.className = "px-btn gold btn-rub";
-          node.btnRub.disabled = !!sl.working || infoPct >= 100;
-          node.btnRub.textContent = sl.working
-            ? "擦窗中..."
-            : (infoPct >= 100 ? "已全探明" : `擦窗 +${stats.windowInfoStep}%`);
-        }
-
-        // Action 2: Sell Semi-Open (green if profit > buyPrice, amber/slate if stop-loss)
-        const offer = sl.semiOffer || 0;
-        const profit = offer > (sl.buyPrice || 0);
-        node.btnSemi.className = `px-btn btn-semi ${profit ? "jade" : "amber-muted"}`;
-        node.btnSemi.textContent = `卖半明 ${fmtCash(offer)}`;
-        node.btnSemi.title = profit ? "擦涨溢价！立即高位落袋为安" : "止损离场腾出开窗工位";
-
-        // Action 3: Send to Cutter
-        node.btnCut.disabled = cutFull;
-        node.btnCut.textContent = cutFull ? "线切已满" : "送入线切 ➔";
-      }
+      // Update Station 1 ribbon text (2.5D slots render directly on Stage25D canvas!)
+      if (R.st1Title) R.st1Title.textContent = isXrayMode ? "X光透视门" : "砂轮开窗台";
     },
 
     // ----------------------------------------------------------------------
-    // STATION 2: WIRE CUTTER + RAW TRAY
+    // STATION 2: WIRE CUTTER TELEMETRY + BOTTOM FREEFORM RAW JADE WOODEN TRAY
     // ----------------------------------------------------------------------
 
     renderStation2(state, stats) {
       const D = getData();
+      const E = getEngine();
       const R = this.refs;
       const tierIdx = Math.min(
         ((D.CUTTER_TIERS || []).length || 1) - 1,
         (state.techLevels && state.techLevels.tech_cutter_tier) || 0
       );
-      const cutter = (D.CUTTER_TIERS && D.CUTTER_TIERS[tierIdx]) || { tier: 1, name: "手工手锯", sprite: "Art/v3/cutter_1", autoCut: false };
-      const cutterTierNum = Math.max(1, Math.min(5, cutter.tier || (tierIdx + 1)));
+      const cutter = (D.CUTTER_TIERS && D.CUTTER_TIERS[tierIdx]) || { tier: 1, name: "自动手锯", autoCut: true };
 
       const cSlots = state.cutSlots || [];
       const maxSlots = stats.activeCutSlots || 1;
       const used = cSlots.slice(0, maxSlots).filter((s) => s && s.stoneId).length;
 
-      R.st2Machine.textContent = cutter.name;
-      if (R.st2MachineImg) {
-        const cutterSpr = asset(cutter.sprite || ("Art/v3/cutter_" + cutterTierNum));
-        if (cutterSpr && R.st2MachineImg.getAttribute("data-src") !== cutterSpr) {
-          R.st2MachineImg.setAttribute("data-src", cutterSpr);
-          R.st2MachineImg.src = cutterSpr;
-        }
-      }
-      if (R.st2MachineBadge) {
-        R.st2MachineBadge.className = `machine-badge cutter-badge tier-${cutterTierNum}`;
-        R.st2MachineBadge.title = `${cutter.name} · 切力 ${fmtNum(stats.cutDps)}/s`;
-      }
-      R.st2Count.textContent = `${used}/${maxSlots}`;
-      R.st2DpsChip.innerHTML = `总切力 <b>${fmtNum(stats.cutDps)}/s</b>`;
-      R.st2AutoChip.textContent = cutter.autoCut
-        ? (cutter.multiCutBonus ? `自动切割 · 多线暴击` : `自动切割已启用`)
-        : `手锯需按住加速`;
-
-      const redEyeOn = !!(state.redEye && state.redEye.active);
-
+      // Clear stale held flag if engine slot emptied
       for (let i = 0; i < 3; i++) {
-        const node = R.cutSlotNodes[i];
-        const unlocked = i < maxSlots;
         const sl = cSlots[i];
-        const occupied = !!(sl && sl.stoneId);
-
-        node.card.classList.toggle("locked-slot", !unlocked);
-        node.card.classList.toggle("empty", unlocked && !occupied);
-        for (let t = 1; t <= 5; t++) {
-          node.card.classList.toggle(`cutter-t${t}`, occupied && t === cutterTierNum);
-        }
-
-        if (!unlocked) {
-          node.lockedFace.style.display = "flex";
-          node.emptyFace.style.display = "none";
-          node.occFace.style.display = "none";
-          node.card.classList.remove("cutting", "jammed", "is-holding");
-          continue;
-        }
-        node.lockedFace.style.display = "none";
-
-        if (!occupied) {
-          node.emptyFace.style.display = "block";
-          node.occFace.style.display = "none";
-          node.card.classList.remove("cutting", "is-holding");
-          if (node.crackOverlay) node.crackOverlay.setAttribute("data-dmg", "0");
+        if (!sl || !sl.stoneId) {
           this.heldCutterSlots.delete(i);
-          const needRep = !!(sl && ((sl.durability || 0) <= 0 || sl.repairing));
-          node.card.classList.toggle("jammed", needRep);
-          node.btnEmptyRepair.style.display = needRep ? "inline-flex" : "none";
-          if (needRep) {
-            node.btnEmptyRepair.disabled = !!sl.repairing;
-            node.btnEmptyRepair.textContent = sl.repairing
-              ? `🔧 维修中 ${Math.round((sl.repairProg || 0) * 100)}%`
-              : "🔧 锯丝耗尽 · 免费手修";
-            node.emptySub.textContent = "请先手修锯丝再送入下一块原石";
-          } else {
-            const durTxt = sl ? `（锯丝 ${Math.round(sl.durability || 0)}/${Math.round(sl.maxDurability || 25)}）` : "";
-            node.emptySub.textContent = "从开窗台点击【送入线切】开始切割" + durTxt;
-          }
-          continue;
+        } else if (sl.holdingBoost && !this.heldCutterSlots.has(i)) {
+          if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(i, false);
         }
-
-        node.emptyFace.style.display = "none";
-        node.occFace.style.display = "flex";
-
-        const stone = stoneById(sl.stoneId);
-        node.stoneImg.className = stoneImgClass(stone);
-        if (stone && stone.debrisColor && hasCustomStoneSprite(stone)) {
-          node.stoneImg.style.setProperty("--stone-aura", stone.debrisColor);
-        } else {
-          node.stoneImg.style.removeProperty("--stone-aura");
-        }
-        node.nameEl.textContent = `T${sl.tier || (stone && stone.tier) || 1} ${stone ? stone.name : sl.stoneId}`;
-
-        const jammed = (sl.durability || 0) <= 0 || !!sl.repairing;
-        const E2 = getEngine();
-        if (sl.holdingBoost && !this.heldCutterSlots.has(i)) {
-          if (typeof E2.setCutterHoldBoost === "function") E2.setCutterHoldBoost(i, false);
-        }
-        const holding = this.heldCutterSlots.has(i) || (sl.manualBoostPulseSec || 0) > 0;
-        const isRunning = !jammed && (sl.hpCur || 0) > 0 && (cutter.autoCut || holding);
-        node.card.classList.toggle("jammed", jammed);
-        node.card.classList.toggle("cutting", isRunning);
-        node.card.classList.toggle("is-holding", holding && !jammed);
-
-        node.stateTag.textContent = sl.repairing
-          ? "🔧 维修中"
-          : (jammed ? "⚠️ 锯丝耗尽" : (holding ? (redEyeOn ? "🔥红眼狂切!" : "⚡手动加速!") : (cutter.autoCut ? "自动切割中" : "待按住切割")));
-
-        // Toggle hold vs repair button without destroying either element!
-        node.btnHold.style.display = jammed ? "none" : "inline-flex";
-        node.btnRepair.style.display = jammed ? "inline-flex" : "none";
-        node.btnRepair.disabled = !!sl.repairing;
-        node.btnRepair.textContent = sl.repairing ? "🔧 正在换丝加水..." : "🔧 免费手修";
-        node.btnHold.classList.toggle("holding", holding);
-        node.btnHold.textContent = holding
-          ? (redEyeOn ? "🔥 红眼狂切加速中!" : "⚡ 正在加速切...")
-          : (redEyeOn ? "🔥 按住红眼狂切 (×2)" : "⚡ 按住加速切");
       }
 
-      // Raw Jade Tray
-      const E = getEngine();
+      if (R.st2Machine) R.st2Machine.textContent = cutter.name;
+      if (R.st2Count) R.st2Count.textContent = `${used}/${maxSlots}`;
+      if (R.st2DpsChip) R.st2DpsChip.innerHTML = `切力 <b>${fmtNum(stats.cutDps)}/s</b>`;
+      if (R.st2AutoChip) {
+        R.st2AutoChip.textContent = cutter.multiCutBonus ? "按住机台 ×2.5 · 多线暴击" : "按住机台 ×2.5";
+      }
+
+      // Raw Jade Freeform Wooden Tray
       const tray = state.rawTray || [];
       const maxTray = stats.maxTray || 12;
-      const activePolSlots = stats.activePolishSlots || 0;
-      const polishUnlocked = (stats.maxPolishTier || 0) >= 1;
-      const polishFull = activePolSlots <= 0 || (state.polishSlots || []).slice(0, activePolSlots).filter(Boolean).length >= activePolSlots;
       const getRawVal = (it) => (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0));
       const totalRawVal = tray.reduce((s, it) => s + getRawVal(it), 0);
 
-      R.rawTrayCount.textContent = `${tray.length}/${maxTray}`;
-      R.btnSellAllRaw.disabled = tray.length === 0;
-      R.btnSellAllRaw.textContent = tray.length ? `全卖 ${fmtCash(totalRawVal)}` : "一键全卖毛料";
-
-      // Early Auto-Sell quick pill on Raw Tray
-      const hasAutoSell = ((state.techLevels && state.techLevels.tech_auto_sell) || 0) >= 1;
-      R.btnRawAutoSell.classList.toggle("hidden", !hasAutoSell);
-      if (hasAutoSell) {
-        const ar = state.autoRules || {};
-        const rawCut = ar.autoSellRawBelowRank != null
-          ? Number(ar.autoSellRawBelowRank)
-          : (ar.autoSellBelowRank != null ? Number(ar.autoSellBelowRank) : 1);
-        const lblMap = { 1: "自动卖:关", 2: "自动卖:R1", 3: "自动卖:≤R2", 4: "自动卖:≤R3", 5: "自动卖:≤R4" };
-        R.btnRawAutoSell.textContent = lblMap[rawCut] || "自动卖:关";
-        R.btnRawAutoSell.classList.toggle("on", rawCut >= 2);
+      if (R.rawTrayCount) R.rawTrayCount.textContent = `${tray.length}/${maxTray}`;
+      if (R.btnSellAllRaw) {
+        R.btnSellAllRaw.disabled = tray.length === 0;
+        R.btnSellAllRaw.textContent = tray.length ? `全卖 ${fmtCash(totalRawVal)}` : "全卖毛料";
       }
 
-      // Skip DOM rebuild when Raw Tray is collapsed (zero flicker + higher FPS)
-      if (this.rawDrawerCollapsed) return;
+      const hasAutoSell = ((state.techLevels && state.techLevels.tech_auto_sell) || 0) >= 1;
+      if (R.btnRawAutoSell) {
+        R.btnRawAutoSell.classList.toggle("hidden", !hasAutoSell);
+        if (hasAutoSell) {
+          const ar = state.autoRules || {};
+          const rawCut = ar.autoSellRawBelowRank != null
+            ? Number(ar.autoSellRawBelowRank)
+            : (ar.autoSellBelowRank != null ? Number(ar.autoSellBelowRank) : 1);
+          const lblMap = { 1: "自动卖:关", 2: "自动卖:R1", 3: "自动卖:≤R2", 4: "自动卖:≤R3", 5: "自动卖:≤R4", 6: "自动卖:全卖" };
+          R.btnRawAutoSell.textContent = lblMap[rawCut] || "自动卖:关";
+          R.btnRawAutoSell.classList.toggle("on", rawCut >= 2);
+        }
+      }
 
-      const trayKey = `${polishUnlocked}|${polishFull}|${Math.round(totalRawVal)}|` + tray.map((x) => `${x.uid}:${x.baseValue}`).join(",");
-      if (this.lastRawTrayKey !== trayKey) {
-        this.lastRawTrayKey = trayKey;
-        if (!tray.length) {
-          R.rawTrayList.innerHTML = `<div class="drawer-empty">暂存托盘为空 · 切出原玉将自动落入此处</div>`;
+      if (this.traysHidden25d || !R.rawTrayScatter) return;
+
+      const selUid = this.selectedTrayItem && this.selectedTrayItem.kind === "raw" ? String(this.selectedTrayItem.uid) : "";
+      const visible = tray.slice(0, 30);
+      const scatterKey = `${selUid}|${tray.length}|` + visible.map((x) => `${x.uid}:${Math.round(x.baseValue || 0)}`).join(",");
+      if (this.lastRawScatterKey !== scatterKey) {
+        this.lastRawScatterKey = scatterKey;
+        if (!visible.length) {
+          R.rawTrayScatter.innerHTML = `<div class="phys-tray-empty">木盘暂空 · 切出原玉后将经传送带落入此处，点击任意原玉可查看详情、吊装加工或单卖</div>`;
         } else {
-          R.rawTrayList.innerHTML = tray
+          const tokensHtml = visible
             .map((it) => {
               const col = it.color || rarityColor(it.rarityRank);
+              const rx = (6 + hashUidFloat(it.uid, 17) * 86).toFixed(1);
+              const ry = (12 + hashUidFloat(it.uid, 43) * 72).toFixed(1);
+              const rot = ((hashUidFloat(it.uid, 79) - 0.5) * 26).toFixed(1);
+              const isSel = String(it.uid) === selUid;
               const val = getRawVal(it);
               return `
-                <div class="tray-row" style="border-left:3px solid ${esc(col)}">
+                <button type="button" class="scatter-token raw-tok ${isSel ? "selected" : ""}" data-uid="${esc(it.uid)}"
+                  style="left:${rx}%;top:${ry}%;--tok-rot:${rot}deg;--tok-col:${esc(col)};"
+                  title="[R${it.rarityRank || 0} ${rarityName(it.rarityRank)}] ${esc(it.name)} · ${(Number(it.kg) || 0).toFixed(2)}kg · ${fmtCash(val)}（点击详情/加工）">
                   <img src="${asset(it.sprite || "Art/Jades/drop_agate")}" alt="jade" />
-                  <div class="tray-meta">
-                    <div class="tray-name" style="color:${esc(col)}">${esc(it.name)}</div>
-                    <div class="tray-sub">${(it.kg || 0).toFixed(2)}kg · <b>${fmtCash(val)}</b></div>
-                  </div>
-                  <div class="tray-acts">
-                    <button type="button" class="px-btn sm" data-raw-act="sell" data-uid="${esc(it.uid)}">单卖</button>
-                    ${polishUnlocked
-                      ? `<button type="button" class="px-btn sm cyan" data-raw-act="polishFast" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""} title="以【快抛】模式送入任意空闲加工槽（工时短、走量快）">快抛</button>
-                         <button type="button" class="px-btn sm jade" data-raw-act="polishMaster" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""} title="以【精雕】模式送入任意空闲加工槽（高倍率、大师暴击、大料多件）">精雕</button>`
-                      : ""}
-                  </div>
-                </div>
+                  <span class="tok-rank-pill">R${it.rarityRank || 0}</span>
+                </button>
               `;
             })
             .join("");
+          const extraHtml = tray.length > visible.length
+            ? `<div class="tray-overflow-pill">+${tray.length - visible.length} 件堆叠中</div>`
+            : "";
+          R.rawTrayScatter.innerHTML = tokensHtml + extraHtml;
         }
       }
     },
 
     // ----------------------------------------------------------------------
-    // STATION 3: PROCESSING POLISH + QUICK SHOWCASE
+    // STATION 3: PROCESSING LATHE TELEMETRY + BOTTOM FREEFORM VELVET SHOWCASE
     // ----------------------------------------------------------------------
 
     renderStation3(state, stats) {
@@ -5175,164 +6042,138 @@
       const polishTierLv = (state.techLevels && state.techLevels.tech_polish_tier) || 0;
 
       if (polishTierLv <= 0) {
-        R.st3Count.textContent = "待装修";
-        R.st3SubRow.style.display = "none";
-        R.st3LockedView.style.display = "flex";
-        R.st3Slots.style.display = "none";
-        R.st3ShowcaseDrawer.style.display = "none";
-        return;
+        if (R.st3Count) R.st3Count.textContent = "待装修";
+        if (R.st3SubRow) R.st3SubRow.style.display = "none";
+      } else {
+        if (R.st3SubRow) R.st3SubRow.style.display = "inline-flex";
+        const pSlots = state.polishSlots || [];
+        const maxSlots = stats.activePolishSlots || 1;
+        const used = pSlots.filter(Boolean).length;
+        if (R.st3Count) R.st3Count.textContent = `${used}/${maxSlots}`;
+
+        const tierObj = (D.POLISH_TIERS && D.POLISH_TIERS[Math.min(D.POLISH_TIERS.length - 1, polishTierLv - 1)]) || {
+          name: "粗磨抛光",
+          valueMult: 1.18,
+        };
+        const slotModes = Array.isArray(state.polishSlotModes) && state.polishSlotModes.length >= 3
+          ? state.polishSlotModes
+          : [state.polishMode || "master", state.polishMode || "master", state.polishMode || "master"];
+        const activeModes = slotModes.slice(0, maxSlots);
+        const allFast = activeModes.every((m) => m === "fast");
+        const allMaster = activeModes.every((m) => m !== "fast");
+
+        if (R.st3CraftChip) {
+          R.st3CraftChip.innerHTML = `${esc(tierObj.name)} <b>×${(tierObj.valueMult || 1.18).toFixed(2)}</b>${!allFast && !allMaster ? " · 混编" : ""}`;
+        }
+        if (R.st3ModeSwitch) {
+          R.st3ModeSwitch.querySelectorAll("button").forEach((b) => {
+            const m = b.getAttribute("data-pmode");
+            const isAct = (m === "fast" && allFast) || (m === "master" && allMaster);
+            b.classList.toggle("active", isAct);
+            b.classList.toggle("jade-active", isAct);
+          });
+        }
       }
 
-      R.st3LockedView.style.display = "none";
-      R.st3SubRow.style.display = "flex";
-      R.st3Slots.style.display = "flex";
-      R.st3ShowcaseDrawer.style.display = "flex";
-
-      const pSlots = state.polishSlots || [];
-      const maxSlots = stats.activePolishSlots || 1;
-      const used = pSlots.filter(Boolean).length;
-      R.st3Count.textContent = `${used}/${maxSlots}`;
-
-      const tierObj = (D.POLISH_TIERS && D.POLISH_TIERS[Math.min(D.POLISH_TIERS.length - 1, polishTierLv - 1)]) || {
-        name: "粗磨抛光",
-        valueMult: 1.18,
-      };
-      const slotModes = Array.isArray(state.polishSlotModes) && state.polishSlotModes.length >= 3
-        ? state.polishSlotModes
-        : [state.polishMode || "master", state.polishMode || "master", state.polishMode || "master"];
-      const activeModes = slotModes.slice(0, maxSlots);
-      const allFast = activeModes.every((m) => m === "fast");
-      const allMaster = activeModes.every((m) => m !== "fast");
-
-      R.st3CraftChip.innerHTML = `${esc(tierObj.name)} <b>×${(tierObj.valueMult || 1.18).toFixed(2)}</b>${!allFast && !allMaster ? " · 混编" : ""}`;
-
-      R.st3ModeSwitch.querySelectorAll("button").forEach((b) => {
-        const m = b.getAttribute("data-pmode");
-        const isAct = (m === "fast" && allFast) || (m === "master" && allMaster);
-        b.classList.toggle("active", isAct);
-        b.classList.toggle("jade-active", isAct);
-      });
-
-      for (let i = 0; i < 3; i++) {
-        const node = R.polSlotNodes[i];
-        const unlocked = i < maxSlots;
-        const sl = pSlots[i];
-        const slotMode = slotModes[i] === "fast" ? "fast" : "master";
-
-        node.card.classList.toggle("locked-slot", !unlocked);
-        node.card.classList.toggle("empty", unlocked && !sl);
-
-        if (!unlocked) {
-          node.lockedFace.style.display = "flex";
-          node.slotBar.style.display = "none";
-          node.emptyFace.style.display = "none";
-          node.occFace.style.display = "none";
-          continue;
-        }
-        node.lockedFace.style.display = "none";
-        node.slotBar.style.display = "flex";
-
-        node.slotModeSwitch.querySelectorAll("button[data-slot-pmode]").forEach((b) => {
-          const m = b.getAttribute("data-slot-pmode");
-          const isAct = m === slotMode;
-          b.classList.toggle("active", isAct);
-          b.classList.toggle("jade-active", isAct && m === "master");
-        });
-
-        if (!sl || !sl.rawItem) {
-          node.emptyFace.style.display = "block";
-          node.occFace.style.display = "none";
-          node.card.classList.remove("polishing");
-          continue;
-        }
-
-        node.emptyFace.style.display = "none";
-        node.occFace.style.display = "flex";
-        node.card.classList.add("polishing");
-
-        const raw = sl.rawItem;
-        const spr = raw.sprite || "Art/Jades/drop_imperial";
-        if (node.lastSpriteKey !== spr && node.jadeRawImg) {
-          node.lastSpriteKey = spr;
-          node.jadeRawImg.src = asset(spr);
-        }
-        const craftTier = sl.targetPolishTier || polishTierLv || 1;
-        const craftKey = `${craftTier}:${spr}`;
-        if (node.lastCraftKey !== craftKey && node.craftPreviewImg) {
-          node.lastCraftKey = craftKey;
-          node.craftPreviewImg.src = getProductSprite(craftTier, spr);
-        }
-        const col = raw.color || rarityColor(raw.rarityRank);
-        if (node.rarityPip) {
-          node.rarityPip.style.background = col;
-          node.rarityPip.style.boxShadow = `0 0 6px ${col}`;
-        }
-        node.nameEl.textContent = raw.name || "原玉毛料";
-        node.nameEl.style.color = col;
-        node.modeTag.textContent = sl.mode === "fast" ? "快抛走量" : "大师精雕";
-
-        const tInfo = (D.POLISH_TIERS && D.POLISH_TIERS[Math.max(0, (sl.targetPolishTier || 1) - 1)]) || tierObj;
-        const stoneCfg = stoneById(raw.stoneId);
-        let mult = Number(tInfo.valueMult) || 1.18;
-        if (stoneCfg && stoneCfg.isAlien && tInfo.alienBonusMult && Number(tInfo.alienBonusMult) > mult) {
-          mult = Number(tInfo.alienBonusMult);
-        }
-        node.tierLbl.textContent = tInfo.productLabel || tInfo.name || "加工中";
-        node.estVal.textContent = `预计 ${fmtCash((raw.baseValue || 0) * mult * (sl.fastValScalar || 1))}`;
-      }
-
-      // Quick Showcase Strip (Safe Grouped Display + Early Auto-Sell Bar)
+      // Bottom Velvet Showcase Box Telemetry & Auto-Controls
       const sc = state.showcase || [];
       const maxSc = stats.maxShowcase || 12;
       let unlockedVal = 0;
-      let totalAllVal = 0;
       let unlockedCnt = 0;
       for (const it of sc) {
-        const lv = typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
-        totalAllVal += lv;
         if (!it.locked) {
           unlockedCnt++;
-          unlockedVal += lv;
+          unlockedVal += typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
         }
       }
 
-      R.showcaseQuickCount.textContent = `${sc.length}/${maxSc}`;
-      R.btnSellAllShowcase.disabled = unlockedCnt === 0;
-      R.btnSellAllShowcase.textContent = unlockedCnt ? `卖未锁 ${fmtCash(unlockedVal)}` : "一键卖未锁";
+      if (R.showcaseQuickCount) R.showcaseQuickCount.textContent = `${sc.length}/${maxSc}`;
+      if (R.btnSellAllShowcase) {
+        R.btnSellAllShowcase.disabled = unlockedCnt === 0;
+        R.btnSellAllShowcase.textContent = unlockedCnt ? `卖未锁 ${fmtCash(unlockedVal)}` : "卖未锁";
+      }
+
+      if (R.traysCollapsedSummary) {
+        const rawCnt = (state.rawTray || []).length;
+        R.traysCollapsedSummary.textContent = `📦 桌面下方托盘已收起（毛料 ${rawCnt}/${stats.maxTray || 12} 件 · 成品 ${sc.length}/${maxSc} 件）`;
+      }
 
       const hasAutoSell = ((state.techLevels && state.techLevels.tech_auto_sell) || 0) >= 1;
       const hasAutoOrder = ((state.techLevels && state.techLevels.tech_auto_order) || 0) >= 1;
-      R.st3AutoSellBar.style.display = (hasAutoSell || hasAutoOrder) ? "flex" : "none";
-      if (hasAutoSell || hasAutoOrder) {
-        const ar = state.autoRules || {};
-        if (R.btnScAutoOrder) {
-          R.btnScAutoOrder.style.display = hasAutoOrder ? "inline-flex" : "none";
-          if (hasAutoOrder) {
-            const aoOn = !!ar.autoDeliverOrders;
-            R.btnScAutoOrder.classList.toggle("on", aoOn);
-            R.btnScAutoOrder.textContent = `自动交悬赏: ${aoOn ? "开" : "关"}`;
-          }
+      const ar = state.autoRules || {};
+      if (R.btnScAutoOrder) {
+        R.btnScAutoOrder.style.display = hasAutoOrder ? "inline-flex" : "none";
+        if (hasAutoOrder) {
+          const aoOn = !!ar.autoDeliverOrders;
+          R.btnScAutoOrder.classList.toggle("on", aoOn);
+          R.btnScAutoOrder.textContent = `交单:${aoOn ? "开" : "关"}`;
         }
+      }
+      if (R.btnScAutoSell) {
         R.btnScAutoSell.style.display = hasAutoSell ? "inline-flex" : "none";
-        R.btnScKeepOrd.style.display = hasAutoSell ? "inline-flex" : "none";
         if (hasAutoSell) {
           const autoSellSc = !!ar.autoSellShowcase;
-          const keepOrd = ar.autoSellKeepForOrders !== false;
           R.btnScAutoSell.classList.toggle("on", autoSellSc);
-          R.btnScAutoSell.textContent = `自动售成品: ${autoSellSc ? "开" : "关"}`;
+          R.btnScAutoSell.textContent = `自卖:${autoSellSc ? "开" : "关"}`;
+        }
+      }
+      if (R.btnScKeepOrd) {
+        R.btnScKeepOrd.style.display = hasAutoSell ? "inline-flex" : "none";
+        if (hasAutoSell) {
+          const keepOrd = ar.autoSellKeepForOrders !== false;
           R.btnScKeepOrd.classList.toggle("on", keepOrd);
-          R.btnScKeepOrd.textContent = `保留悬赏所需: ${keepOrd ? "开" : "关"}`;
+          R.btnScKeepOrd.textContent = `留单:${keepOrd ? "开" : "关"}`;
         }
       }
 
-      // Skip DOM rebuild when Quick Showcase drawer is collapsed (zero flicker + higher FPS)
-      if (this.scDrawerCollapsed) return;
+      if (this.traysHidden25d || !R.finTrayScatter) return;
 
-      const expSig = Array.from(this.expandedShowcaseGroupsQuick).sort().join(";");
-      const scKey = `${Math.round(totalAllVal)}|${Math.round(unlockedVal)}|${expSig}|` + sc.map((x) => `${x.uid}:${x.locked ? 1 : 0}:${x.value}`).join(",");
-      if (this.lastShowcaseQuickKey !== scKey) {
-        this.lastShowcaseQuickKey = scKey;
-        R.showcaseQuickList.innerHTML = this.renderGroupedShowcaseHtml(sc, E, this.expandedShowcaseGroupsQuick, "quick");
+      // Collect order-matched item UIDs so matching finished relics gleam with a gold 📜 pin!
+      const orderMatchUids = new Set();
+      if (stats.ordersUnlocked && Array.isArray(state.orders)) {
+        for (const ord of state.orders) {
+          for (const m of this.getOrderMatches(ord, state)) {
+            orderMatchUids.add(String(m.uid));
+          }
+        }
+      }
+
+      const selUid = this.selectedTrayItem && this.selectedTrayItem.kind === "fin" ? String(this.selectedTrayItem.uid) : "";
+      const visible = sc.slice(0, 30);
+      const finKey = `${selUid}|${polishTierLv}|${sc.length}|${orderMatchUids.size}|` +
+        visible.map((x) => `${x.uid}:${x.locked ? 1 : 0}:${x.craftTier || x.polishTier || 1}:${Math.round(x.value || 0)}`).join(",");
+      if (this.lastFinScatterKey !== finKey) {
+        this.lastFinScatterKey = finKey;
+        if (!visible.length) {
+          R.finTrayScatter.innerHTML = `<div class="phys-tray-empty">${polishTierLv <= 0 ? "在科技蓝图解锁【加工机床】后，雕琢出的平安牌、手镯与圣器将陈列于此丝绒盒中" : "丝绒展盒暂空 · 机床加工完成的成品将滑落陈列于此，点击可查详情、交悬赏或出售"}</div>`;
+        } else {
+          const tokensHtml = visible
+            .map((it) => {
+              const col = it.color || rarityColor(it.rarityRank);
+              const ct = it.craftTier || it.polishTier || 1;
+              const rx = (6 + hashUidFloat(it.uid, 23) * 86).toFixed(1);
+              const ry = (12 + hashUidFloat(it.uid, 59) * 70).toFixed(1);
+              const rot = ((hashUidFloat(it.uid, 97) - 0.5) * 22).toFixed(1);
+              const isSel = String(it.uid) === selUid;
+              const isOrd = orderMatchUids.has(String(it.uid));
+              const lv = typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(it) : (it.value || 0);
+              return `
+                <button type="button" class="scatter-token fin-tok ${isSel ? "selected" : ""} ${it.isCrit ? "is-crit" : ""}" data-uid="${esc(it.uid)}"
+                  style="left:${rx}%;top:${ry}%;--tok-rot:${rot}deg;--tok-col:${esc(col)};"
+                  title="[R${it.rarityRank || 0} ${rarityName(it.rarityRank)}] ${esc(it.productName || it.name)} · ${(Number(it.kg) || 0).toFixed(2)}kg · ${fmtCash(lv)}（点击详情/售卖）">
+                  <img src="${getProductSprite(ct, it.sprite)}" alt="artifact" />
+                  <span class="tok-rank-pill">R${it.rarityRank || 0}</span>
+                  ${it.locked ? `<span class="tok-pin lock-pin">🔒</span>` : ""}
+                  ${isOrd ? `<span class="tok-pin ord-pin">📜</span>` : ""}
+                </button>
+              `;
+            })
+            .join("");
+          const extraHtml = sc.length > visible.length
+            ? `<div class="tray-overflow-pill">+${sc.length - visible.length} 件展品</div>`
+            : "";
+          R.finTrayScatter.innerHTML = tokensHtml + extraHtml;
+        }
       }
     },
 
@@ -5383,8 +6224,15 @@
         const ev = evalCanBuyTech(t, state);
         if (ev.ok) affordableTechs++;
       }
-      R.badgeTech.classList.toggle("show", affordableTechs > 0);
-      R.badgeTech.textContent = affordableTechs > 9 ? "9+" : String(affordableTechs);
+      const techTxt = affordableTechs > 9 ? "9+" : String(affordableTechs);
+      if (R.badgeTech) {
+        R.badgeTech.classList.toggle("show", affordableTechs > 0);
+        R.badgeTech.textContent = techTxt;
+      }
+      if (R.sysBadgeTech) {
+        R.sysBadgeTech.classList.toggle("show", affordableTechs > 0);
+        R.sysBadgeTech.textContent = techTxt;
+      }
 
       // Count deliverable orders
       let readyOrders = 0;
@@ -5393,10 +6241,16 @@
           if (this.canDeliverOrder(ord, idx, state)) readyOrders++;
         });
       }
-      R.badgeMarket.classList.toggle("show", readyOrders > 0);
-      R.badgeMarket.textContent = String(readyOrders);
+      if (R.badgeMarket) {
+        R.badgeMarket.classList.toggle("show", readyOrders > 0);
+        R.badgeMarket.textContent = String(readyOrders);
+      }
+      if (R.badgeMarketMini) {
+        R.badgeMarketMini.classList.toggle("show", readyOrders > 0);
+        R.badgeMarketMini.textContent = String(readyOrders);
+      }
 
-      // Empire badge: blinking red if loan < 30s, else green if milestone affordable or Era 2 ready!
+      // Empire badge: blinking red if loan < 30s, else green if milestone affordable or Era 2/3 ready!
       const loan = state.bank && state.bank.activeLoan;
       const loanUrgent = !!(loan && (loan.remainingSec || 0) < 30);
       let msReady = 0;
@@ -5407,9 +6261,18 @@
       const canAscend2 = canSpace && (state.era || 1) === 1;
       const canAscend3 = (state.era || 1) === 2 && countOwnedGems(state) >= 6 && !!(state.milestones && state.milestones.ms_7);
       const canConquerNow = (state.era || 1) >= 3 && typeof E.canConquerUniverse === "function" && E.canConquerUniverse();
-      R.badgeEmpire.classList.toggle("show", loanUrgent || msReady > 0 || canAscend2 || canAscend3 || canConquerNow);
-      R.badgeEmpire.classList.toggle("danger", loanUrgent);
-      R.badgeEmpire.textContent = loanUrgent ? "!" : (canAscend2 || canAscend3 || canConquerNow ? "★" : String(msReady));
+      const empShow = loanUrgent || msReady > 0 || canAscend2 || canAscend3 || canConquerNow;
+      const empTxt = loanUrgent ? "!" : (canAscend2 || canAscend3 || canConquerNow ? "★" : String(msReady));
+      if (R.badgeEmpire) {
+        R.badgeEmpire.classList.toggle("show", empShow);
+        R.badgeEmpire.classList.toggle("danger", loanUrgent);
+        R.badgeEmpire.textContent = empTxt;
+      }
+      if (R.sysBadgeEmpire) {
+        R.sysBadgeEmpire.classList.toggle("show", empShow);
+        R.sysBadgeEmpire.classList.toggle("danger", loanUrgent);
+        R.sysBadgeEmpire.textContent = empTxt;
+      }
     },
 
     getOrderMatches(ord, state) {
@@ -5442,6 +6305,7 @@
     // ----------------------------------------------------------------------
 
     renderSidebar(state, stats, force) {
+      if (this.sidebarCollapsed) return;
       const key = this.computeSidebarKey(state, stats);
       if (!force && key === this.lastSidebarKey) return;
       this.lastSidebarKey = key;
@@ -5449,23 +6313,10 @@
       const body = this.refs.sidebarBody;
       const prevScroll = body.scrollTop;
 
-      switch (this.activeTab) {
-        case "stones":
-          body.innerHTML = this.renderTabStones(state, stats);
-          break;
-        case "tech":
-          body.innerHTML = this.renderTabTech(state);
-          break;
-        case "market":
-          body.innerHTML = this.renderTabMarket(state, stats);
-          break;
-        case "empire":
-          body.innerHTML = this.renderTabEmpire(state, stats);
-          break;
-        case "codex":
-          body.innerHTML = this.renderTabCodex(state);
-          drawRedLineChart(document.getElementById("sidebar-chart-canvas"), state, stats, false);
-          break;
+      if (this.activeTab === "market") {
+        body.innerHTML = this.renderTabMarket(state, stats);
+      } else {
+        body.innerHTML = this.renderTabStones(state, stats);
       }
 
       body.scrollTop = prevScroll;
@@ -5475,36 +6326,649 @@
       const cBucket = Math.floor(state.cash || 0);
       const mats = JSON.stringify(state.materials || {});
       const era = state.era || 1;
+      if (this.activeTab === "market") {
+        const ar = state.autoRules || {};
+        const expSig = Array.from(this.expandedShowcaseGroupsTab).sort().join(";");
+        const ordSig = JSON.stringify(
+          (state.orders || []).map((o) => o && `${o.uid || o.id}:${o.deliveredCount || 0}:${(o.deliveredKg || 0).toFixed(2)}`)
+        );
+        const scSig = (state.showcase || []).map((x) => `${x.uid}:${x.locked ? 1 : 0}:${x.value}`).join(",");
+        const premLv = (state.techLevels && state.techLevels.tech_sell_premium) || 0;
+        const ms1 = state.milestones && state.milestones.ms_1 ? 1 : 0;
+        return `M|${stats.ordersUnlocked}|${premLv}|${ms1}|${(state.techLevels && state.techLevels.tech_auto_sell) || 0}|${(state.techLevels && state.techLevels.tech_auto_order) || 0}|${ar.autoDeliverOrders ? 1 : 0}|${ar.autoSellShowcase ? 1 : 0}|${ar.autoSellKeepForOrders !== false ? 1 : 0}|${state.ordersCompletedCount || 0}|${ordSig}|${expSig}|${scSig}`;
+      }
+      return `S|${era}|${cBucket}|${state.selectedStoneId}|${mats}|${JSON.stringify(state.techLevels || {})}|${(state.windowSlots || []).filter(Boolean).length}`;
+    },
+
+    // ----------------------------------------------------------------------
+    // UNIFIED WIDE SYSTEM MODAL (TECH TREE BLUEPRINT / BANK EMPIRE / CODEX)
+    // ----------------------------------------------------------------------
+
+    computeSysModalKey(state, stats) {
+      const cBucket = Math.floor(state.cash || 0);
+      const mats = JSON.stringify(state.materials || {});
+      const era = state.era || 1;
       const gems = JSON.stringify(state.gems || {});
-      switch (this.activeTab) {
-        case "stones":
-          return `S|${era}|${cBucket}|${state.selectedStoneId}|${mats}|${JSON.stringify(state.techLevels || {})}|${(state.windowSlots || []).filter(Boolean).length}`;
+      switch (this.activeSysModal) {
         case "tech":
-          return `T|${era}|${this.activeTechBranch}|${cBucket}|${mats}|${gems}|${JSON.stringify(state.techLevels || {})}|${JSON.stringify(state.milestones || {})}|${(state.bank && state.bank.creditScore) || 0}`;
-        case "market": {
-          const ar = state.autoRules || {};
-          const expSig = Array.from(this.expandedShowcaseGroupsTab).sort().join(";");
-          const ordSig = JSON.stringify(
-            (state.orders || []).map((o) => o && `${o.uid || o.id}:${o.deliveredCount || 0}:${(o.deliveredKg || 0).toFixed(2)}`)
-          );
-          const scSig = (state.showcase || []).map((x) => `${x.uid}:${x.locked ? 1 : 0}:${x.value}`).join(",");
-          const premLv = (state.techLevels && state.techLevels.tech_sell_premium) || 0;
-          const ms1 = state.milestones && state.milestones.ms_1 ? 1 : 0;
-          return `M|${stats.ordersUnlocked}|${premLv}|${ms1}|${(state.techLevels && state.techLevels.tech_auto_sell) || 0}|${(state.techLevels && state.techLevels.tech_auto_order) || 0}|${ar.autoDeliverOrders ? 1 : 0}|${ar.autoSellShowcase ? 1 : 0}|${ar.autoSellKeepForOrders !== false ? 1 : 0}|${state.ordersCompletedCount || 0}|${ordSig}|${expSig}|${scSig}`;
-        }
+          return `TT|${era}|${this.techMapView}|${cBucket}|${mats}|${gems}|${JSON.stringify(state.techLevels || {})}|${JSON.stringify(state.milestones || {})}|${(state.bank && state.bank.creditScore) || 0}`;
         case "empire": {
           const ln = state.bank && state.bank.activeLoan;
           const mv = state.multiverse || {};
           const mvSig = era >= 3
             ? `${mv.activeUniverseId}|${JSON.stringify(mv.conquered || {})}|${JSON.stringify(mv.cutsByUniverse || {})}|${mv.invertedR1Count || 0}|${mv.negLoansSettled || 0}|${mv.mirrorPieces || 0}|${mv.finaleComplete ? 1 : 0}|${mv.kingName || ""}|${Math.round(state.spaceStationPerSec || 0)}`
             : "";
-          return `E|${era}|${cBucket}|${mats}|${gems}|${(state.bank && state.bank.creditScore) || 0}|${ln ? `${ln.totalDue}:${ln.isNegativeInterest ? 1 : 0}:${Math.floor(ln.remainingSec)}` : "no"}|${JSON.stringify(state.milestones || {})}|${Math.round(state.earthHqPerSec || 0)}|${Math.round(state.bankYieldPerSec || stats.bankYieldPerSec || 0)}|${mvSig}`;
+          return `EMP|${era}|${cBucket}|${mats}|${gems}|${(state.bank && state.bank.creditScore) || 0}|${ln ? `${ln.totalDue}:${ln.isNegativeInterest ? 1 : 0}:${Math.floor(ln.remainingSec)}` : "no"}|${JSON.stringify(state.milestones || {})}|${Math.round(state.earthHqPerSec || 0)}|${Math.round(state.bankYieldPerSec || stats.bankYieldPerSec || 0)}|${mvSig}`;
         }
         case "codex":
-          return `C|${era}|${Math.floor((state.playTimeSec || 0) / 2)}|${Object.keys(state.codex || {}).length}|${Math.floor(stats.netWorth || 0)}`;
+          return `CDX|${era}|${Math.floor((state.playTimeSec || 0) / 2)}|${Object.keys(state.codex || {}).length}|${Math.floor(stats.netWorth || 0)}`;
         default:
           return "";
       }
+    },
+
+    renderSysModal(state, stats, force) {
+      if (!this.activeSysModal || !this.refs.sysModalBody || !state) return;
+      const key = this.computeSysModalKey(state, stats);
+      if (!force && key === this.lastSysModalKey) return;
+      this.lastSysModalKey = key;
+
+      const body = this.refs.sysModalBody;
+      const prevScrollTop = body.scrollTop;
+      const prevCanvas = body.querySelector(".tt-canvas-scroll");
+      const prevCanvasX = prevCanvas ? prevCanvas.scrollLeft : 0;
+      const prevCanvasY = prevCanvas ? prevCanvas.scrollTop : 0;
+
+      if (this.refs.sysModalCash) {
+        this.refs.sysModalCash.textContent = fmtCash(state.cash || 0);
+      }
+
+      if (this.activeSysModal === "tech") {
+        body.innerHTML = this.renderTechTreeModal(state, stats);
+        const newCanvas = body.querySelector(".tt-canvas-scroll");
+        if (newCanvas) {
+          newCanvas.scrollLeft = prevCanvasX;
+          newCanvas.scrollTop = prevCanvasY;
+        }
+      } else if (this.activeSysModal === "empire") {
+        body.innerHTML = this.renderWideEmpireModal(state, stats);
+        body.scrollTop = prevScrollTop;
+      } else if (this.activeSysModal === "codex") {
+        body.innerHTML = this.renderWideCodexModal(state, stats);
+        body.scrollTop = prevScrollTop;
+        const cCanvas = document.getElementById("sys-codex-chart-canvas");
+        if (cCanvas) drawRedLineChart(cCanvas, state, stats, true);
+      }
+    },
+
+    buildTechEdgesSvg(nodes, edges, state, w, h) {
+      const D = getData();
+      const map = new Map();
+      nodes.forEach((n) => map.set(n.id, n));
+
+      const isNodeDone = (id) => {
+        if (id === "cosmic_capstone") return (state.era || 1) >= 3 || !!(state.milestones && state.milestones.ms_7);
+        if (id.startsWith("gem_")) return !!(state.gems && state.gems[id]);
+        return ((state.techLevels && state.techLevels[id]) || 0) >= 1;
+      };
+
+      const isNodeAffordable = (id) => {
+        const t = techById(id);
+        return t ? evalCanBuyTech(t, state).ok : false;
+      };
+
+      const paths = edges
+        .map(([fromId, toId, isSoft]) => {
+          const a = map.get(fromId);
+          const b = map.get(toId);
+          if (!a || !b) return "";
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          let dStr;
+          if (Math.abs(dy) < 4 || Math.abs(dx) < 4) {
+            dStr = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+          } else if (Math.abs(dx) >= Math.abs(dy)) {
+            const mx = a.x + dx * 0.5;
+            dStr = `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`;
+          } else {
+            const my = a.y + dy * 0.5;
+            dStr = `M ${a.x} ${a.y} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
+          }
+
+          const fromDone = isNodeDone(fromId);
+          const toDone = isNodeDone(toId);
+          const toReady = isNodeAffordable(toId);
+          let cls = "tt-edge ";
+          if (fromDone && toDone) cls += "done";
+          else if (fromDone && toReady) cls += "ready";
+          else if (fromDone) cls += "unlocked";
+          else cls += "locked";
+          if (isSoft) cls += " soft";
+
+          return `<path class="${cls}" d="${dStr}" />`;
+        })
+        .join("");
+
+      return `<svg class="tt-edges" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${paths}</svg>`;
+    },
+
+    renderTechTreeModal(state, stats) {
+      const D = getData();
+      const canSpace = hasSpaceGem(state);
+      if (this.techMapView === "cosmic" && !canSpace) {
+        this.techMapView = "earth";
+      }
+      const isCosmic = this.techMapView === "cosmic";
+
+      // Count stats for both maps
+      const allTechs = D.TECHS || [];
+      let earthTotal = 0, earthDone = 0, earthReady = 0;
+      let cosmicTotal = 0, cosmicDone = 0, cosmicReady = 0;
+      const affordableList = [];
+      for (const t of allTechs) {
+        if (!isTechVisibleForUI(t, state)) continue;
+        const lv = (state.techLevels && state.techLevels[t.id]) || 0;
+        const maxLv = t.maxLevel || (t.levels ? t.levels.length : 1);
+        const ev = evalCanBuyTech(t, state);
+        if (t.branch === "cosmic") {
+          cosmicTotal++;
+          if (lv >= maxLv) cosmicDone++;
+          if (ev.ok) {
+            cosmicReady++;
+            affordableList.push(t);
+          }
+        } else {
+          earthTotal++;
+          if (lv >= maxLv) earthDone++;
+          if (ev.ok) {
+            earthReady++;
+            affordableList.push(t);
+          }
+        }
+      }
+
+      const nodes = isCosmic ? COSMIC_TREE_NODES : EARTH_TREE_NODES;
+      const edges = isCosmic ? COSMIC_TREE_EDGES : EARTH_TREE_EDGES;
+      const canvasW = isCosmic ? 1146 : 1176;
+      const canvasH = isCosmic ? 530 : 528;
+
+      // Ensure selectedTechId belongs to current map
+      if (!nodes.some((n) => n.id === this.selectedTechId)) {
+        const firstReady = nodes.find((n) => {
+          const t = techById(n.id);
+          return t && evalCanBuyTech(t, state).ok;
+        });
+        this.selectedTechId = firstReady ? firstReady.id : (isCosmic ? "tech_auto_xray" : "lic_t2");
+      }
+
+      const lanesHtml = !isCosmic
+        ? TECH_TREE_LANES_EARTH.map(
+            (ln) => `<div class="tt-lane-strip" style="top:${ln.y}px;--lane-col:${ln.color};"><span>${esc(ln.label)}</span></div>`
+          ).join("")
+        : `
+          <div class="tt-lane-strip cosmic" style="top:78px;--lane-col:#c084fc;"><span>✦ 太初圣玉星门</span></div>
+          <div class="tt-lane-strip cosmic" style="top:214px;--lane-col:#38bdf8;"><span>★ 深空矿证主链</span></div>
+          <div class="tt-lane-strip cosmic" style="top:346px;--lane-col:#fbbf24;"><span>⚡ 宇宙法则增幅</span></div>
+        `;
+
+      const nodesHtml = nodes
+        .map((n) => {
+          const isSel = n.id === this.selectedTechId;
+          if (n.isGem) {
+            const gemCfg = (D.SIX_GEMS || []).find((g) => g.id === n.id) || {};
+            const owned = !!(state.gems && state.gems[n.id]);
+            const col = gemCfg.color || "#c084fc";
+            return `
+              <button type="button" class="tt-node tt-gem-node ${owned ? "is-maxed" : "is-locked"} ${isSel ? "is-selected" : ""}" data-tt-node="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--node-accent:${esc(col)};" title="${owned ? esc(gemCfg.name || n.short) : "尚未发现的太初圣玉"}">
+                <div class="tt-node-ico ${owned ? "" : "gem-silhouette"}">
+                  <img src="${asset(n.icon)}" alt="${esc(n.short)}" />
+                </div>
+                <div class="tt-node-info">
+                  <div class="tt-node-name">${owned ? esc(n.short) : "??? 圣玉"}</div>
+                  <div class="tt-node-lv">${owned ? `✦ ${esc(n.tag)}` : "待探索"}</div>
+                </div>
+              </button>
+            `;
+          }
+          if (n.isCapstone) {
+            const ownedCnt = countOwnedGems(state);
+            const done = (state.era || 1) >= 3 || !!(state.milestones && state.milestones.ms_7);
+            const ready = ownedCnt >= 6 && !done;
+            return `
+              <button type="button" class="tt-node tt-capstone-node ${done ? "is-maxed" : (ready ? "is-affordable" : "is-locked")} ${isSel ? "is-selected" : ""}" data-tt-node="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;">
+                <div class="tt-node-ico"><img src="${asset(n.icon)}" alt="六合共鸣" /></div>
+                <div class="tt-node-info">
+                  <div class="tt-node-name">六合共鸣</div>
+                  <div class="tt-node-lv">${done ? "🌌 已启" : `${ownedCnt}/6 玉`}</div>
+                </div>
+              </button>
+            `;
+          }
+
+          const t = techById(n.id);
+          if (!t) return "";
+          const lv = (state.techLevels && state.techLevels[t.id]) || 0;
+          const maxLv = t.maxLevel || (t.levels ? t.levels.length : 1);
+          const maxed = lv >= maxLv;
+          const ev = evalCanBuyTech(t, state);
+          const missingReq = !maxed && (t.requires || []).some((r) => !checkReqSatisfied(r, state).ok);
+          const statusCls = maxed
+            ? "is-maxed"
+            : (ev.ok ? "is-affordable" : (missingReq ? "is-locked" : "is-available"));
+
+          return `
+            <button type="button" class="tt-node ${statusCls} ${n.backbone ? "is-backbone" : ""} ${n.core ? "is-core" : ""} ${isCosmic ? "is-cosmic" : ""} ${isSel ? "is-selected" : ""}" data-tt-node="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;" title="${esc(t.name)}（单击查看 · 双击研究）">
+              <div class="tt-node-ico">
+                <img src="${asset(n.icon)}" alt="${esc(n.short)}" />
+              </div>
+              <div class="tt-node-info">
+                <div class="tt-node-name">${esc(n.short)}</div>
+                <div class="tt-node-lv">${maxed ? "✓ MAX" : (missingReq ? "🔒 未解锁" : `Lv.${lv}/${maxLv}`)}</div>
+              </div>
+              ${n.tag ? `<span class="tt-node-tag">${esc(n.tag)}</span>` : ""}
+              ${ev.ok ? `<span class="tt-ready-dot"></span>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      const svgHtml = this.buildTechEdgesSvg(nodes, edges, state, canvasW, canvasH);
+
+      return `
+        <div class="tt-wrap ${isCosmic ? "cosmic-mode" : "earth-mode"}">
+          <div class="tt-subbar">
+            <div class="tt-map-tabs">
+              <button type="button" class="tt-map-btn ${!isCosmic ? "active" : ""}" data-tt-map="earth">
+                ⚒️ 工坊科技蓝图 <span class="mono">(${earthDone}/${earthTotal})</span>
+                ${earthReady > 0 ? `<span class="tt-map-dot">${earthReady}</span>` : ""}
+              </button>
+              ${canSpace
+                ? `<button type="button" class="tt-map-btn cosmic ${isCosmic ? "active" : ""}" data-tt-map="cosmic">
+                     ✦ 太初星图 · 宇宙法则 <span class="mono">(${cosmicDone}/${cosmicTotal})</span>
+                     ${cosmicReady > 0 ? `<span class="tt-map-dot">${cosmicReady}</span>` : ""}
+                   </button>`
+                : ""}
+            </div>
+            <div class="tt-legend">
+              <span class="tt-leg-item"><i class="dot ready"></i>可立即研究</span>
+              <span class="tt-leg-item"><i class="dot done"></i>已满级</span>
+              <span class="tt-leg-item"><i class="dot lock"></i>前置未达</span>
+              <span class="tt-leg-hint">单击看详情 · 双击直接买</span>
+            </div>
+          </div>
+
+          <div class="tt-split">
+            <div class="tt-canvas-scroll">
+              <div class="tt-canvas" style="width:${canvasW}px;height:${canvasH}px;">
+                ${lanesHtml}
+                ${svgHtml}
+                ${nodesHtml}
+              </div>
+            </div>
+            <aside class="tt-inspector">
+              <div id="tt-inspector-inner" class="tt-inspector-inner">
+                ${this.renderTechInspectorHtml(this.selectedTechId, state, affordableList)}
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    },
+
+    renderTechInspectorHtml(nodeId, state, affordableList) {
+      const D = getData();
+      const allMeta = EARTH_TREE_NODES.concat(COSMIC_TREE_NODES);
+      const meta = allMeta.find((n) => n.id === nodeId) || EARTH_TREE_NODES[0];
+
+      // Build bottom quick-jump affordable chips
+      const readyList = affordableList || (D.TECHS || []).filter((t) => isTechVisibleForUI(t, state) && evalCanBuyTech(t, state).ok);
+      const quickReadyHtml = readyList.length
+        ? `
+          <div class="tt-quick-ready">
+            <div class="tt-qr-head">🔥 当前可立即研究 (${readyList.length})</div>
+            <div class="tt-qr-chips">
+              ${readyList
+                .slice(0, 8)
+                .map((t) => {
+                  const m = allMeta.find((x) => x.id === t.id);
+                  return `<button type="button" class="tt-qr-chip ${t.id === nodeId ? "active" : ""}" data-tt-jump="${esc(t.id)}">${esc(m ? m.short : t.name)}</button>`;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+        : `<div class="tt-quick-ready empty">当前暂无可立即升级项，继续开窗切石积攒资金与伴生副材料吧！</div>`;
+
+      // Special Case 1: Primordial Gem Star-Gate Anchor
+      if (meta && meta.isGem) {
+        const gem = (D.SIX_GEMS || []).find((g) => g.id === meta.id) || {};
+        const owned = !!(state.gems && state.gems[meta.id]);
+        const col = gem.color || "#c084fc";
+        return `
+          <div class="tt-ins-hero" style="--node-accent:${esc(col)};">
+            <div class="tt-ins-ico ${owned ? "" : "gem-silhouette"}"><img src="${asset(meta.icon)}" alt="${esc(meta.short)}" /></div>
+            <div>
+              <div class="tt-ins-title" style="color:${esc(col)};">${owned ? esc(gem.name || meta.short) : "未知太初圣玉"}</div>
+              <div class="tt-ins-sub">${owned ? `✦ 已镶嵌 · ${esc(gem.law || meta.tag)}` : "尚未在深空奇矿中发现"}</div>
+            </div>
+          </div>
+          <div class="tt-ins-desc">
+            ${owned
+              ? esc(gem.desc || "蕴含宇宙本源法则的唯一太初圣玉，已永久点亮其下方所有星轨科技。")
+              : `在二周目宇宙空间站开采 T${gem.stoneTier || 9} 级以上对应星域原石时，X光透视仪将感应并自动拦截该太初圣玉信号！`}
+          </div>
+          <div class="tt-ins-note">点亮圣玉后，下方直接相连的矿证与法则科技即可解锁研究。</div>
+          ${quickReadyHtml}
+        `;
+      }
+
+      // Special Case 2: Six-Gem Resonance Capstone
+      if (meta && meta.isCapstone) {
+        const ownedCnt = countOwnedGems(state);
+        const era = state.era || 1;
+        return `
+          <div class="tt-ins-hero" style="--node-accent:#fbbf24;">
+            <div class="tt-ins-ico"><img src="${asset(meta.icon)}" alt="六合共鸣" /></div>
+            <div>
+              <div class="tt-ins-title" style="color:var(--gold-hi);">太初六合星盘 · 共鸣终境</div>
+              <div class="tt-ins-sub">已归位 ${ownedCnt} / 6 颗太初圣玉</div>
+            </div>
+          </div>
+          <div class="tt-ins-desc">
+            集齐六颗太初圣玉并前往【银行帝国】完成最终里程碑工程，即可撕裂多元宇宙视界，开启三周目六大奇葩平行宇宙征服之旅！
+          </div>
+          <button type="button" class="px-btn ${ownedCnt >= 6 ? "gold" : "violet"}" data-sb-act="gotoEmpireTab" style="width:100%;padding:9px;">
+            ${era >= 3 ? "🌌 前往多元宇宙总控台 ➔" : "🏦 前往银行帝国 / 造化星盘 ➔"}
+          </button>
+          ${quickReadyHtml}
+        `;
+      }
+
+      // Standard Tech Node Inspector
+      const t = techById(nodeId);
+      if (!t) return quickReadyHtml;
+      const lv = (state.techLevels && state.techLevels[t.id]) || 0;
+      const maxLv = t.maxLevel || (t.levels ? t.levels.length : 1);
+      const maxed = lv >= maxLv;
+      const nextCfg = !maxed && t.levels ? t.levels[lv] : null;
+      const ev = evalCanBuyTech(t, state);
+
+      // Level pips
+      const pipsHtml = Array.from({ length: maxLv }, (_, idx) => `<span class="tt-pip ${idx < lv ? "on" : ""}"></span>`).join("");
+
+      // Cost chips
+      let costHtml = "";
+      if (!maxed && nextCfg) {
+        const cashOk = (state.cash || 0) >= (nextCfg.cash || 0);
+        costHtml += `<span class="cost-chip ${cashOk ? "ok" : "no"}">💰 ${fmtCash(nextCfg.cash || 0)}</span>`;
+        const needMat = nextCfg.matCost != null ? nextCfg.matCost : (nextCfg.cost || nextCfg.count || 0);
+        if (nextCfg.matId && needMat > 0) {
+          const m = matById(nextCfg.matId);
+          const have = (state.materials && state.materials[nextCfg.matId]) || 0;
+          const matOk = have >= needMat;
+          const mCls = cosmicClassForMat(m || nextCfg.matId);
+          costHtml += `
+            <span class="cost-chip ${matOk ? "ok" : "no"}">
+              ${m ? `<img src="${asset(m.sprite)}" class="${mCls}" />` : ""}
+              ${esc(m ? m.name : nextCfg.matId)} ${fmtNum(have)}/${fmtNum(needMat)}
+            </span>
+          `;
+        }
+      }
+
+      // Clickable Prerequisite Chips
+      const reqs = t.requires || [];
+      let reqHtml = "";
+      if (reqs.length) {
+        const items = reqs
+          .map((r) => {
+            const chk = checkReqSatisfied(r, state);
+            if (r.type === "tech") {
+              const pt = techById(r.id);
+              const pm = allMeta.find((x) => x.id === r.id);
+              return `<button type="button" class="tt-req-chip ${chk.ok ? "ok" : "no"}" data-tt-jump="${esc(r.id)}">${chk.ok ? "✓" : "🔒"} ${esc(pm ? pm.short : (pt ? pt.name : r.id))}</button>`;
+            }
+            if (r.type === "gem") {
+              const pg = (D.SIX_GEMS || []).find((g) => g.id === r.id);
+              return `<button type="button" class="tt-req-chip ${chk.ok ? "ok" : "no"}" data-tt-jump="${esc(r.id)}">${chk.ok ? "✦" : "🔒"} ${esc(pg ? pg.name : r.id)}</button>`;
+            }
+            if (r.type === "credit") {
+              return `<button type="button" class="tt-req-chip ${chk.ok ? "ok" : "no"}" data-sb-act="gotoEmpireTab">${chk.ok ? "✓" : "🏦"} 信用分 ≥ ${r.score}</button>`;
+            }
+            return `<span class="tt-req-chip ${chk.ok ? "ok" : "no"}">${esc(chk.reason || "已满足")}</span>`;
+          })
+          .join("");
+        reqHtml = `
+          <div class="tt-ins-sec">
+            <div class="tt-ins-lbl">前置依赖（点击直达）</div>
+            <div class="tt-req-row">${items}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="tt-ins-hero ${maxed ? "done" : ""}">
+          <div class="tt-ins-ico"><img src="${asset(meta ? meta.icon : "Art/v3/xray_scanner")}" alt="${esc(t.name)}" /></div>
+          <div style="flex:1;min-width:0;">
+            <div class="tt-ins-title">${esc(t.name)}</div>
+            <div class="tt-ins-sub">${maxed ? "✓ 已完全掌握 (MAX)" : `当前等级 Lv.${lv} / ${maxLv}`}</div>
+            <div class="tt-pips">${pipsHtml}</div>
+          </div>
+        </div>
+        <div class="tt-ins-desc">${esc(t.desc)}</div>
+        ${nextCfg && nextCfg.note
+          ? `<div class="tt-ins-next"><b>下一级效果：</b>${esc(nextCfg.note)}</div>`
+          : ""}
+        ${reqHtml}
+        ${!maxed
+          ? `
+            <div class="tt-ins-sec">
+              <div class="tt-ins-lbl">研究消耗</div>
+              <div class="cost-chips">${costHtml}</div>
+              ${!ev.ok && ev.reason ? `<div class="req-reason" style="margin-top:4px;">${esc(ev.reason)}</div>` : ""}
+            </div>
+            <button type="button" class="px-btn tt-buy-btn ${ev.ok ? (t.branch === "cosmic" ? "violet" : "gold") : ""}" data-sb-act="buyTech" data-id="${esc(t.id)}" ${ev.ok ? "" : "disabled"}>
+              ${ev.ok ? "✨ 立即研究升级" : "🔒 暂未满足研究条件"}
+            </button>
+          `
+          : `<div class="tt-max-banner">✓ 该科技已达最高等级</div>`}
+        ${quickReadyHtml}
+      `;
+    },
+
+    selectTechNodeInPlace(nodeId) {
+      this.selectedTechId = nodeId;
+      const body = this.refs.sysModalBody;
+      if (!body) return;
+      body.querySelectorAll(".tt-node[data-tt-node]").forEach((el) => {
+        el.classList.toggle("is-selected", el.getAttribute("data-tt-node") === nodeId);
+      });
+      const ins = document.getElementById("tt-inspector-inner");
+      if (ins) {
+        ins.innerHTML = this.renderTechInspectorHtml(nodeId, getEngine().state);
+      }
+    },
+
+    handleSysModalClick(ev) {
+      const mapBtn = ev.target.closest("[data-tt-map]");
+      if (mapBtn) {
+        this.techMapView = mapBtn.getAttribute("data-tt-map") || "earth";
+        this.lastSysModalKey = "";
+        SoundFX.play("click");
+        this.renderSysModal(getEngine().state, getStats(), true);
+        return;
+      }
+
+      const jumpBtn = ev.target.closest("[data-tt-jump]");
+      if (jumpBtn) {
+        const targetId = jumpBtn.getAttribute("data-tt-jump");
+        if (targetId) {
+          const isCosmicNode = COSMIC_TREE_NODES.some((n) => n.id === targetId);
+          const nextView = isCosmicNode && hasSpaceGem(getEngine().state) ? "cosmic" : "earth";
+          this.selectedTechId = targetId;
+          if (this.techMapView !== nextView) {
+            this.techMapView = nextView;
+            this.lastSysModalKey = "";
+            this.renderSysModal(getEngine().state, getStats(), true);
+          } else {
+            this.selectTechNodeInPlace(targetId);
+          }
+          SoundFX.play("click");
+        }
+        return;
+      }
+
+      const nodeBtn = ev.target.closest(".tt-node[data-tt-node]");
+      if (nodeBtn) {
+        const nid = nodeBtn.getAttribute("data-tt-node");
+        if (nid) {
+          this.selectTechNodeInPlace(nid);
+          SoundFX.play("click");
+        }
+        return;
+      }
+
+      // Delegate all standard [data-sb-act] buttons (buyTech, bank loans, milestones, multiverse, codex actions)
+      this.handleSidebarClick(ev);
+    },
+
+    handleSysModalDblClick(ev) {
+      const nodeBtn = ev.target.closest(".tt-node[data-tt-node]");
+      if (!nodeBtn) return;
+      const nid = nodeBtn.getAttribute("data-tt-node");
+      if (!nid) return;
+      const E = getEngine();
+      const st = E.state;
+      if (!st) return;
+
+      if (nid === "cosmic_capstone") {
+        this.openSysModal("empire");
+        SoundFX.play("click");
+        return;
+      }
+
+      const t = techById(nid);
+      if (!t) return;
+      this.selectedTechId = nid;
+      const lv = (st.techLevels && st.techLevels[t.id]) || 0;
+      const maxLv = t.maxLevel || (t.levels ? t.levels.length : 1);
+      if (lv >= maxLv) {
+        this.showToast(`✓ 【${t.name}】已达满级`, false);
+        return;
+      }
+      const evChk = evalCanBuyTech(t, st);
+      if (evChk.ok) {
+        const ok = typeof E.buyTech === "function" && E.buyTech(t.id);
+        SoundFX.play(ok ? "rare" : "click");
+        if (ok) {
+          this.showToast(`✨ 研究升级成功：【${t.name}】Lv.${lv + 1}/${maxLv}`, false);
+          this.lastSysModalKey = "";
+          this.requestRender();
+          this.renderSysModal(st, getStats(), true);
+        }
+      } else {
+        SoundFX.play("click");
+        this.showToast(evChk.reason || "暂未满足研究条件", true);
+      }
+    },
+
+    renderWideEmpireModal(state, stats) {
+      const parts = this.renderTabEmpireParts(state, stats);
+      const era = state.era || 1;
+      if (era >= 3) {
+        return `
+          <div class="emp-wide-grid">
+            <div class="emp-col">${parts.multiverseHtml}${parts.starDiskHtml}</div>
+            <div class="emp-col">${parts.bankHtml}${parts.msHtml}</div>
+          </div>
+        `;
+      }
+      if (hasSpaceGem(state)) {
+        return `
+          <div class="emp-wide-grid">
+            <div class="emp-col">${parts.bankHtml}${parts.msHtml}</div>
+            <div class="emp-col">${parts.starDiskHtml}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="emp-wide-grid">
+          <div class="emp-col">${parts.bankHtml}</div>
+          <div class="emp-col">${parts.msHtml}</div>
+        </div>
+      `;
+    },
+
+    renderWideCodexModal(state, stats) {
+      const D = getData();
+      const era = state.era || 1;
+      const visibleStones = (D.STONES || []).filter((s) => (s.era || 1) <= era);
+      const codex = state.codex || {};
+      let totalItems = 0;
+      let foundItems = 0;
+
+      const groupsHtml = visibleStones
+        .map((s) => {
+          const drops = s.drops || [];
+          const cells = drops
+            .map((d) => {
+              totalItems++;
+              const rec = codex[d.id];
+              if (rec) foundItems++;
+              const col = d.color || rarityColor(d.rarityRank);
+              return `
+                <div class="codex-item ${rec ? "" : "unknown"}">
+                  <img src="${asset(d.sprite || "Art/Jades/drop_empty")}" alt="${rec ? esc(d.name) : "unknown"}" />
+                  <div class="codex-meta">
+                    <div class="codex-name" style="color:${rec ? esc(col) : "var(--muted)"};"><span class="codex-r-tag" style="color:${esc(col)};">R${d.rarityRank || 0}</span> ${rec ? esc(d.name) : "???"}</div>
+                    <div class="codex-sub">
+                      ${rec
+                        ? `×${fmtNum(rec.count || 1)} · ${(rec.bestKg || 0).toFixed(1)}kg · ${fmtCash(rec.bestVal || 0)}`
+                        : `R${d.rarityRank || 0} ${rarityName(d.rarityRank)} · 未收录`}
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="codex-tier-group">
+              <div class="codex-tier-title">T${s.tier} ${esc(s.name)}</div>
+              <div class="codex-grid wide">${cells}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const pct = totalItems ? Math.round((foundItems / totalItems) * 100) : 0;
+
+      return `
+        <div class="codex-wide-wrap">
+          <div class="codex-chart-card">
+            <div class="sb-row chart-head-row">
+              <span style="font-size:13px;font-weight:900;color:#fca5a5;">📈 资产成长红线曲线 · 全程节奏档案</span>
+              <div class="chart-head-acts">
+                <button type="button" class="px-btn sm jade" data-sb-act="exportAnalytics" title="复制游玩分析数据到剪贴板">📋 复制分析</button>
+                <button type="button" class="px-btn sm cyan" data-sb-act="submitGithubIssue" title="一键打开 GitHub Issues 提交游玩报告">📤 提交到 GitHub</button>
+                <button type="button" class="px-btn sm gold" data-sb-act="openChartModal">🔍 放大全屏 / 尊名</button>
+              </div>
+            </div>
+            <div class="codex-kpi-strip">
+              <div class="summary-cell"><span>当前净资产</span><b>${fmtCash(stats.netWorth || 0)}</b></div>
+              <div class="summary-cell"><span>累计收益</span><b>${fmtCash(state.totalEarned || 0)}</b></div>
+              <div class="summary-cell"><span>有效游玩时长</span><b>${fmtTime(stats.activePlayTimeSec || 0)}</b></div>
+              <div class="summary-cell"><span>图鉴收录进度</span><b>${foundItems} / ${totalItems} (${pct}%)</b></div>
+            </div>
+            <canvas id="sys-codex-chart-canvas" class="sys-codex-chart-canvas"></canvas>
+          </div>
+          <div class="sec-heading" style="margin-top:4px;">
+            <span>📖 灵玉珍品图鉴墙</span>
+            <span class="mono" style="color:var(--gold-hi);">已收录 ${foundItems} / ${totalItems} (${pct}%)</span>
+          </div>
+          <div class="codex-groups-list">${groupsHtml}</div>
+        </div>
+      `;
     },
 
     // ---- TAB 1: 进货 (STONES + MATERIAL INVENTORY + DOWN-CONVERSION) ----
@@ -5620,7 +7084,7 @@
                     <span>开窗 ${s.windowSec}s</span>
                     ${mat ? `<span><img src="${asset(mat.sprite)}" class="${matCls}" /> ${esc(mat.name)} ${s.matMin}~${s.matMax}</span>` : ""}
                   </div>
-                  ${topDrop ? `<div style="font-size:10px;color:${esc(topDrop.color || rarityColor(topDrop.rarityRank))};margin-top:2px;">最高可出：${esc(topDrop.name)}</div>` : ""}
+                  ${topDrop ? `<div style="font-size:10px;color:${esc(topDrop.color || rarityColor(topDrop.rarityRank))};margin-top:2px;">最高可出：R${topDrop.rarityRank || 0} ${esc(topDrop.name)}</div>` : ""}
                 </div>
               </div>
               ${unlocked
@@ -5632,7 +7096,7 @@
                    </div>`
                 : `<div class="sb-row">
                      <span style="font-size:10px;color:#fca5a5;">${s.universeId ? "🔒 需先征服前置平行宇宙解锁" : `🔒 需先研究【${esc(licTech ? licTech.name : (s.licenseTechId || "采石许可"))}】`}</span>
-                     <button type="button" class="px-btn sm" data-sb-act="${s.universeId ? "gotoEmpireTab" : "gotoTechBranch"}" data-id="${esc(licTech ? licTech.branch : "market")}">${s.universeId ? "看宇宙" : "去解锁"}</button>
+                     <button type="button" class="px-btn sm" data-sb-act="${s.universeId ? "gotoEmpireTab" : "gotoTechBranch"}" data-id="${esc(licTech ? licTech.branch : "market")}" data-tech-id="${esc(s.licenseTechId || "")}">${s.universeId ? "看宇宙" : "去解锁"}</button>
                    </div>`}
             </div>
           `;
@@ -5791,7 +7255,7 @@
 
             const reqParts = [
               `<b style="color:var(--gold-hi);">T${minTier}+</b> 成品`,
-              `${rarityName(ord.minRarityRank || 1)}+`,
+              `R${ord.minRarityRank || 1}+ ${rarityName(ord.minRarityRank || 1)}`,
               `加工Lv.${ord.minPolishTier || 1}+`,
             ];
             if ((ord.minKg || 0) > 0) reqParts.push(`单件≥${Number(ord.minKg).toFixed(2)}kg`);
@@ -5868,8 +7332,8 @@
       return ordersHtml + showcaseHtml;
     },
 
-    // ---- TAB 4: 银行帝国 (BANK + MILESTONES + SPOILER-GATED STAR DISK + ERA 3 TEASER) ----
-    renderTabEmpire(state, stats) {
+    // ---- TAB 4: 银行帝国 (PARTS FOR WIDE 2-COLUMN MODAL) ----
+    renderTabEmpireParts(state, stats) {
       const D = getData();
       const E = getEngine();
       const bank = state.bank || { creditScore: 0, activeLoan: null };
@@ -6300,7 +7764,12 @@
         `;
       }
 
-      return multiverseHtml + bankHtml + msHtml + starDiskHtml;
+      return { bankHtml, msHtml, starDiskHtml, multiverseHtml };
+    },
+
+    renderTabEmpire(state, stats) {
+      const p = this.renderTabEmpireParts(state, stats);
+      return p.multiverseHtml + p.bankHtml + p.msHtml + p.starDiskHtml;
     },
 
     // ---- TAB 5: 图鉴曲线 (LIVE RED-LINE CHART + ANALYTICS EXPORT + JADE CODEX) ----
@@ -6326,11 +7795,11 @@
                 <div class="codex-item ${rec ? "" : "unknown"}">
                   <img src="${asset(d.sprite || "Art/Jades/drop_empty")}" alt="${rec ? esc(d.name) : "unknown"}" />
                   <div class="codex-meta">
-                    <div class="codex-name" style="color:${rec ? esc(col) : "var(--muted)"};">${rec ? esc(d.name) : "???"}</div>
+                    <div class="codex-name" style="color:${rec ? esc(col) : "var(--muted)"};"><span class="codex-r-tag" style="color:${esc(col)};">R${d.rarityRank || 0}</span> ${rec ? esc(d.name) : "???"}</div>
                     <div class="codex-sub">
                       ${rec
                         ? `×${fmtNum(rec.count || 1)} · ${(rec.bestKg || 0).toFixed(1)}kg · ${fmtCash(rec.bestVal || 0)}`
-                        : `${rarityName(d.rarityRank)} · 未收录`}
+                        : `R${d.rarityRank || 0} ${rarityName(d.rarityRank)} · 未收录`}
                     </div>
                   </div>
                 </div>
@@ -6421,16 +7890,23 @@
           break;
         }
 
-        case "gotoTechBranch":
+        case "gotoTechBranch": {
           ev.stopPropagation();
-          this.activeTechBranch = id || "market";
-          this.switchTab("tech");
+          const techId = el.getAttribute("data-tech-id");
+          if (techId) {
+            this.selectedTechId = techId;
+            this.techMapView = COSMIC_TREE_NODES.some((n) => n.id === techId) && hasSpaceGem(st) ? "cosmic" : "earth";
+          } else {
+            this.techMapView = id === "cosmic" && hasSpaceGem(st) ? "cosmic" : "earth";
+          }
+          this.openSysModal("tech");
           SoundFX.play("click");
           return;
+        }
 
         case "gotoEmpireTab":
           ev.stopPropagation();
-          this.switchTab("empire");
+          this.openSysModal("empire");
           SoundFX.play("click");
           return;
 
@@ -6443,6 +7919,10 @@
         case "buyTech": {
           const ok = typeof E.buyTech === "function" && E.buyTech(id);
           SoundFX.play(ok ? "rare" : "click");
+          if (ok && this.activeSysModal === "tech") {
+            this.lastSysModalKey = "";
+            this.renderSysModal(st, getStats(), true);
+          }
           break;
         }
 
@@ -6607,6 +8087,10 @@
           return;
       }
 
+      if (this.activeSysModal) {
+        this.lastSysModalKey = "";
+        this.renderSysModal(st, getStats(), true);
+      }
       this.requestRender();
     },
 
