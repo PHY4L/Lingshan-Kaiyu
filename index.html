@@ -3950,10 +3950,15 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
 }
-.boss-btn:hover {
+.boss-btn:hover:not(:disabled) {
   background: #eaeef2;
   border-color: #afb8c1;
+}
+.boss-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .boss-btn:disabled {
   opacity: 0.48;
@@ -3965,7 +3970,7 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   color: #ffffff;
   font-weight: 600;
 }
-.boss-btn.primary:hover {
+.boss-btn.primary:hover:not(:disabled) {
   background: #0860ca;
 }
 .boss-btn.subtle-active {
@@ -4056,6 +4061,8 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
 }
 .boss-tab:hover {
   color: #1f2328;
@@ -4102,6 +4109,19 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+}
+.boss-table.boss-erp-table {
+  table-layout: fixed;
+  min-width: 860px;
+}
+.boss-table.boss-erp-table td {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.boss-table.boss-erp-table td.boss-actions-cell {
+  overflow: visible;
+  white-space: nowrap;
 }
 .boss-table th {
   text-align: left;
@@ -13752,7 +13772,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         const st = E.state;
         if (st) {
           if (this.bossActive) {
-            if (this.bossSheet === "erp" && now - this.lastBossErpTs >= 320) {
+            if (this.bossSheet === "erp" && now - this.lastBossErpTs >= 250) {
               this.lastBossErpTs = now;
               this.renderBossScreen();
             }
@@ -15289,6 +15309,8 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       this.bossSheet = "report"; // "report" (100% static safe disguise) | "erp" (stealth manual workbench)
       this.bossFilter = "all";
       this.bossSearch = "";
+      this.bossStoneSelKey = "";
+      this.bossRefs = null;
       try {
         this.bossBgMode = localStorage.getItem("lyks_v3_boss_bg") === "pause" ? "pause" : "bg";
       } catch (_) {
@@ -15304,6 +15326,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         document.body.appendChild(el);
       }
       this.bossEl = el;
+      this.mountBossShell();
 
       el.addEventListener("click", (ev) => this.handleBossClick(ev));
       el.addEventListener("input", (ev) => {
@@ -15322,6 +15345,274 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       });
     },
 
+    mountBossShell() {
+      if (!this.bossEl) return;
+
+      const buildTabsHtml = (prefix) => `
+        <div class="boss-sheet-bar">
+          <div class="boss-tabs">
+            <button type="button" class="boss-tab" data-boss-filter="all">全部项目 (7)</button>
+            <button type="button" class="boss-tab" data-boss-filter="core">核心链路 (3)</button>
+            <button type="button" class="boss-tab" data-boss-filter="perf">性能专项 (3)</button>
+            <button type="button" class="boss-tab" data-boss-filter="archived">已归档 (1)</button>
+            <span class="boss-tab-sep"></span>
+            <button type="button" class="boss-tab boss-erp-tab-btn" data-boss-sheet="erp" title="在白底表格界面内低调执行采购、初检、加急切割与核销结算">产线质检台账</button>
+          </div>
+          <div class="boss-sync-status">
+            <span><span id="${prefix}-sync-dot" class="boss-sync-dot"></span><span id="${prefix}-sync-txt">云端协同已同步 · 自动保存正常</span></span>
+          </div>
+        </div>
+      `;
+
+      const qcRowsHtml = [0, 1, 2]
+        .map(
+          (i) => `
+            <tr id="b-qc-row-${i}">
+              <td class="boss-code">QC-0${i + 1}</td>
+              <td id="b-qc-name-${i}">初检工位 #${i + 1}（空闲）</td>
+              <td><span id="b-qc-pill-${i}" class="boss-pill gray">待入料</span></td>
+              <td id="b-qc-detail-${i}" style="color:#57606a;">—</td>
+              <td class="boss-actions-cell">
+                <button id="b-qc-buy-${i}" type="button" class="boss-btn sm" data-boss-act="buyStone">入库 1 批</button>
+                <button id="b-qc-check-${i}" type="button" class="boss-btn sm" data-boss-act="winCheck" data-idx="${i}" style="display:none;">执行抽检</button>
+                <button id="b-qc-sell-${i}" type="button" class="boss-btn sm" data-boss-act="winSell" data-idx="${i}" style="display:none;">折价退回</button>
+                <button id="b-qc-cut-${i}" type="button" class="boss-btn sm primary" data-boss-act="winCut" data-idx="${i}" style="display:none;">流转下道</button>
+              </td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const cutRowsHtml = [0, 1, 2]
+        .map(
+          (i) => `
+            <tr id="b-cut-row-${i}">
+              <td class="boss-code">CUT-0${i + 1}</td>
+              <td id="b-cut-name-${i}">切割工位 #${i + 1}（空闲）</td>
+              <td><span id="b-cut-pill-${i}" class="boss-pill gray">待机</span></td>
+              <td id="b-cut-detail-${i}" style="color:#57606a;">设备耐久 100%</td>
+              <td class="boss-actions-cell">
+                <button id="b-cut-boost-${i}" type="button" class="boss-btn sm" data-boss-act="cutBoost" data-idx="${i}">人工加急 +3s</button>
+                <button id="b-cut-repair-${i}" type="button" class="boss-btn sm" data-boss-act="cutRepair" data-idx="${i}">免费维保</button>
+              </td>
+            </tr>
+          `
+        )
+        .join("");
+
+      this.bossEl.innerHTML = `
+        <div class="boss-header">
+          <div class="boss-brand">
+            <span class="boss-logo-box">⊞</span>
+            <div class="boss-breadcrumb">工作台 / 交付管理 / <strong id="boss-crumb-name">Q4 研发交付进度周报</strong></div>
+          </div>
+          <div class="boss-header-right">
+            <input id="boss-search-input" class="boss-search" type="text" placeholder="筛选编号、项目名或负责人..." value="" />
+            <button id="boss-bg-btn" type="button" class="boss-btn subtle-active" data-boss-act="toggleBgMode" title="切换隐藏期间后台继续运行或完全暂停（银行还款倒计时在两种模式下均已自动冻结）">同步: 后台运行</button>
+            <button id="boss-csv-btn" type="button" class="boss-btn" data-boss-act="exportCsv">导出 CSV</button>
+            <button type="button" class="boss-btn primary" data-boss-act="exit" title="按 Esc 键返回">刷新视图</button>
+          </div>
+        </div>
+        <div class="boss-body">
+          <!-- SHEET 1: 100% STATIC SAFE WEEKLY REPORT -->
+          <div id="boss-view-report" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="boss-kpis">
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">本季度交付达成率</div>
+                <div class="boss-kpi-val">94.2%</div>
+                <div class="boss-kpi-sub">较上周 +1.8%</div>
+              </div>
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">进行中迭代项</div>
+                <div class="boss-kpi-val">28</div>
+                <div class="boss-kpi-sub muted">其中高优 6 项</div>
+              </div>
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">线上 P0 / P1 故障</div>
+                <div class="boss-kpi-val">0</div>
+                <div class="boss-kpi-sub">连续稳定运行 46 天</div>
+              </div>
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">平均需求交付周期</div>
+                <div class="boss-kpi-val">6.4 天</div>
+                <div class="boss-kpi-sub muted">目标 ≤ 7.0 天</div>
+              </div>
+            </div>
+            <div class="boss-sheet">
+              ${buildTabsHtml("rep")}
+              <div class="boss-table-wrap">
+                <table class="boss-table">
+                  <thead>
+                    <tr>
+                      <th>编号</th>
+                      <th>事项名称</th>
+                      <th>负责人</th>
+                      <th>进度</th>
+                      <th>当前状态</th>
+                      <th>下一里程碑</th>
+                      <th>最近更新</th>
+                    </tr>
+                  </thead>
+                  <tbody id="boss-report-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHEET 2: PERSISTENT ZERO-FLICKER STEALTH ERP WORKBENCH -->
+          <div id="boss-view-erp" style="display:none;flex-direction:column;gap:16px;">
+            <div class="boss-kpis">
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">账面流动资金</div>
+                <div id="b-kpi-0-val" class="boss-kpi-val">¥0</div>
+                <div id="b-kpi-0-sub" class="boss-kpi-sub">净资产 ¥0</div>
+              </div>
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">当前采购料号</div>
+                <div id="b-kpi-1-val" class="boss-kpi-val" style="font-size:17px;">T1 溪边卵石</div>
+                <div id="b-kpi-1-sub" class="boss-kpi-sub muted">单批进价 ¥5</div>
+              </div>
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">在检 / 在切 / 精工</div>
+                <div id="b-kpi-2-val" class="boss-kpi-val">0/1 · 0/1 · 0/0</div>
+                <div id="b-kpi-2-sub" class="boss-kpi-sub muted">产线工位运转正常</div>
+              </div>
+              <div class="boss-kpi-card">
+                <div class="boss-kpi-label">待核销库存总计</div>
+                <div id="b-kpi-3-val" class="boss-kpi-val">¥0</div>
+                <div id="b-kpi-3-sub" class="boss-kpi-sub muted">毛料 0 件 · 成品 0 件</div>
+              </div>
+            </div>
+            <div class="boss-sheet">
+              ${buildTabsHtml("erp")}
+              <div class="boss-erp-toolbar">
+                <div class="boss-erp-group">
+                  <span style="color:#57606a;font-size:12px;">采购规格：</span>
+                  <select id="boss-stone-sel" class="boss-select"></select>
+                  <button id="b-btn-buy" type="button" class="boss-btn primary sm" data-boss-act="buyStone">新建采购单</button>
+                  <button id="b-btn-autobuy" type="button" class="boss-btn sm" data-boss-act="toggleAutoBuy" style="display:none;">自动补采: 关</button>
+                </div>
+                <div class="boss-erp-group">
+                  <button id="b-btn-junk" type="button" class="boss-btn sm" data-boss-act="junkWork">外包杂项结款 (+¥0.50)</button>
+                  <button type="button" class="boss-btn sm" data-boss-act="backToReport">切回静态周报</button>
+                </div>
+              </div>
+              <div class="boss-table-wrap">
+                <table class="boss-table boss-erp-table">
+                  <colgroup>
+                    <col style="width:92px;" />
+                    <col style="width:22%;" />
+                    <col style="width:124px;" />
+                    <col />
+                    <col style="width:268px;" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>工单号</th>
+                      <th>工位 / 库存项</th>
+                      <th>状态</th>
+                      <th>核定明细</th>
+                      <th>快捷操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${qcRowsHtml}
+                    ${cutRowsHtml}
+                    <tr id="b-raw-row">
+                      <td class="boss-code">INV-RAW</td>
+                      <td id="b-raw-name">待处理毛料暂存库（0 / 12）</td>
+                      <td><span id="b-raw-pill" class="boss-pill gray">0 件</span></td>
+                      <td id="b-raw-detail" style="color:#57606a;">账面估价 ¥0 · 精加工工位占用 0/0</td>
+                      <td class="boss-actions-cell">
+                        <button id="b-btn-raw-polish" type="button" class="boss-btn sm" data-boss-act="rawToPolish" style="display:none;">转入精加工</button>
+                        <button id="b-btn-raw-sell" type="button" class="boss-btn sm" data-boss-act="sellAllRaw">全额核销毛料</button>
+                      </td>
+                    </tr>
+                    <tr id="b-fin-row">
+                      <td class="boss-code">INV-FIN</td>
+                      <td id="b-fin-name">完工展柜与验收单据（0 / 12）</td>
+                      <td><span id="b-fin-pill" class="boss-pill gray">可核销 0 件</span></td>
+                      <td id="b-fin-detail" style="color:#57606a;">未锁成品合计 ¥0</td>
+                      <td class="boss-actions-cell">
+                        <button id="b-btn-fin-order" type="button" class="boss-btn sm primary" data-boss-act="deliverReadyOrder" style="display:none;">提交验收单</button>
+                        <button id="b-btn-fin-sell" type="button" class="boss-btn sm" data-boss-act="sellAllShowcase">核销未锁成品</button>
+                      </td>
+                    </tr>
+                    <tr id="b-qe-row" style="display:none;">
+                      <td class="boss-code">FIN-QE</td>
+                      <td>量化宽松资金池（负息合约）</td>
+                      <td><span id="b-qe-pill" class="boss-pill green">可调拨</span></td>
+                      <td id="b-qe-detail" style="color:#57606a;">可用授信 ¥0 · 到期免还本金并返还 +50% 补贴</td>
+                      <td class="boss-actions-cell"><button id="b-btn-qe" type="button" class="boss-btn sm primary" data-boss-act="negLoan">发起负息调拨</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="boss-erp-note">
+                <span>提示：银行还款倒计时与音效已在伪装模式下自动保护，所有控件均原地更新不闪烁，可安心处理手操工单。</span>
+                <span>按 Esc / F2 或右上角「刷新视图」切回原画面</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const $ = (id) => document.getElementById(id);
+      this.bossRefs = {
+        crumbName: $("boss-crumb-name"),
+        searchInput: $("boss-search-input"),
+        bgBtn: $("boss-bg-btn"),
+        csvBtn: $("boss-csv-btn"),
+        viewReport: $("boss-view-report"),
+        viewErp: $("boss-view-erp"),
+        repSyncDot: $("rep-sync-dot"),
+        repSyncTxt: $("rep-sync-txt"),
+        erpSyncDot: $("erp-sync-dot"),
+        erpSyncTxt: $("erp-sync-txt"),
+        kpi0Val: $("b-kpi-0-val"), kpi0Sub: $("b-kpi-0-sub"),
+        kpi1Val: $("b-kpi-1-val"), kpi1Sub: $("b-kpi-1-sub"),
+        kpi2Val: $("b-kpi-2-val"), kpi2Sub: $("b-kpi-2-sub"),
+        kpi3Val: $("b-kpi-3-val"), kpi3Sub: $("b-kpi-3-sub"),
+        stoneSel: $("boss-stone-sel"),
+        btnBuy: $("b-btn-buy"),
+        btnAutoBuy: $("b-btn-autobuy"),
+        btnJunk: $("b-btn-junk"),
+        qc: [0, 1, 2].map((i) => ({
+          row: $(`b-qc-row-${i}`),
+          name: $(`b-qc-name-${i}`),
+          pill: $(`b-qc-pill-${i}`),
+          detail: $(`b-qc-detail-${i}`),
+          buy: $(`b-qc-buy-${i}`),
+          check: $(`b-qc-check-${i}`),
+          sell: $(`b-qc-sell-${i}`),
+          cut: $(`b-qc-cut-${i}`),
+        })),
+        cut: [0, 1, 2].map((i) => ({
+          row: $(`b-cut-row-${i}`),
+          name: $(`b-cut-name-${i}`),
+          pill: $(`b-cut-pill-${i}`),
+          detail: $(`b-cut-detail-${i}`),
+          boost: $(`b-cut-boost-${i}`),
+          repair: $(`b-cut-repair-${i}`),
+        })),
+        rawName: $("b-raw-name"),
+        rawPill: $("b-raw-pill"),
+        rawDetail: $("b-raw-detail"),
+        btnRawPolish: $("b-btn-raw-polish"),
+        btnRawSell: $("b-btn-raw-sell"),
+        finName: $("b-fin-name"),
+        finPill: $("b-fin-pill"),
+        finDetail: $("b-fin-detail"),
+        btnFinOrder: $("b-btn-fin-order"),
+        btnFinSell: $("b-btn-fin-sell"),
+        qeRow: $("b-qe-row"),
+        qePill: $("b-qe-pill"),
+        qeDetail: $("b-qe-detail"),
+        btnQe: $("b-btn-qe"),
+      };
+      this.renderBossTableOnly();
+    },
+
     toggleBossMode() {
       this.setBossMode(!this.bossActive);
     },
@@ -15334,16 +15625,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       this.bossActive = next;
 
       if (next) {
-        // Release any held cutter buttons cleanly
-        for (const idx of Array.from(this.heldCutterSlots)) {
-          this.heldCutterSlots.delete(idx);
-          if (typeof E.setCutterHoldBoost === "function") E.setCutterHoldBoost(idx, false);
-          const n = R.cutSlotNodes[idx];
-          if (n) {
-            n.card.classList.remove("is-holding");
-            n.btnHold.classList.remove("holding");
-          }
-        }
+        if (typeof this.releaseAllCutterHolds === "function") this.releaseAllCutterHolds();
         this.isDraggingLoanSlider = false;
         // Always open on 100% static safe weekly report first!
         this.bossSheet = "report";
@@ -15414,288 +15696,237 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
     },
 
     renderBossScreen() {
-      if (!this.bossEl || !this.bossActive) return;
+      if (!this.bossEl || !this.bossActive || !this.bossRefs) return;
+      const B = this.bossRefs;
       const E = getEngine();
       const D = getData();
       const st = E.state || {};
       const stats = getStats();
       const isPaused = this.bossBgMode === "pause";
       const hasGemAlert = (st.windowSlots || []).some((w) => w && w.gemIntercepted);
+      const isErp = this.bossSheet === "erp";
 
-      const headerHtml = `
-        <div class="boss-header">
-          <div class="boss-brand">
-            <span class="boss-logo-box">⊞</span>
-            <div class="boss-breadcrumb">工作台 / 交付管理 / <strong>${this.bossSheet === "erp" ? "产线质检与核销台账" : "Q4 研发交付进度周报"}</strong></div>
-          </div>
-          <div class="boss-header-right">
-            <input id="boss-search-input" class="boss-search" type="text" placeholder="筛选编号、项目名或负责人..." value="${esc(this.bossSearch)}" />
-            <button type="button" class="boss-btn ${isPaused ? "" : "subtle-active"}" data-boss-act="toggleBgMode" title="切换隐藏期间后台继续运行或完全暂停（银行还款倒计时在两种模式下均已自动冻结）">
-              ${isPaused ? "同步: 已暂停" : "同步: 后台运行"}
-            </button>
-            <button type="button" class="boss-btn" data-boss-act="exportCsv">导出 CSV</button>
-            <button type="button" class="boss-btn primary" data-boss-act="exit" title="按 Esc 键返回">刷新视图</button>
-          </div>
-        </div>
-      `;
+      // Diff-guarded DOM setters: never mutate textContent / className / style / disabled unless changed!
+      const setTxt = (el, val) => {
+        if (!el) return;
+        const s = String(val);
+        if (el.textContent !== s) el.textContent = s;
+      };
+      const setCls = (el, val) => {
+        if (el && el.className !== val) el.className = val;
+      };
+      const setDisp = (el, val) => {
+        if (el && el.style.display !== val) el.style.display = val;
+      };
+      const setDis = (el, val) => {
+        const b = !!val;
+        if (el && el.disabled !== b) el.disabled = b;
+      };
 
-      const tabsBarHtml = `
-        <div class="boss-sheet-bar">
-          <div class="boss-tabs">
-            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "all" ? "active" : ""}" data-boss-filter="all">全部项目 (7)</button>
-            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "core" ? "active" : ""}" data-boss-filter="core">核心链路 (3)</button>
-            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "perf" ? "active" : ""}" data-boss-filter="perf">性能专项 (3)</button>
-            <button type="button" class="boss-tab ${this.bossSheet === "report" && this.bossFilter === "archived" ? "active" : ""}" data-boss-filter="archived">已归档 (1)</button>
-            <span class="boss-tab-sep"></span>
-            <button type="button" class="boss-tab ${this.bossSheet === "erp" ? "active" : ""}" data-boss-sheet="erp" title="在白底表格界面内低调执行采购、初检、加急切割与核销结算">产线质检台账${hasGemAlert ? " (1)" : ""}</button>
-          </div>
-          <div class="boss-sync-status">
-            <span><span class="boss-sync-dot ${isPaused ? "paused" : (hasGemAlert ? "alert" : "")}"></span>${
-              isPaused
-                ? "离线草稿模式 · 后台已定格"
-                : (hasGemAlert ? "云端已同步 · 待复核异常单 (1)" : "云端协同已同步 · 自动保存正常")
-            }</span>
-          </div>
-        </div>
-      `;
+      // 1. Update persistent header & sheet visibility IN-PLACE (zero innerHTML wipe!)
+      setTxt(B.crumbName, isErp ? "产线质检与核销台账" : "Q4 研发交付进度周报");
+      if (B.bgBtn) {
+        setTxt(B.bgBtn, isPaused ? "同步: 已暂停" : "同步: 后台运行");
+        B.bgBtn.classList.toggle("subtle-active", !isPaused);
+      }
+      setDisp(B.viewReport, isErp ? "none" : "flex");
+      setDisp(B.viewErp, isErp ? "flex" : "none");
 
-      let bodyInner = "";
-      if (this.bossSheet === "report") {
-        bodyInner = `
-          <div class="boss-kpis">
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">本季度交付达成率</div>
-              <div class="boss-kpi-val">94.2%</div>
-              <div class="boss-kpi-sub">较上周 +1.8%</div>
-            </div>
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">进行中迭代项</div>
-              <div class="boss-kpi-val">28</div>
-              <div class="boss-kpi-sub muted">其中高优 6 项</div>
-            </div>
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">线上 P0 / P1 故障</div>
-              <div class="boss-kpi-val">0</div>
-              <div class="boss-kpi-sub">连续稳定运行 46 天</div>
-            </div>
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">平均需求交付周期</div>
-              <div class="boss-kpi-val">6.4 天</div>
-              <div class="boss-kpi-sub muted">目标 ≤ 7.0 天</div>
-            </div>
-          </div>
-          <div class="boss-sheet">
-            ${tabsBarHtml}
-            <div class="boss-table-wrap">
-              <table class="boss-table">
-                <thead>
-                  <tr>
-                    <th>编号</th>
-                    <th>事项名称</th>
-                    <th>负责人</th>
-                    <th>进度</th>
-                    <th>当前状态</th>
-                    <th>下一里程碑</th>
-                    <th>最近更新</th>
-                  </tr>
-                </thead>
-                <tbody id="boss-report-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else {
-        // Sheet 2: Stealth Enterprise ERP Workbench for quiet desk manual play!
-        const era = st.era || 1;
-        const unlockedStones = (D.STONES || []).filter((s) => (s.era || 1) <= era && (typeof E.isStoneUnlocked === "function" ? E.isStoneUnlocked(s.id) : !s.licenseTechId));
-        const selStone = stoneById(st.selectedStoneId) || unlockedStones[0];
-        const selPrice = selStone && typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(selStone.id) : (selStone ? selStone.price : 0);
-        const hasAutoBuy = ((st.techLevels && st.techLevels.tech_auto_buy) || 0) >= 1;
-        const passiveSec = (st.earthHqPerSec || 0) + (st.bankYieldPerSec || 0) + (st.spaceStationPerSec || 0);
-        const activeWin = stats.activeWindowSlots || 1;
-        const activeCut = stats.activeCutSlots || 1;
-        const activePol = stats.activePolishSlots || 0;
-        const winUsed = (st.windowSlots || []).slice(0, activeWin).filter(Boolean).length;
-        const cutUsed = (st.cutSlots || []).slice(0, activeCut).filter((c) => c && c.stoneId).length;
-        const polUsed = (st.polishSlots || []).slice(0, activePol).filter((p) => p && p.rawItem).length;
-        const rawList = st.rawTray || [];
-        const scList = st.showcase || [];
-        const rawVal = rawList.reduce((s, x) => s + (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(x) : (x.baseValue || 0)), 0);
-        const scUnlocked = scList.filter((x) => !x.locked);
-        const scVal = scUnlocked.reduce((s, x) => s + (typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(x) : (x.value || 0)), 0);
-        const readyOrders = stats.ordersUnlocked
-          ? (st.orders || []).map((o, idx) => ({ o, idx })).filter((x) => this.canDeliverOrder(x.o, x.idx, st))
-          : [];
-        const junkWage = getJunkWage(st);
+      // Sync tab active highlights & status dots in both views
+      this.bossEl.querySelectorAll(".boss-tab[data-boss-filter]").forEach((btn) => {
+        btn.classList.toggle("active", !isErp && btn.getAttribute("data-boss-filter") === this.bossFilter);
+      });
+      const erpTabTxt = `产线质检台账${hasGemAlert ? " (1)" : ""}`;
+      this.bossEl.querySelectorAll(".boss-erp-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", isErp);
+        setTxt(btn, erpTabTxt);
+      });
+      const dotCls = `boss-sync-dot ${isPaused ? "paused" : (hasGemAlert ? "alert" : "")}`;
+      const syncTxt = isPaused
+        ? "离线草稿模式 · 后台已定格"
+        : (hasGemAlert ? "云端已同步 · 待复核异常单 (1)" : "云端协同已同步 · 自动保存正常");
+      setCls(B.repSyncDot, dotCls);
+      setTxt(B.repSyncTxt, syncTxt);
+      setCls(B.erpSyncDot, dotCls);
+      setTxt(B.erpSyncTxt, syncTxt);
 
-        const erpRows = [];
-        // Station 1 rows (Window / X-Ray)
-        for (let i = 0; i < activeWin; i++) {
-          const sl = st.windowSlots && st.windowSlots[i];
-          if (!sl) {
-            erpRows.push(`
-              <tr>
-                <td class="boss-code">QC-0${i + 1}</td>
-                <td>初检工位 #${i + 1}（空闲）</td>
-                <td><span class="boss-pill gray">待入料</span></td>
-                <td>—</td>
-                <td><button type="button" class="boss-btn sm" data-boss-act="buyStone" ${(st.cash || 0) >= selPrice ? "" : "disabled"}>入库 1 批 (${fmtCash(selPrice)})</button></td>
-              </tr>
-            `);
+      if (!isErp) return;
+
+      // 2. Sheet 2 ERP: 100% IN-PLACE diff-guarded updates on persistent DOM nodes (ZERO flicker!)
+      const era = st.era || 1;
+      const unlockedStones = (D.STONES || []).filter((s) => (s.era || 1) <= era && (typeof E.isStoneUnlocked === "function" ? E.isStoneUnlocked(s.id) : !s.licenseTechId));
+      const selStone = stoneById(st.selectedStoneId) || unlockedStones[0];
+      const selPrice = selStone && typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(selStone.id) : (selStone ? selStone.price : 0);
+      const hasAutoBuy = ((st.techLevels && st.techLevels.tech_auto_buy) || 0) >= 1;
+      const passiveSec = (st.earthHqPerSec || 0) + (st.bankYieldPerSec || 0) + (st.spaceStationPerSec || 0);
+      const activeWin = stats.activeWindowSlots || 1;
+      const activeCut = stats.activeCutSlots || 1;
+      const activePol = stats.activePolishSlots || 0;
+      const winUsed = (st.windowSlots || []).slice(0, activeWin).filter(Boolean).length;
+      const cutUsed = (st.cutSlots || []).slice(0, activeCut).filter((c) => c && c.stoneId).length;
+      const polUsed = (st.polishSlots || []).slice(0, activePol).filter((p) => p && p.rawItem).length;
+      const rawList = st.rawTray || [];
+      const scList = st.showcase || [];
+      const rawVal = rawList.reduce((s, x) => s + (typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(x) : (x.baseValue || 0)), 0);
+      const scUnlocked = scList.filter((x) => !x.locked);
+      const scVal = scUnlocked.reduce((s, x) => s + (typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(x) : (x.value || 0)), 0);
+      const readyOrders = stats.ordersUnlocked
+        ? (st.orders || []).map((o, idx) => ({ o, idx })).filter((x) => this.canDeliverOrder(x.o, x.idx, st))
+        : [];
+      const junkWage = getJunkWage(st);
+
+      // KPIs
+      setTxt(B.kpi0Val, fmtCash(st.cash || 0));
+      setTxt(B.kpi0Sub, passiveSec > 0 ? `自动回款 +${fmtCash(passiveSec)}/s` : `净资产 ${fmtCash(stats.netWorth || 0)}`);
+      setTxt(B.kpi1Val, `T${selStone ? selStone.tier : 1} ${selStone ? selStone.name : ""}`);
+      setTxt(B.kpi1Sub, `单批进价 ${fmtCash(selPrice)}`);
+      setTxt(B.kpi2Val, `${winUsed}/${activeWin} · ${cutUsed}/${activeCut} · ${polUsed}/${activePol}`);
+      setTxt(B.kpi2Sub, hasGemAlert ? "发现 1 份特级样品待放行" : "产线工位运转正常");
+      setCls(B.kpi2Sub, `boss-kpi-sub ${hasGemAlert ? "" : "muted"}`);
+      setTxt(B.kpi3Val, fmtCash(rawVal + scVal));
+      setTxt(B.kpi3Sub, `毛料 ${rawList.length} 件 · 成品 ${scList.length} 件`);
+
+      // Toolbar: only rebuild <select> options if unlocked list/prices actually changed & not focused
+      if (B.stoneSel && document.activeElement !== B.stoneSel) {
+        const selKey = unlockedStones
+          .map((s) => `${s.id}:${typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(s.id) : s.price}`)
+          .join("|");
+        if (this.bossStoneSelKey !== selKey) {
+          this.bossStoneSelKey = selKey;
+          B.stoneSel.innerHTML = unlockedStones
+            .map((s) => `<option value="${esc(s.id)}">T${s.tier} ${esc(s.name)} (${fmtCash(typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(s.id) : s.price)})</option>`)
+            .join("");
+        }
+        if (selStone && B.stoneSel.value !== selStone.id) {
+          B.stoneSel.value = selStone.id;
+        }
+      }
+      setDis(B.btnBuy, !(winUsed < activeWin && (st.cash || 0) >= selPrice));
+      setDisp(B.btnAutoBuy, hasAutoBuy ? "inline-block" : "none");
+      if (B.btnAutoBuy && hasAutoBuy) {
+        setTxt(B.btnAutoBuy, `自动补采: ${st.autoBuyEnabled ? "开" : "关"}`);
+        B.btnAutoBuy.classList.toggle("subtle-active", !!st.autoBuyEnabled);
+      }
+      setTxt(B.btnJunk, `外包杂项结款 (+${fmtCash(junkWage)})`);
+
+      // QC Rows (Station 1)
+      for (let i = 0; i < 3; i++) {
+        const r = B.qc[i];
+        if (!r || !r.row) continue;
+        if (i >= activeWin) {
+          setDisp(r.row, "none");
+          continue;
+        }
+        setDisp(r.row, "");
+        const sl = st.windowSlots && st.windowSlots[i];
+        if (!sl) {
+          setTxt(r.name, `初检工位 #${i + 1}（空闲）`);
+          setCls(r.pill, "boss-pill gray");
+          setTxt(r.pill, "待入料");
+          setTxt(r.detail, "—");
+          setDisp(r.buy, "inline-block");
+          setDis(r.buy, (st.cash || 0) < selPrice);
+          setTxt(r.buy, `入库 1 批 (${fmtCash(selPrice)})`);
+          setDisp(r.check, "none");
+          setDisp(r.sell, "none");
+          setDisp(r.cut, "none");
+        } else {
+          const stCfg = stoneById(sl.stoneId);
+          const prog = sl.working ? Math.round((sl.progress || 0) * 100) : Math.round(sl.infoPct || 0);
+          setTxt(r.name, `T${sl.tier} ${stCfg ? stCfg.name : sl.stoneId}`);
+          if (sl.gemIntercepted) {
+            setCls(r.pill, "boss-pill amber");
+            setTxt(r.pill, "★ 特级待复核");
+          } else if (sl.working) {
+            setCls(r.pill, "boss-pill blue");
+            setTxt(r.pill, `检测中 ${prog}%`);
           } else {
-            const stCfg = stoneById(sl.stoneId);
-            const prog = sl.working ? Math.round((sl.progress || 0) * 100) : Math.round(sl.infoPct || 0);
-            const statusPill = sl.gemIntercepted
-              ? `<span class="boss-pill amber">★ 特级待复核</span>`
-              : (sl.working ? `<span class="boss-pill blue">检测中 ${prog}%</span>` : `<span class="boss-pill green">已探明 ${Math.round(sl.infoPct || 0)}%</span>`);
-            const detailTxt = sl.gemIntercepted
-              ? `高能异常样本 · 建议流转下道复核`
-              : (sl.xrayDone
-                  ? `核定估值 ${fmtCash(sl.estMin)}~${fmtCash(sl.estMax)} · 退货折价 ${fmtCash(sl.semiOffer || 0)}`
-                  : `参考区间 ${fmtCash(sl.estMin)}~${fmtCash(sl.estMax)} · 退货折价 ${fmtCash(sl.semiOffer || 0)}`);
-            const canCheck = !sl.working && (sl.mode === "xray" ? !sl.xrayDone : (sl.infoPct || 0) < 100);
-            erpRows.push(`
-              <tr>
-                <td class="boss-code">QC-0${i + 1}</td>
-                <td>T${sl.tier} ${esc(stCfg ? stCfg.name : sl.stoneId)}</td>
-                <td>${statusPill}</td>
-                <td style="color:#57606a;">${detailTxt}</td>
-                <td style="white-space:nowrap;">
-                  <button type="button" class="boss-btn sm" data-boss-act="winCheck" data-idx="${i}" ${canCheck ? "" : "disabled"}>${sl.mode === "xray" ? "透视抽检" : "执行抽检"}</button>
-                  <button type="button" class="boss-btn sm" data-boss-act="winSell" data-idx="${i}" ${sl.working ? "disabled" : ""}>折价退回</button>
-                  <button type="button" class="boss-btn sm primary" data-boss-act="winCut" data-idx="${i}" ${sl.working || cutUsed >= activeCut ? "disabled" : ""}>流转下道</button>
-                </td>
-              </tr>
-            `);
+            setCls(r.pill, "boss-pill green");
+            setTxt(r.pill, `已探明 ${Math.round(sl.infoPct || 0)}%`);
           }
+          setTxt(
+            r.detail,
+            sl.gemIntercepted
+              ? "高能异常样本 · 建议流转下道复核"
+              : `${sl.xrayDone ? "核定估值" : "参考区间"} ${fmtCash(sl.estMin)}~${fmtCash(sl.estMax)} · 退货折价 ${fmtCash(sl.semiOffer || 0)}`
+          );
+          const canCheck = !sl.working && (sl.mode === "xray" ? !sl.xrayDone : (sl.infoPct || 0) < 100);
+          setDisp(r.buy, "none");
+          setDisp(r.check, "inline-block");
+          setDis(r.check, !canCheck);
+          setTxt(r.check, sl.mode === "xray" ? "透视抽检" : "执行抽检");
+          setDisp(r.sell, "inline-block");
+          setDis(r.sell, !!sl.working);
+          setDisp(r.cut, "inline-block");
+          setDis(r.cut, !!sl.working || cutUsed >= activeCut);
         }
-
-        // Station 2 rows (Wire Cutter)
-        for (let i = 0; i < activeCut; i++) {
-          const cs = st.cutSlots && st.cutSlots[i];
-          if (!cs) continue;
-          const durPct = Math.round(((cs.durability || 0) / Math.max(1, cs.maxDurability || 1)) * 100);
-          const hpPct = cs.stoneId ? Math.round((1 - (cs.hpCur || 0) / Math.max(1, cs.hpMax || 1)) * 100) : 0;
-          const stCfg = cs.stoneId ? stoneById(cs.stoneId) : null;
-          const pulsing = (cs.manualBoostPulseSec || 0) > 0;
-          erpRows.push(`
-            <tr>
-              <td class="boss-code">CUT-0${i + 1}</td>
-              <td>${cs.stoneId ? `切割工位 #${i + 1} · T${cs.tier} ${esc(stCfg ? stCfg.name : cs.stoneId)}` : `切割工位 #${i + 1}（空闲）`}</td>
-              <td>${cs.repairing ? `<span class="boss-pill amber">维保中</span>` : (cs.stoneId ? `<span class="boss-pill blue">进度 ${hpPct}%</span>` : `<span class="boss-pill gray">待机</span>`)}</td>
-              <td style="color:#57606a;">设备耐久 ${durPct}%${pulsing ? ` · 已加急 (${cs.manualBoostPulseSec.toFixed(1)}s)` : ""}</td>
-              <td style="white-space:nowrap;">
-                <button type="button" class="boss-btn sm" data-boss-act="cutBoost" data-idx="${i}" ${cs.stoneId && cs.durability > 0 ? "" : "disabled"}>人工加急 +3s</button>
-                <button type="button" class="boss-btn sm" data-boss-act="cutRepair" data-idx="${i}" ${cs.repairing || durPct >= 100 ? "disabled" : ""}>免费维保</button>
-              </td>
-            </tr>
-          `);
-        }
-
-        // Station 3 & Settlement summary rows
-        erpRows.push(`
-          <tr>
-            <td class="boss-code">INV-RAW</td>
-            <td>待处理毛料暂存库（${rawList.length} / ${stats.maxTray}）</td>
-            <td><span class="boss-pill ${rawList.length ? "green" : "gray"}">${rawList.length} 件</span></td>
-            <td style="color:#57606a;">账面估价 ${fmtCash(rawVal)} · 精加工工位占用 ${polUsed}/${activePol}</td>
-            <td style="white-space:nowrap;">
-              ${activePol > 0 ? `<button type="button" class="boss-btn sm" data-boss-act="rawToPolish" ${rawList.length && polUsed < activePol ? "" : "disabled"}>转入精加工</button>` : ""}
-              <button type="button" class="boss-btn sm" data-boss-act="sellAllRaw" ${rawList.length ? "" : "disabled"}>全额核销毛料</button>
-            </td>
-          </tr>
-        `);
-
-        erpRows.push(`
-          <tr>
-            <td class="boss-code">INV-FIN</td>
-            <td>完工展柜与验收单据（${scList.length} / ${stats.maxShowcase}）</td>
-            <td><span class="boss-pill ${readyOrders.length ? "amber" : (scUnlocked.length ? "green" : "gray")}">${readyOrders.length ? `可交单 ${readyOrders.length} 笔` : `可核销 ${scUnlocked.length} 件`}</span></td>
-            <td style="color:#57606a;">未锁成品合计 ${fmtCash(scVal)}${st.bank && st.bank.activeLoan ? " · 银行账期倒计时已自动冻结" : ""}</td>
-            <td style="white-space:nowrap;">
-              ${readyOrders.length ? `<button type="button" class="boss-btn sm primary" data-boss-act="deliverReadyOrder">提交验收单 (${readyOrders.length})</button>` : ""}
-              <button type="button" class="boss-btn sm" data-boss-act="sellAllShowcase" ${scUnlocked.length ? "" : "disabled"}>核销未锁成品</button>
-            </td>
-          </tr>
-        `);
-
-        if (stats.negativeBankActive) {
-          const ln = st.bank && st.bank.activeLoan;
-          erpRows.push(`
-            <tr>
-              <td class="boss-code">FIN-QE</td>
-              <td>量化宽松资金池（负息合约）</td>
-              <td><span class="boss-pill green">${ln ? `计息中 ${Math.ceil(ln.remainingSec || 0)}s` : "可调拨"}</span></td>
-              <td style="color:#57606a;">可用授信 ${fmtCash(stats.effectiveBankLimit || 0)} · 到期免还本金并返还 +50% 补贴</td>
-              <td><button type="button" class="boss-btn sm primary" data-boss-act="negLoan">${ln ? "提前结算补贴" : "发起负息调拨"}</button></td>
-            </tr>
-          `);
-        }
-
-        bodyInner = `
-          <div class="boss-kpis">
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">账面流动资金</div>
-              <div class="boss-kpi-val">${fmtCash(st.cash || 0)}</div>
-              <div class="boss-kpi-sub">${passiveSec > 0 ? `自动回款 +${fmtCash(passiveSec)}/s` : `净资产 ${fmtCash(stats.netWorth || 0)}`}</div>
-            </div>
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">当前采购料号</div>
-              <div class="boss-kpi-val" style="font-size:17px;">T${selStone ? selStone.tier : 1} ${esc(selStone ? selStone.name : "")}</div>
-              <div class="boss-kpi-sub muted">单批进价 ${fmtCash(selPrice)}</div>
-            </div>
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">在检 / 在切 / 精工</div>
-              <div class="boss-kpi-val">${winUsed}/${activeWin} · ${cutUsed}/${activeCut} · ${polUsed}/${activePol}</div>
-              <div class="boss-kpi-sub ${hasGemAlert ? "" : "muted"}">${hasGemAlert ? "发现 1 份特级样品待放行" : "产线工位运转正常"}</div>
-            </div>
-            <div class="boss-kpi-card">
-              <div class="boss-kpi-label">待核销库存总计</div>
-              <div class="boss-kpi-val">${fmtCash(rawVal + scVal)}</div>
-              <div class="boss-kpi-sub muted">毛料 ${rawList.length} 件 · 成品 ${scList.length} 件</div>
-            </div>
-          </div>
-          <div class="boss-sheet">
-            ${tabsBarHtml}
-            <div class="boss-erp-toolbar">
-              <div class="boss-erp-group">
-                <span style="color:#57606a;font-size:12px;">采购规格：</span>
-                <select id="boss-stone-sel" class="boss-select">
-                  ${unlockedStones.map((s) => `<option value="${esc(s.id)}" ${selStone && s.id === selStone.id ? "selected" : ""}>T${s.tier} ${esc(s.name)} (${fmtCash(typeof E.getStoneDiscountedPrice === "function" ? E.getStoneDiscountedPrice(s.id) : s.price)})</option>`).join("")}
-                </select>
-                <button type="button" class="boss-btn primary sm" data-boss-act="buyStone" ${winUsed < activeWin && (st.cash || 0) >= selPrice ? "" : "disabled"}>新建采购单</button>
-                ${hasAutoBuy ? `<button type="button" class="boss-btn sm ${st.autoBuyEnabled ? "subtle-active" : ""}" data-boss-act="toggleAutoBuy">自动补采: ${st.autoBuyEnabled ? "开" : "关"}</button>` : ""}
-              </div>
-              <div class="boss-erp-group">
-                <button type="button" class="boss-btn sm" data-boss-act="junkWork">外包杂项结款 (+${fmtCash(junkWage)})</button>
-                <button type="button" class="boss-btn sm" data-boss-act="backToReport">切回静态周报</button>
-              </div>
-            </div>
-            <div class="boss-table-wrap">
-              <table class="boss-table">
-                <thead>
-                  <tr>
-                    <th>工单号</th>
-                    <th>工位 / 库存项</th>
-                    <th>状态</th>
-                    <th>核定明细</th>
-                    <th>快捷操作</th>
-                  </tr>
-                </thead>
-                <tbody>${erpRows.join("")}</tbody>
-              </table>
-            </div>
-            <div class="boss-erp-note">
-              <span>提示：银行还款倒计时与音效已在伪装模式下自动保护，可安心在台账页处理手操工单。</span>
-              <span>按 Esc / F2 或右上角「刷新视图」切回原画面</span>
-            </div>
-          </div>
-        `;
       }
 
-      this.bossEl.innerHTML = `${headerHtml}<div class="boss-body">${bodyInner}</div>`;
-      if (this.bossSheet === "report") {
-        this.renderBossTableOnly();
+      // Cutter Rows (Station 2)
+      for (let i = 0; i < 3; i++) {
+        const r = B.cut[i];
+        if (!r || !r.row) continue;
+        if (i >= activeCut) {
+          setDisp(r.row, "none");
+          continue;
+        }
+        setDisp(r.row, "");
+        const cs = st.cutSlots && st.cutSlots[i];
+        const durPct = cs ? Math.round(((cs.durability || 0) / Math.max(1, cs.maxDurability || 1)) * 100) : 100;
+        const hpPct = cs && cs.stoneId ? Math.round((1 - (cs.hpCur || 0) / Math.max(1, cs.hpMax || 1)) * 100) : 0;
+        const stCfg = cs && cs.stoneId ? stoneById(cs.stoneId) : null;
+        const pulsing = cs && (cs.manualBoostPulseSec || 0) > 0;
+        setTxt(
+          r.name,
+          cs && cs.stoneId
+            ? `切割工位 #${i + 1} · T${cs.tier} ${stCfg ? stCfg.name : cs.stoneId}`
+            : `切割工位 #${i + 1}（空闲）`
+        );
+        if (cs && cs.repairing) {
+          setCls(r.pill, "boss-pill amber");
+          setTxt(r.pill, "维保中");
+        } else if (cs && cs.stoneId) {
+          setCls(r.pill, "boss-pill blue");
+          setTxt(r.pill, `进度 ${hpPct}%`);
+        } else {
+          setCls(r.pill, "boss-pill gray");
+          setTxt(r.pill, "待机");
+        }
+        setTxt(r.detail, `设备耐久 ${durPct}%${pulsing ? ` · 已加急 (${cs.manualBoostPulseSec.toFixed(1)}s)` : ""}`);
+        setDis(r.boost, !(cs && cs.stoneId && (cs.durability || 0) > 0));
+        setDis(r.repair, !cs || !!cs.repairing || durPct >= 100);
+      }
+
+      // Raw Tray Row
+      setTxt(B.rawName, `待处理毛料暂存库（${rawList.length} / ${stats.maxTray}）`);
+      setCls(B.rawPill, `boss-pill ${rawList.length ? "green" : "gray"}`);
+      setTxt(B.rawPill, `${rawList.length} 件`);
+      setTxt(B.rawDetail, `账面估价 ${fmtCash(rawVal)} · 精加工工位占用 ${polUsed}/${activePol}`);
+      setDisp(B.btnRawPolish, activePol > 0 ? "inline-block" : "none");
+      setDis(B.btnRawPolish, !(rawList.length > 0 && polUsed < activePol));
+      setDis(B.btnRawSell, rawList.length === 0);
+
+      // Showcase & Orders Row
+      setTxt(B.finName, `完工展柜与验收单据（${scList.length} / ${stats.maxShowcase}）`);
+      setCls(B.finPill, `boss-pill ${readyOrders.length ? "amber" : (scUnlocked.length ? "green" : "gray")}`);
+      setTxt(B.finPill, readyOrders.length ? `可交单 ${readyOrders.length} 笔` : `可核销 ${scUnlocked.length} 件`);
+      setTxt(
+        B.finDetail,
+        `未锁成品合计 ${fmtCash(scVal)}${st.bank && st.bank.activeLoan ? " · 银行账期倒计时已自动冻结" : ""}`
+      );
+      setDisp(B.btnFinOrder, readyOrders.length > 0 ? "inline-block" : "none");
+      setTxt(B.btnFinOrder, `提交验收单 (${readyOrders.length})`);
+      setDis(B.btnFinSell, scUnlocked.length === 0);
+
+      // Negative-Interest Bank Row (U4/U6)
+      if (B.qeRow) {
+        setDisp(B.qeRow, stats.negativeBankActive ? "" : "none");
+        if (stats.negativeBankActive) {
+          const ln = st.bank && st.bank.activeLoan;
+          setTxt(B.qePill, ln ? `计息中 ${Math.ceil(ln.remainingSec || 0)}s` : "可调拨");
+          setTxt(B.qeDetail, `可用授信 ${fmtCash(stats.effectiveBankLimit || 0)} · 到期免还本金并返还 +50% 补贴`);
+          setTxt(B.btnQe, ln ? "提前结算补贴" : "发起负息调拨");
+        }
       }
     },
 
@@ -15706,6 +15937,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         this.bossSheet = "report";
         this.bossFilter = filterBtn.getAttribute("data-boss-filter") || "all";
         this.renderBossScreen();
+        this.renderBossTableOnly();
         return;
       }
       const sheetBtn = ev.target.closest("[data-boss-sheet]");
@@ -15715,7 +15947,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         return;
       }
       const actBtn = ev.target.closest("[data-boss-act]");
-      if (!actBtn) return;
+      if (!actBtn || actBtn.disabled) return;
       const act = actBtn.getAttribute("data-boss-act");
       const idx = Number(actBtn.getAttribute("data-idx"));
 
@@ -15740,7 +15972,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         case "exportCsv":
           actBtn.textContent = "已导出 CSV ✓";
           setTimeout(() => {
-            if (this.bossActive) this.renderBossScreen();
+            if (this.bossRefs && this.bossRefs.csvBtn) this.bossRefs.csvBtn.textContent = "导出 CSV";
           }, 1200);
           return;
         case "buyStone":

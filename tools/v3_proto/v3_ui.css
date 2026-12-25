@@ -3942,10 +3942,15 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
 }
-.boss-btn:hover {
+.boss-btn:hover:not(:disabled) {
   background: #eaeef2;
   border-color: #afb8c1;
+}
+.boss-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .boss-btn:disabled {
   opacity: 0.48;
@@ -3957,7 +3962,7 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   color: #ffffff;
   font-weight: 600;
 }
-.boss-btn.primary:hover {
+.boss-btn.primary:hover:not(:disabled) {
   background: #0860ca;
 }
 .boss-btn.subtle-active {
@@ -4048,6 +4053,8 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
 }
 .boss-tab:hover {
   color: #1f2328;
@@ -4094,6 +4101,19 @@ body.era-3.mv-u6 #stage-bg-era2 { filter: saturate(1.75) brightness(1.06); anima
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+}
+.boss-table.boss-erp-table {
+  table-layout: fixed;
+  min-width: 860px;
+}
+.boss-table.boss-erp-table td {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.boss-table.boss-erp-table td.boss-actions-cell {
+  overflow: visible;
+  white-space: nowrap;
 }
 .boss-table th {
   text-align: left;
