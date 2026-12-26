@@ -7332,14 +7332,14 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       name: "粗磨抛光",
       productLabel: "翡翠平安牌",
       productSprite: "Art/v3/prod_tier1_buckle",
-      valueMult: 1.18,
-      normalValueMult: 1.18,
-      alienBonusMult: 1.18,
+      valueMult: 1.40,
+      normalValueMult: 1.40,
+      alienBonusMult: 1.40,
       timeMult: 0.75,
       baseCritRate: 0.05,
       techId: "tech_polish_tier",
       requiredTechLevel: 1,
-      desc: "瓶颈①解锁：翡翠平安无事牌 / 随形把件，售价 ×1.18，开启收藏家悬赏订单"
+      desc: "瓶颈①解锁：翡翠平安无事牌 / 随形把件，精雕 ×1.40（快抛 ×1.19）；成品专享收藏家悬赏高倍溢价、商誉与旗舰加成，大料拆出多件可一次冲悬赏！"
     },
     {
       tier: 2,
@@ -7347,14 +7347,14 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       name: "精细车珠/雕镯",
       productLabel: "冰种玉手镯",
       productSprite: "Art/v3/prod_tier2_bangle",
-      valueMult: 1.32,
-      normalValueMult: 1.32,
-      alienBonusMult: 1.32,
+      valueMult: 1.65,
+      normalValueMult: 1.65,
+      alienBonusMult: 1.65,
       timeMult: 1.00,
       baseCritRate: 0.10,
       techId: "tech_polish_tier",
       requiredTechLevel: 2,
-      desc: "冰种手镯 / 满绿佛珠，售价 ×1.32，支持单槽独立切换快抛/精雕模式"
+      desc: "冰种手镯 / 满绿佛珠，精雕 ×1.65（快抛 ×1.40），支持单槽独立切换快抛/精雕模式，暴击率 10%"
     },
     {
       tier: 3,
@@ -7362,14 +7362,14 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       name: "大师数控精雕",
       productLabel: "瑞兽山子雕",
       productSprite: "Art/v3/prod_tier3_carve",
-      valueMult: 1.52,
-      normalValueMult: 1.52,
-      alienBonusMult: 1.52,
+      valueMult: 2.00,
+      normalValueMult: 2.00,
+      alienBonusMult: 2.00,
       timeMult: 1.15,
       baseCritRate: 0.15,
       techId: "tech_polish_tier",
       requiredTechLevel: 3,
-      desc: "瓶颈②解锁：山子雕件 / 瑞兽摆件，售价 ×1.52，暴击率 15%"
+      desc: "瓶颈②解锁：山子雕件 / 瑞兽摆件，精雕 ×2.00（快抛 ×1.70），暴击率 15%"
     },
     {
       tier: 4,
@@ -7377,14 +7377,14 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       name: "陨石真空精炼",
       productLabel: "星轨圣器",
       productSprite: "Art/v3/prod_tier4_relic",
-      valueMult: 1.68,
-      normalValueMult: 1.68,
-      alienBonusMult: 1.80,
+      valueMult: 2.40,
+      normalValueMult: 2.40,
+      alienBonusMult: 2.70,
       timeMult: 1.25,
       baseCritRate: 0.20,
       techId: "tech_polish_tier",
       requiredTechLevel: 4,
-      desc: "瓶颈③解锁：异星晶核藏品 / 星轨圣器，陨石 ×1.80（普通玉 ×1.68），暴击率 20%"
+      desc: "瓶颈③解锁：异星晶核藏品 / 星轨圣器，陨石 ×2.70（普通玉 ×2.40），暴击率 20%"
     }
   ];
 
@@ -7569,14 +7569,14 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       branch: "processing",
       era: 1,
       name: "加工台解锁与工艺升阶",
-      desc: "依次解锁粗磨抛光(×1.18) → 精细雕镯(×1.32) → 大师精雕(×1.52) → 陨石真空精炼(外星×1.80/普通×1.68)",
+      desc: "依次解锁粗磨抛光(×1.40) → 精细雕镯(×1.65) → 大师精雕(×2.00) → 陨石真空精炼(外星×2.70/普通×2.40)；成品专享收藏家悬赏高倍溢价、商誉与旗舰加成，大料多出可一次交多件悬赏！",
       maxLevel: 4,
       requires: [],
       levels: [
-        { cash: 2200, matId: "mat_ore_powder", matCost: 85, note: "1阶·粗磨抛光(×1.18)，开启加工台与悬赏（瓶颈①核心）" },
-        { cash: 48000, matId: "mat_jade_marrow", matCost: 52, note: "2阶·精细车珠/雕镯(×1.32)，开启单槽快抛/精雕切换" },
-        { cash: 350000, matId: "mat_jade_marrow", matCost: 155, note: "3阶·大师数控精雕(×1.52，暴击15%，瓶颈②核心)" },
-        { cash: 95000000, matId: "mat_magma", matCost: 440, note: "4阶·陨石真空精炼(外星×1.80/普通×1.68，瓶颈③核心)" }
+        { cash: 2200, matId: "mat_ore_powder", matCost: 85, note: "1阶·粗磨抛光(精雕×1.40/快抛×1.19)，开启加工台与收藏家悬赏" },
+        { cash: 48000, matId: "mat_jade_marrow", matCost: 52, note: "2阶·精细车珠/雕镯(精雕×1.65/快抛×1.40)，开启单槽快抛/精雕切换" },
+        { cash: 350000, matId: "mat_jade_marrow", matCost: 155, note: "3阶·大师数控精雕(精雕×2.00/快抛×1.70，暴击15%)" },
+        { cash: 95000000, matId: "mat_magma", matCost: 440, note: "4阶·陨石真空精炼(外星×2.70/普通×2.40，暴击20%)" }
       ]
     },
     {
@@ -9105,10 +9105,10 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         id: "polish_1",
         name: "粗磨抛光",
         productLabel: "平安扣",
-        valueMult: 1.18,
+        valueMult: 1.40,
         timeMult: 0.75,
         baseCritRate: 0.05,
-        alienBonusMult: 1.18
+        alienBonusMult: 1.40
       };
     }
     var idx = clamp((tierNum || 1) - 1, 0, list.length - 1);
@@ -11506,7 +11506,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
   }
 
   function resolvePolishValueMult(tierCfg, stoneCfg) {
-    var baseMult = Number(tierCfg.valueMult) || 1.18;
+    var baseMult = Number(tierCfg.valueMult) || 1.40;
     if (stoneCfg && stoneCfg.isAlien && tierCfg.alienBonusMult) {
       var ab = Number(tierCfg.alienBonusMult);
       if (ab > baseMult) {
@@ -12010,13 +12010,20 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       );
     }
 
+    var rawLiveVal = getRawItemLiveValue(raw);
+    var gainPct = rawLiveVal > 0 ? Math.round(((totalLiveVal - rawLiveVal) / rawLiveVal) * 100) : 0;
+
     emit("polishDone", {
       slotIdx: slotIdx,
       item: createdPieces[0],
       items: createdPieces,
       pieceCount: k,
       totalKg: W_total,
-      totalValue: targetTotalVal,
+      rawLiveVal: rawLiveVal,
+      totalLiveVal: totalLiveVal,
+      totalValue: totalLiveVal,
+      totalBaseValue: targetTotalVal,
+      gainPct: gainPct,
       isCrit: isCrit
     });
     emit("sound", { sfx: isCrit ? "polish_crit" : "polish_done" });
@@ -17094,11 +17101,38 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         }
         pop.classList.add("open");
         const val = typeof E.getRawItemLiveValue === "function" ? E.getRawItemLiveValue(it) : (it.baseValue || 0);
-        const polishUnlocked = (stats.maxPolishTier || 0) >= 1;
+        const polishTierLv = stats.maxPolishTier || 0;
+        const polishUnlocked = polishTierLv >= 1;
         const activePolSlots = stats.activePolishSlots || 0;
         const polishFull = activePolSlots <= 0 || (state.polishSlots || []).slice(0, activePolSlots).filter(Boolean).length >= activePolSlots;
         const col = it.color || rarityColor(it.rarityRank);
-        const sig = `raw|${it.uid}|${Math.round(val)}|${polishUnlocked ? 1 : 0}|${polishFull ? 1 : 0}`;
+
+        // Compute live estimated Fast vs Master finished value & piece count (including ms_1 + order reputation!)
+        let estFastVal = 0;
+        let estMasterVal = 0;
+        let fastPieces = 1;
+        let masterPieces = 1;
+        let masterPct = 0;
+        if (polishUnlocked) {
+          const D = getData();
+          const tierCfg = (D.POLISH_TIERS && D.POLISH_TIERS[Math.min(D.POLISH_TIERS.length - 1, polishTierLv - 1)]) || { valueMult: 1.40 };
+          const stCfg = stoneById(it.stoneId);
+          let baseMult = Number(tierCfg.valueMult) || 1.40;
+          if (stCfg && stCfg.isAlien && Number(tierCfg.alienBonusMult) > baseMult) {
+            baseMult = Number(tierCfg.alienBonusMult);
+          }
+          const ms1Mult = state.milestones && state.milestones.ms_1 ? 1.25 : 1.0;
+          const repMult = 1 + Math.min(1.50, (Number(state.ordersCompletedCount) || 0) * 0.005);
+          const finBonus = ms1Mult * repMult;
+          estMasterVal = val * baseMult * finBonus;
+          estFastVal = val * baseMult * 0.85 * finBonus;
+          masterPct = Math.round((baseMult * finBonus - 1) * 100);
+          const kg = Number(it.kg) || 0.5;
+          fastPieces = kg < 1.35 ? 1 : 2;
+          masterPieces = kg < 0.90 ? 1 : (kg < 1.45 ? 2 : (kg < 1.95 ? 3 : 4));
+        }
+
+        const sig = `raw|${it.uid}|${Math.round(val)}|${polishTierLv}|${polishFull ? 1 : 0}|${Math.round(estMasterVal)}`;
         if (this._lastTrayPopSig === sig) return;
         this._lastTrayPopSig = sig;
 
@@ -17111,14 +17145,17 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
             <div class="pop-item-pic" style="border-color:${esc(col)}"><img src="${asset(it.sprite || "Art/Jades/drop_agate")}" alt="jade" /></div>
             <div class="pop-item-info">
               <div>T${it.tier || 1} · <b style="color:${esc(col)}">R${it.rarityRank || 0} ${rarityName(it.rarityRank)}</b> · ${(Number(it.kg) || 0).toFixed(2)}kg</div>
-              <div>毛料估价 <b class="mono" style="color:var(--gold-hi);">${fmtCash(val)}</b></div>
-              <div class="pop-muted">${polishUnlocked ? "送加工后上方行车机械爪将自动吊装入机床" : "在科技蓝图解锁加工机床可进一步雕琢增值"}</div>
+              <div>毛料直卖 <b class="mono" style="color:var(--gold-hi);">${fmtCash(val)}</b></div>
+              ${polishUnlocked
+                ? `<div style="color:#6ee7b7;">精雕总价 ≈ <b class="mono">${fmtCash(estMasterVal)}</b> (+${masterPct}% · 出${masterPieces}件${masterPieces >= 2 ? "可冲悬赏" : ""})</div>
+                   <div class="pop-muted">成品可交高倍悬赏并吃商誉/旗舰加成，点下方由机械爪吊装</div>`
+                : `<div class="pop-muted">在科技蓝图解锁加工机床可雕琢增值并接高倍悬赏</div>`}
             </div>
           </div>
           <div class="pop-acts-grid">
             ${polishUnlocked
-              ? `<button type="button" class="px-btn sm cyan" data-tray-act="polishFast" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""}>⚡ 快抛</button>
-                 <button type="button" class="px-btn sm jade" data-tray-act="polishMaster" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""}>✨ 精雕</button>`
+              ? `<button type="button" class="px-btn sm cyan" data-tray-act="polishFast" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""} title="工时短、出${fastPieces}件，总价约 ${fmtCash(estFastVal)}">⚡ 快抛 ${fmtCash(estFastVal)}</button>
+                 <button type="button" class="px-btn sm jade" data-tray-act="polishMaster" data-uid="${esc(it.uid)}" ${polishFull ? "disabled" : ""} title="更高倍率+大师暴击、出${masterPieces}件可冲批量悬赏，总价约 ${fmtCash(estMasterVal)}">✨ 精雕 ${fmtCash(estMasterVal)}</button>`
               : ""}
             <button type="button" class="px-btn sm gold" data-tray-act="sellRaw" data-uid="${esc(it.uid)}">💰 单卖 ${fmtCash(val)}</button>
           </div>
@@ -17583,7 +17620,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
                 <span id="st3-title" class="rib-title">加工机床</span>
                 <span id="st3-count" class="slot-counter">待装修</span>
                 <div id="st3-sub-row" style="display:none;align-items:center;gap:5px;">
-                  <span id="st3-craft-chip" class="station-meta-chip">粗磨 ×1.18</span>
+                  <span id="st3-craft-chip" class="station-meta-chip">粗磨 ×1.40</span>
                   <div id="st3-mode-switch" class="mode-switch mini" title="一键批量切换所有加工槽位模式">
                     <button type="button" data-pmode="fast">全快抛</button>
                     <button type="button" data-pmode="master" class="active jade-active">全精雕</button>
@@ -19686,14 +19723,18 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
           ? payload.items
           : ((payload && payload.item) ? [payload.item] : (payload ? [payload] : []));
         const isCrit = !!(payload && payload.isCrit) || items.some((x) => x && x.isCrit);
-        const totalVal = items.reduce((s, x) => s + (Number(x && x.value) || 0), 0);
+        const totalLive = payload && payload.totalLiveVal != null
+          ? Number(payload.totalLiveVal)
+          : items.reduce((s, x) => s + (typeof E.getShowcaseLiveValue === "function" ? E.getShowcaseLiveValue(x) : (Number(x && x.value) || 0)), 0);
+        const gainPct = payload && payload.gainPct != null ? Number(payload.gainPct) : null;
+        const gainTag = gainPct != null && gainPct > 0 ? ` (+${gainPct}%)` : "";
         const multiTag = items.length > 1 ? `×${items.length} ` : "";
         const lbl = items[0] && items[0].productLabel ? items[0].productLabel + " " : "成品 ";
         FX.spawnBurst(p.x, p.y, isCrit ? "#fde047" : "#34d399", isCrit ? 28 : 14);
         FX.spawnFloat(
           p.x,
           p.y - 18,
-          (isCrit ? "✨完美雕工 " : lbl) + multiTag + fmtCash(totalVal),
+          (isCrit ? "✨完美雕工 " : lbl) + multiTag + fmtCash(totalLive) + gainTag,
           isCrit ? "#fde047" : "#34d399",
           isCrit || items.length > 1
         );
@@ -20472,7 +20513,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
 
         const tierObj = (D.POLISH_TIERS && D.POLISH_TIERS[Math.min(D.POLISH_TIERS.length - 1, polishTierLv - 1)]) || {
           name: "粗磨抛光",
-          valueMult: 1.18,
+          valueMult: 1.40,
         };
         const slotModes = Array.isArray(state.polishSlotModes) && state.polishSlotModes.length >= 3
           ? state.polishSlotModes
@@ -20482,7 +20523,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         const allMaster = activeModes.every((m) => m !== "fast");
 
         if (R.st3CraftChip) {
-          R.st3CraftChip.innerHTML = `${esc(tierObj.name)} <b>×${(tierObj.valueMult || 1.18).toFixed(2)}</b>${!allFast && !allMaster ? " · 混编" : ""}`;
+          R.st3CraftChip.innerHTML = `${esc(tierObj.name)} <b>×${(tierObj.valueMult || 1.40).toFixed(2)}</b>${!allFast && !allMaster ? " · 混编" : ""}`;
         }
         if (R.st3ModeSwitch) {
           R.st3ModeSwitch.querySelectorAll("button").forEach((b) => {
