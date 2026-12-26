@@ -1,24 +1,18 @@
-# 排除大体积原始美术备份（避免仓库臃肿）
+# GitHub 公开仓库极简发布模式：仅保留 index.html + README.md + .gitignore
+# 所有开发源码、美术原图、策划文档与旧版原型均保留在本地 D 盘，不推送到公开仓库
+UnityProject/
+tools/
+docs/
+preview/
 raw_art_backup/
+AGENTS.md
+数据.txt
+灵玉开山_*.html
 
-# 排除临时校验与缓存文件
-tools/_tmp*
+# 临时校验与系统缓存文件
 *.tmp
 *.log
 __pycache__/
 *.pyc
-
-# 排除 Unity 生成缓存目录
-UnityProject/Library/
-UnityProject/Temp/
-UnityProject/Obj/
-UnityProject/Build/
-UnityProject/Builds/
-UnityProject/Logs/
-UnityProject/UserSettings/
-UnityProject/MemoryCaptures/
-UnityProject/.vs/
-UnityProject/*.csproj
-UnityProject/*.sln
 .DS_Store
 Thumbs.db
