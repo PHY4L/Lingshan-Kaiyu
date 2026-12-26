@@ -13386,6 +13386,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       if (soldShowcaseCount > 0) {
         state.showcase = keptShowcase;
         addCash(soldShowcaseCash, true);
+        emit("autoSoldShowcase", { count: soldShowcaseCount, cash: soldShowcaseCash });
       }
     }
 
@@ -13408,6 +13409,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       if (soldRawCount > 0) {
         state.rawTray = keptRaw;
         addCash(soldRawCash, true);
+        emit("autoSoldRaw", { count: soldRawCount, cash: soldRawCash });
       }
     }
 
@@ -13635,7 +13637,9 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
           state.inTransitRaw.splice(i, 1);
           if (trRaw.item) {
             if (trRaw.dest === "sell") {
-              addCash(getRawItemLiveValue(trRaw.item), true);
+              var autoRawCash = getRawItemLiveValue(trRaw.item);
+              addCash(autoRawCash, true);
+              emit("autoSoldRaw", { count: 1, cash: autoRawCash, name: trRaw.item.name });
             } else {
               pushRawItemToTray(trRaw.item);
               emit("rawArrived", { item: trRaw.item });
@@ -16711,24 +16715,25 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
               ctx.beginPath(); ctx.arc(X1, bedY - 2, rPulse, 0, Math.PI * 2); ctx.stroke();
             }
 
-            // Micro progress bar & status tag below machine
+            // Micro progress bar & status tag below machine (strict pixel gap -> zero overlap!)
             const barW = Math.round(machSize * 0.88);
+            const barY1 = Math.round(ly + halfM * 0.54);
             const prog = ws.working ? (ws.progress || 0) : ((ws.infoPct || 0) / 100);
             const barCol = ws.gemIntercepted ? "#f472b6" : (slotXray ? "#38bdf8" : "#eab308");
             const barTxt = ws.gemIntercepted
               ? "★ 捕获太初圣玉!"
               : (ws.working ? (slotXray ? `透视 ${Math.round(prog * 100)}%` : `砂轮擦窗 ${Math.round(prog * 100)}%`) : `探明 ${Math.round(ws.infoPct || 0)}% · 点此操作`);
-            this.drawMicroBar(ctx, X1 - barW * 0.5, ly + halfM * 0.60, barW, 14, prog, barCol, barTxt);
+            this.drawMicroBar(ctx, X1 - barW * 0.5, barY1, barW, 14, prog, barCol, barTxt);
 
             if (ws.xrayDone || (ws.windowsOpened || 0) > 0) {
               const tagTxt = ws.gemIntercepted
                 ? "点击送切亲手开箱!"
                 : `半明 ${fmtCash(ws.semiOffer || 0)}${ws.lockedManual ? " 🔒" : ""}`;
-              this.drawPillTag(ctx, X1, ly + halfM * 0.82, tagTxt, "rgba(14,18,26,0.92)", ws.gemIntercepted ? "#f472b6" : "#34d399", ws.gemIntercepted ? "#fbcfe8" : "#6ee7b7");
+              this.drawPillTag(ctx, X1, barY1 + 27, tagTxt, "rgba(14,18,26,0.92)", ws.gemIntercepted ? "#f472b6" : "#34d399", ws.gemIntercepted ? "#fbcfe8" : "#6ee7b7");
             }
           }
 
-          this.hitBoxes.push({ type: "st1", idx: i, x: X1 - halfM, y: ly - halfM * 0.9, w: machSize, h: machSize * 1.15 });
+          this.hitBoxes.push({ type: "st1", idx: i, x: X1 - halfM, y: ly - halfM * 0.9, w: machSize, h: machSize * 1.24 });
         }
 
         // ---- STATION 2: 5-TIER DISTINCT CUTTER MACHINE (STRICTLY WAITS UNTIL BELT A ARRIVES!) ----
@@ -16806,10 +16811,11 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
             }
 
             const barW = Math.round(machSize * 0.90);
+            const barY2 = Math.round(ly + halfM * 0.54);
             this.drawMicroBar(
               ctx,
               X2 - barW * 0.5,
-              ly + halfM * 0.56,
+              barY2,
               barW,
               14,
               cutProg,
@@ -16820,9 +16826,9 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
             this.drawMicroBar(
               ctx,
               X2 - barW * 0.5,
-              ly + halfM * 0.74,
+              barY2 + 17,
               barW,
-              8,
+              7,
               cs.repairing ? (cs.repairProg || 0) : durFrac,
               cs.repairing ? "#38bdf8" : (durFrac <= 0.25 ? "#ef4444" : "#22d3ee"),
               ""
@@ -16916,16 +16922,18 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
             }
 
             const barW = Math.round(machSize * 0.88);
+            const barY3 = Math.round(ly + halfM * 0.54);
             const rem = Math.max(0, (1 - prog) * (ps.durationSec || 0));
-            this.drawMicroBar(ctx, X3 - barW * 0.5, ly + halfM * 0.58, barW, 14, prog, "#10b981", `${Math.round(prog * 100)}% · ${rem.toFixed(1)}s`);
+            this.drawMicroBar(ctx, X3 - barW * 0.5, barY3, barW, 14, prog, "#10b981", `${Math.round(prog * 100)}% · ${rem.toFixed(1)}s`);
           } else if (inPolTransit) {
-            this.drawPillTag(ctx, X3, ly + halfM * 0.60, ps.transitKind === "clawLift" ? "机械爪吊装中..." : "传送进料中...", "rgba(14,24,20,0.88)", "#10b981", "#a7f3d0");
+            const barY3t = Math.round(ly + halfM * 0.54);
+            this.drawPillTag(ctx, X3, barY3t + 7, ps.transitKind === "clawLift" ? "机械爪吊装中..." : "传送进料中...", "rgba(14,24,20,0.88)", "#10b981", "#a7f3d0");
           }
 
           const mBox = this.drawPillTag(
             ctx,
             X3,
-            ly + halfM * 0.82,
+            Math.round(ly + halfM * 0.54) + 27,
             slotMode === "fast" ? "⚡ 快抛 (点切换)" : "✨ 精雕 (点切换)",
             slotMode === "fast" ? "rgba(12,74,110,0.9)" : "rgba(6,78,59,0.92)",
             slotMode === "fast" ? "#38bdf8" : "#34d399",
@@ -20065,6 +20073,29 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
 
       E.on("rawArrived", () => {
         this.flashRawTray();
+        this.requestRender();
+      });
+
+      E.on("autoSoldShowcase", (ev) => {
+        if (!ev || !(ev.cash > 0)) return;
+        const finEl = document.getElementById("fin-tray-25d");
+        const p = finEl ? FX.centerOf(finEl) : { x: FX.w * 0.74, y: FX.h * 0.78 };
+        const cntTag = (ev.count || 1) > 1 ? ` ×${ev.count}` : "";
+        FX.spawnFloat(p.x, p.y - 24, `💰 自动售出${cntTag} +${fmtCash(ev.cash)}`, "#34d399", (ev.count || 1) >= 2);
+        if (finEl) {
+          finEl.classList.add("tray-flash");
+          if (this._finFlashTimer) clearTimeout(this._finFlashTimer);
+          this._finFlashTimer = setTimeout(() => finEl.classList.remove("tray-flash"), 420);
+        }
+        this.requestRender();
+      });
+
+      E.on("autoSoldRaw", (ev) => {
+        if (!ev || !(ev.cash > 0)) return;
+        const rawEl = document.getElementById("raw-tray-25d");
+        const p = rawEl ? FX.centerOf(rawEl) : { x: FX.w * 0.26, y: FX.h * 0.78 };
+        const cntTag = (ev.count || 1) > 1 ? ` ×${ev.count}` : "";
+        FX.spawnFloat(p.x, p.y - 24, `💰 自动售料${cntTag} +${fmtCash(ev.cash)}`, "#fbbf24", false);
         this.requestRender();
       });
 
