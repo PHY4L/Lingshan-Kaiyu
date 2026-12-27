@@ -7927,7 +7927,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       branch: "market",
       era: 1,
       name: "自动售卖提速",
-      desc: "缩短自动售卖单件间隔（初始 4.0s/件 → 满级 0.95s/件），让毛料托盘与成品展柜既有堆叠满仓的爽感，又能稳步变现（手动点击售卖始终瞬间卖出！）",
+      desc: "缩短自动售卖单件间隔（成品 4.0s → 满级 0.95s/件；毛料自动售卖速度恒为成品的 1.8 倍，即 2.22s → 0.53s/件），手动点击售卖始终瞬间卖出！",
       maxLevel: 6,
       requires: [{ type: "tech", id: "tech_auto_sell", level: 1 }],
       levels: [
@@ -8258,7 +8258,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       branch: "cosmic",
       era: 2,
       name: "通灵全网秒售协议",
-      desc: "【鉴心玉法则】以心灵感应直连全星系买家，大幅压缩自动售卖单件间隔（0.60s → 0.38s → 0.22s/件），完美承接二/三周目高速爆产！",
+      desc: "【鉴心玉法则】以心灵感应直连全星系买家，大幅压缩自动售卖间隔（成品 0.60s → 0.38s → 0.22s/件，毛料 1.8× 同步加速至 0.33s → 0.12s/件），完美承接二/三周目高速爆产！",
       maxLevel: 3,
       requires: [{ type: "gem", id: "gem_mind" }],
       levels: [
@@ -9819,6 +9819,10 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
     return spdTable[clamp(spdLv, 0, spdTable.length - 1)];
   }
 
+  function getRawAutoSellIntervalSec() {
+    return Math.max(0.08, round2(getAutoSellIntervalSec() / 1.8));
+  }
+
   function getAutoSellBatchCount() {
     if (isUniverseActive("univ_5")) {
       var mindLv = getTechLv("tech_mind_sell_speed");
@@ -10945,9 +10949,10 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       addLog("🏛️ 【通灵星际金融帝国】Lv." + newLv + " 就绪！地球总部与央行秒产 ×" + getMindEmpireHqMult() + "，悬赏现金 +" + Math.round(getMindEmpireOrderCashBonus() * 100) + "%、声望/材料 +" + Math.round(getMindEmpireOrderBonus() * 100) + "%！", "upgrade");
     } else if (techId === "tech_sell_speed" || techId === "tech_mind_sell_speed") {
       var newSellInt = getAutoSellIntervalSec();
+      var newRawInt = getRawAutoSellIntervalSec();
       if ((state.autoSellShowcaseTimer || 0) > newSellInt) state.autoSellShowcaseTimer = newSellInt;
-      if ((state.autoSellRawTimer || 0) > newSellInt) state.autoSellRawTimer = newSellInt;
-      addLog("⚡ 【" + tech.name + "】Lv." + newLv + " 就绪！自动售卖单件间隔缩短至 " + newSellInt.toFixed(2) + "s / 件！", "upgrade");
+      if ((state.autoSellRawTimer || 0) > newRawInt) state.autoSellRawTimer = newRawInt;
+      addLog("⚡ 【" + tech.name + "】Lv." + newLv + " 就绪！成品自动售卖 " + newSellInt.toFixed(2) + "s/件，毛料(1.8×) " + newRawInt.toFixed(2) + "s/件！", "upgrade");
     } else {
       addLog("🔬 研发完成：【" + tech.name + "】Lv." + newLv, "upgrade");
       if (String(techId).indexOf("lic_") === 0) {
@@ -14085,7 +14090,8 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       state.autoSellShowcaseTimer = interval;
     }
 
-    // 3b. Raw Tray Throttled Auto-Sell (strictly governed by autoSellRawBelowRank: 1=OFF, 2=R1, 3=<=R2, 4=<=R3, 5=<=R4, 6=ALL!)
+    // 3b. Raw Tray Throttled Auto-Sell (1.8x faster than finished showcase sell speed; governed by autoSellRawBelowRank: 1=OFF, 2=R1, 3=<=R2, 4=<=R3, 5=<=R4, 6=ALL!)
+    var rawInterval = getRawAutoSellIntervalSec();
     var rawAutoSellUnlocked = getTechLv("tech_auto_sell") >= 1 || getTechLv("tech_smart_filter") >= 1;
     var rawSellThreshold = getAutoSellRawBelowRank();
     if (rawAutoSellUnlocked && rawSellThreshold >= 2 && state.rawTray.length > 0) {
@@ -14097,8 +14103,8 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         }
       }
       if (hasEligibleRaw) {
-        if ((state.autoSellRawTimer || 0) <= 0 || state.autoSellRawTimer > interval) {
-          state.autoSellRawTimer = interval;
+        if ((state.autoSellRawTimer || 0) <= 0 || state.autoSellRawTimer > rawInterval) {
+          state.autoSellRawTimer = rawInterval;
         }
         state.autoSellRawTimer = round4(state.autoSellRawTimer - dt);
         var totalSoldRawCash = 0;
@@ -14121,7 +14127,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
             }
           }
           if (rawBatchSold === 0) {
-            state.autoSellRawTimer = interval;
+            state.autoSellRawTimer = rawInterval;
             break;
           }
           var stillEligibleRaw = false;
@@ -14132,9 +14138,9 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
             }
           }
           if (stillEligibleRaw) {
-            state.autoSellRawTimer = round4(state.autoSellRawTimer + interval);
+            state.autoSellRawTimer = round4(state.autoSellRawTimer + rawInterval);
           } else {
-            state.autoSellRawTimer = interval;
+            state.autoSellRawTimer = rawInterval;
             break;
           }
         }
@@ -14144,10 +14150,10 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
           emit("stateChange", state);
         }
       } else {
-        state.autoSellRawTimer = interval;
+        state.autoSellRawTimer = rawInterval;
       }
     } else {
-      state.autoSellRawTimer = interval;
+      state.autoSellRawTimer = rawInterval;
     }
   }
 
@@ -14927,6 +14933,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       windowStationMode: state.windowStationMode || "window",
       sellPremiumMult: round2(getSellPremiumMult()),
       autoSellIntervalSec: getAutoSellIntervalSec(),
+      rawAutoSellIntervalSec: getRawAutoSellIntervalSec(),
       autoSellBatchCount: getAutoSellBatchCount(),
       orderReputationBonus: getOrderReputationBonus(),
       discountMult: round2(getStoneDiscountMult()),
@@ -15442,6 +15449,7 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
     getShowcaseLiveValue: getShowcaseLiveValue,
     getRawItemLiveValue: getRawItemLiveValue,
     getAutoSellIntervalSec: getAutoSellIntervalSec,
+    getRawAutoSellIntervalSec: getRawAutoSellIntervalSec,
     getAutoSellBatchCount: getAutoSellBatchCount,
 
     // Collector Orders
@@ -16380,6 +16388,11 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
       autoSellIntervalSec: raw.autoSellIntervalSec != null
         ? Number(raw.autoSellIntervalSec)
         : (typeof E.getAutoSellIntervalSec === "function" ? E.getAutoSellIntervalSec() : 4.0),
+      rawAutoSellIntervalSec: raw.rawAutoSellIntervalSec != null
+        ? Number(raw.rawAutoSellIntervalSec)
+        : (typeof E.getRawAutoSellIntervalSec === "function"
+            ? E.getRawAutoSellIntervalSec()
+            : Math.max(0.08, Math.round(((typeof E.getAutoSellIntervalSec === "function" ? E.getAutoSellIntervalSec() : 4.0) / 1.8) * 100) / 100)),
       activePlayTimeSec: raw.activePlayTimeSec != null ? raw.activePlayTimeSec : (st.activePlayTimeSec != null ? st.activePlayTimeSec : (st.playTimeSec || 0)),
     };
   }
@@ -22257,7 +22270,8 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
           R.sfAutoSellRate.style.display = hasAutoSell ? "inline-flex" : "none";
           if (hasAutoSell) {
             const sellInterval = Math.max(0.01, Number(stats && stats.autoSellIntervalSec != null ? stats.autoSellIntervalSec : 4.0) || 4.0);
-            R.sfAutoSellRate.textContent = `⏱ ${sellInterval.toFixed(2)}s/件`;
+            const rawSellInterval = Math.max(0.01, Number(stats && stats.rawAutoSellIntervalSec != null ? stats.rawAutoSellIntervalSec : sellInterval / 1.8) || (sellInterval / 1.8));
+            R.sfAutoSellRate.textContent = `⏱ 成品${sellInterval.toFixed(2)}s / 毛料${rawSellInterval.toFixed(2)}s`;
           }
         }
         const sellRawRank = ar.autoSellRawBelowRank != null
@@ -22371,7 +22385,9 @@ const ASSETS = {"Art/Stones/stone_t1_dmg0": "data:image/png;base64,iVBORw0KGgoAA
         R.rawAutoSellRate.style.display = hasAutoSell ? "inline-flex" : "none";
         if (hasAutoSell) {
           const sellInterval = Math.max(0.01, Number(stats && stats.autoSellIntervalSec != null ? stats.autoSellIntervalSec : 4.0) || 4.0);
-          R.rawAutoSellRate.textContent = `⏱ ${sellInterval.toFixed(2)}s/件`;
+          const rawSellInterval = Math.max(0.01, Number(stats && stats.rawAutoSellIntervalSec != null ? stats.rawAutoSellIntervalSec : sellInterval / 1.8) || (sellInterval / 1.8));
+          R.rawAutoSellRate.textContent = `⏱ ${rawSellInterval.toFixed(2)}s/件`;
+          R.rawAutoSellRate.title = `毛料自动售卖速度为成品的 1.8 倍（当前 ${rawSellInterval.toFixed(2)}s/件，手动卖始终瞬间卖出）`;
         }
       }
       if (R.btnRawAutoSell) {
